@@ -11,10 +11,16 @@ import { BrandMark } from "./BrandMark";
 import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { DemoProvider, useDemo } from "./DemoProvider";
+import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
+import { demoXp } from "@/lib/demo-engine";
 
 function ProfileHub() {
   const account = useAccount();
-  const { current, next, progress } = tierFor(account.xp);
+  const { state } = useDemo();
+  const earned = demoXp(state);
+  const xp = account.xp + earned;
+  const { current, next, progress } = tierFor(xp);
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">
@@ -37,10 +43,11 @@ function ProfileHub() {
       {!isTeacher ? (
         <div className="mt-4">
           <div className="mb-1.5 flex justify-between text-xs">
-            <span className="font-semibold text-gold-foreground">★ {account.xp} XP</span>
-            <span className="text-muted-foreground">{next ? `${next.minXp - account.xp} XP to ${next.name}` : "Top tier"}</span>
+            <span className="font-semibold text-gold-foreground">★ {xp} XP</span>
+            <span className="text-muted-foreground">{next ? `${next.minXp - xp} XP to ${next.name}` : "Top tier"}</span>
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />
+          <p className="mt-2 text-[11px] text-muted-foreground">Includes {earned} demo XP · not credited to your account</p>
         </div>
       ) : null}
     </div>
@@ -49,6 +56,7 @@ function ProfileHub() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
+  const { setView } = useDemo();
   const queryClient = useQueryClient();
   async function signOut() {
     await queryClient.cancelQueries();
@@ -62,7 +70,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           key={item.to}
           to={item.to}
-          onClick={onNavigate}
+          onClick={() => { setView("student"); onNavigate?.(); }}
           className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent bg-card px-3 py-2.5 text-foreground transition-colors hover:border-border"
           activeProps={{ className: "border-primary! bg-secondary!" }}
         >
@@ -76,22 +84,29 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           <ChevronRight className="size-4 text-muted-foreground" />
         </Link>
       ))}
-      <button
+      <Button
         type="button"
+        variant="ghost"
         onClick={signOut}
         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <LogOut className="size-4" /> Sign out
-      </button>
+      </Button>
     </nav>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const account = useAccount();
+  return <DemoProvider key={account.userId} userId={account.userId}><AppShellContent>{children}</AppShellContent></DemoProvider>;
+}
+
+function AppShellContent({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { view, setView } = useDemo();
   return (
     <div className="min-h-screen">
-      <ComplianceBar />
+      <ComplianceBar view={view} onViewChange={setView} />
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 lg:hidden">
         <Link to="/dashboard" className="flex items-center gap-2">
           <BrandMark size={32} />
@@ -117,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ProfileHub />
           <NavList />
         </aside>
-        <main className="min-w-0 max-w-[960px] flex-1">{children}</main>
+        <main className="min-w-0 max-w-[960px] flex-1"><DemoNotice />{view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}</main>
       </div>
     </div>
   );

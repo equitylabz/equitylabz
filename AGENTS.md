@@ -36,3 +36,5 @@ use the editor.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
 - Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
 - Market data is end-of-day; orders fill at next close. Why: chosen for teaching, removes real-time pressure.
+- Classroom presentation state lives in a user-keyed, browser-persisted DemoProvider inside AppShell; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
+- Demo quote generation and trading rules are pure functions separate from lesson content and views. Why: next-close fills, guardrails and once-only quiz rewards can be tested independently.

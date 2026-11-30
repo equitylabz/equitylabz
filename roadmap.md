@@ -1,10 +1,13 @@
 # Roadmap
+- [x] Approved classroom demo: sample pulse, interactive lessons 1/2/5 and all-module outlines, earned demo XP, certificate preview, safe teacher/parent switching, watchlist/trading/Radar missions and CSV rubric
 - [x] Sign-in (student email, teacher request, PIN + guest demo shown as coming soon), forgot password/username, menu after login
 - [x] Get Started, EquityED module path, Teacherboard class codes, Settings
-- [ ] Practice trading: watchlist, portfolio, order ticket (reuse ASX Radar classroom rules)
-- [ ] End-of-day market data + Morning Market Pulse
-- [ ] ASX Radar (portfolio + watchlist only, sector view, replay)
-- [ ] Module content (waits on content co-written with the course author)
-- [ ] Leaderboards, thesis log, rubric CSV export
-- [ ] Guest demo sandbox, handle + PIN sign-in, guardian consent
-- [ ] Admin approval screen for teacher accounts
+
+## Future production work (outside the approved demo scope)
+- Account-backed trading, watchlist and portfolio; demo versions are complete
+- Verified end-of-day feed and observed Radar history; sample pulse and replay are complete
+- Remaining full lessons and reviewed curriculum alignment (course author / educator input)
+- Real class and state leaderboard scoring; sample leaderboard, thesis log and CSV export are complete
+- Signed-out guest access, handle + PIN sign-in and valid guardian consent
+- Admin teacher approval screen
+- Confirmed university / bank partnerships and credential pathways (external confirmation required)

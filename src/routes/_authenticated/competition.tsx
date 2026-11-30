@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { accountQuery, useAccount } from "@/hooks/use-account";
 import { makeClassCode } from "@/lib/class-code";
 import { pageHead } from "@/lib/head";
-import { ComingNext, PageHeader, Panel } from "@/components/app/Page";
+import { PageHeader, Panel } from "@/components/app/Page";
+import { DemoLeaderboard } from "@/components/app/ClassroomViews";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +48,8 @@ function Competition() {
           <p className="mt-1 text-sm text-foreground">Once approved, the Teacherboard unlocks here so you can create classes and view student theses.</p>
         </Panel>
       ) : null}
-      <ComingNext items={["Class leaderboard", "State leaderboard (only students with guardian consent)", "Teacherboard: student thesis log and assessment rubric CSV export"]} />
+      <DemoLeaderboard />
+      <p className="text-sm text-muted-foreground">Real class scoring and guardian-consented state leaderboards: coming soon. The top Demo View switch opens the fictional Teacherboard and its sample thesis rubric export.</p>
     </div>
   );
 }
@@ -91,10 +93,10 @@ function Teacherboard() {
         </div>
         <div className="flex rounded-lg border p-1" role="radiogroup" aria-label="Year band">
           {["Y9-10", "Y11-12"].map((b) => (
-            <button key={b} type="button" role="radio" aria-checked={yearBand === b} onClick={() => setYearBand(b)}
+            <Button key={b} variant="ghost" type="button" role="radio" aria-checked={yearBand === b} onClick={() => setYearBand(b)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium ${yearBand === b ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
               {b === "Y9-10" ? "Year 9–10" : "Year 11–12"}
-            </button>
+            </Button>
           ))}
         </div>
         <Button type="submit" disabled={create.isPending}>Generate class code</Button>

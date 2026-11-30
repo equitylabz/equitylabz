@@ -1,0 +1,45 @@
+import { INSTRUMENTS, quote, QUADRANTS } from "./demo-market";
+
+export type Order = { id: string; code: string; quantity: number; side: "buy" | "sell"; thesis: string; quadrant: string; placedDay: number; status: "pending" | "filled" | "rejected" | "cancelled"; fillPrice?: number; reason?: string };
+export type DemoState = { day: number; cash: number; holdings: Record<string, number>; watchlist: string[]; orders: Order[]; scores: Record<string, number>; reflections: Record<string, string> };
+export const initialDemo = (): DemoState => ({ day: 0, cash: 10000, holdings: {}, watchlist: [], orders: [], scores: {}, reflections: {} });
+export const demoXp = (state: DemoState) => Object.values(state.scores).filter((s) => s >= 2).length * 100;
+export function recordScore(state: DemoState, module: number, score: number): DemoState {
+  if (![1, 2, 5].includes(module) || !Number.isInteger(score) || score < 0 || score > 3) return state;
+  return { ...state, scores: { ...state.scores, [module]: Math.max(score, state.scores[String(module)] ?? 0) } };
+}
+export function totalValue(state: DemoState) {
+  return state.cash + Object.entries(state.holdings).reduce((sum, [code, qty]) => sum + qty * (quote(code, state.day)?.price ?? 0), 0);
+}
+export function coreValue(state: DemoState) {
+  return INSTRUMENTS.filter((i) => i.etf).reduce((sum, i) => sum + (state.holdings[i.code] ?? 0) * (quote(i.code, state.day)?.price ?? 0), 0);
+}
+export function missionComplete(state: DemoState, module: number) {
+  if (module === 1) return state.watchlist.filter((c) => INSTRUMENTS.some((i) => i.code === c && !i.etf)).length >= 3;
+  if (module === 2) return coreValue(state) >= 4000;
+  if (module === 5) return state.orders.some((o) => o.status === "filled" && o.thesis.trim().length > 0);
+  return false;
+}
+export function orderError(state: DemoState, order: Pick<Order, "code" | "quantity" | "side" | "thesis" | "quadrant">, price?: number): string | null {
+  const instrument = quote(order.code, state.day);
+  if (!instrument) return "Choose an available ASX company or ETF.";
+  if (!Number.isSafeInteger(order.quantity) || order.quantity <= 0) return "Enter a positive whole number of shares.";
+  if (!order.thesis.trim() || !QUADRANTS.some((q) => q === order.quadrant)) return "Choose a Radar quadrant and write a thesis.";
+  const cost = order.quantity * (price ?? instrument.price);
+  if (order.side === "sell") return order.quantity > (state.holdings[order.code] ?? 0) ? "You cannot sell more shares than you hold." : null;
+  if (cost > state.cash + 0.001) return "There is not enough virtual cash.";
+  if (!instrument.etf && ((state.holdings[order.code] ?? 0) + order.quantity) * (price ?? instrument.price) > totalValue(state) * 0.2 + 0.001) return "This order exceeds the 20% single-company cap.";
+  return null;
+}
+export function advanceClose(state: DemoState): DemoState {
+  let result: DemoState = { ...state, day: state.day + 1, holdings: { ...state.holdings }, orders: [] };
+  for (const order of state.orders) {
+    if (order.status !== "pending") { result.orders.push(order); continue; }
+    const price = quote(order.code, result.day)?.price;
+    const error = price === undefined ? "Instrument unavailable" : orderError(result, order, price);
+    if (error || price === undefined) { result.orders.push({ ...order, status: "rejected", reason: error ?? "Instrument unavailable" }); continue; }
+    const direction = order.side === "buy" ? 1 : -1;
+    result = { ...result, cash: Number((result.cash - direction * order.quantity * price).toFixed(2)), holdings: { ...result.holdings, [order.code]: (result.holdings[order.code] ?? 0) + direction * order.quantity }, orders: [...result.orders, { ...order, status: "filled", fillPrice: price }] };
+  }
+  return result;
+}
