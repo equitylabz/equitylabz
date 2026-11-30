@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Roles live in public.user_roles; students get the role on signup via trigger, teachers only after admin approval (profiles.requested_role records the request). Why: prevents self-promotion to teacher.
+- profiles UPDATE is column-granted (handle, year_level) only. Why: XP and class must not be user-editable; class joins go through the join_class() function.
+- Signed-in sections live under src/routes/_authenticated/ and share AppShell; menu items come from src/lib/nav.ts. Why: one source for the 7-item menu.
+- Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
+- Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
+- Market data is end-of-day; orders fill at next close. Why: chosen for teaching, removes real-time pressure.
