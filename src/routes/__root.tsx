@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AccountSessionError } from "@/hooks/use-account";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
@@ -38,31 +40,33 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
+  const sessionEnded = error instanceof AccountSessionError;
   useEffect(() => {
+    if (sessionEnded) {
+      void router.navigate({ to: "/auth", replace: true });
+      return;
+    }
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [error, router, sessionEnded]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {sessionEnded ? "Please sign in again" : "This page didn't load"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {sessionEnded ? "Your session has ended. Taking you back to sign in." : "We couldn't load this page. Check your connection and try again."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          {sessionEnded ? <Button asChild><Link to="/auth">Sign in</Link></Button> : <Button
             onClick={() => {
-              router.invalidate();
-              reset();
+              void router.invalidate().then(reset);
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
+          </Button>}
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"

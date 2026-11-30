@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Recover account connection failures and expired sessions; verified signed-in Competition, dropped-request retry and expired-session return to sign-in
 - [x] Approved classroom demo: sample pulse, interactive lessons 1/2/5 and all-module outlines, earned demo XP, certificate preview, safe teacher/parent switching, watchlist/trading/Radar missions and CSV rubric
 - [x] Sign-in (student email, teacher request, PIN + guest demo shown as coming soon), forgot password/username, menu after login
 - [x] Get Started, EquityED module path, Teacherboard class codes, Settings

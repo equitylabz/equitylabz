@@ -1,5 +1,13 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+
+export class AccountSessionError extends Error {
+  constructor() {
+    super("Your session has ended. Please sign in again.");
+    this.name = "AccountSessionError";
+  }
+}
 
 export type Account = {
   userId: string;
@@ -15,14 +23,24 @@ export type Account = {
 
 export const accountQuery = queryOptions({
   queryKey: ["account"],
+  retry: (failureCount, error) => !(error instanceof AccountSessionError) && failureCount < 2,
   queryFn: async (): Promise<Account> => {
     const { data: userData, error: userError } = await supabase.auth.getUser();
-    if (userError || !userData.user) throw new Error("Not signed in");
+    // A failed connection does not mean the user's authenticated session ended.
+    if (userError) {
+      if (isAuthSessionMissingError(userError) || userError.status === 401 || userError.status === 403) {
+        throw new AccountSessionError();
+      }
+      throw userError;
+    }
+    if (!userData.user) throw new AccountSessionError();
     const user = userData.user;
-    const [{ data: profile }, { data: roles }] = await Promise.all([
+    const [{ data: profile, error: profileError }, { data: roles, error: rolesError }] = await Promise.all([
       supabase.from("profiles").select("handle, xp, year_level, requested_role, class_id").eq("id", user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", user.id),
     ]);
+    if (profileError) throw profileError;
+    if (rolesError) throw rolesError;
     let className: string | null = null;
     let classCode: string | null = null;
     if (profile?.class_id) {

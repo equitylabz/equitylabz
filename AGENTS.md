@@ -38,3 +38,4 @@ use the editor.
 - Market data is end-of-day; orders fill at next close. Why: chosen for teaching, removes real-time pressure.
 - Classroom presentation state lives in a user-keyed, browser-persisted DemoProvider inside AppShell; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
 - Demo quote generation and trading rules are pure functions separate from lesson content and views. Why: next-close fills, guardrails and once-only quiz rewards can be tested independently.
+- Account queries distinguish expired sessions from connection failures; retry transient failures and recover expired sessions through the root error boundary without changing the managed route gate. Why: a failed user request must not falsely sign out a learner or strand a protected page.
