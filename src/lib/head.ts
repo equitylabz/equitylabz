@@ -1,5 +1,5 @@
 export function pageHead(title: string, description: string) {
-  const full = `${title} — ASX EquityED`;
+  const full = `${title} — Equitylabz`;
   return {
     meta: [
       { title: full },

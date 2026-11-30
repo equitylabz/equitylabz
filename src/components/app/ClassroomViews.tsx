@@ -37,7 +37,7 @@ export function TeacherDemo() {
   function exportRubric() {
     const csv = ["Handle,Year band,Risk-adjusted score,Diversification,Mastery,Balanced mastery,Radar thesis", ...ROSTER.map((s) => [s.handle, band, s.riskReturn, s.diversification, s.mastery, balancedScore(s.riskReturn, s.diversification, s.mastery), s.thesis].map((v) => `"${String(v).replaceAll('"', '""')}"`).join(","))].join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    const link = document.createElement("a"); link.href = url; link.download = "EquityED-fictional-class-rubric.csv"; link.click(); URL.revokeObjectURL(url);
+    const link = document.createElement("a"); link.href = url; link.download = "Equitylabz-fictional-class-rubric.csv"; link.click(); URL.revokeObjectURL(url);
   }
   return <div className="space-y-6"><PageHeader title="Educator Teacherboard" intro="Fictional class: Economics Lab · 3 learners · Demo records only" />
     <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex gap-1 rounded-md border p-1" role="group" aria-label="Teaching year band">{["Y9-10", "Y11-12"].map((b) => <Button key={b} variant={band === b ? "default" : "ghost"} size="sm" aria-pressed={band === b} onClick={() => setBand(b)}>{b === "Y9-10" ? "Year 9–10" : "Year 11–12"}</Button>)}</div><Button variant="outline" onClick={exportRubric}><Download />Export rubric CSV</Button></div>

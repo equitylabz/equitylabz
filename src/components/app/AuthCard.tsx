@@ -8,9 +8,9 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
       <ComplianceBar />
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
         <div className="flex items-center gap-3">
-          <BrandMark />
+          <BrandMark size={88} />
           <div>
-            <p className="font-display text-xl font-bold text-foreground">ASX EquityED</p>
+            <p className="font-display text-xl font-bold text-foreground">Equitylabz</p>
             <p className="text-xs text-muted-foreground">Financial literacy for Australian high schools</p>
           </div>
         </div>

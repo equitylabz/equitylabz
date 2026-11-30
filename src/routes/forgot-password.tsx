@@ -10,10 +10,10 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset your password — ASX EquityED" },
-      { name: "description", content: "Get a link to reset your ASX EquityED password." },
-      { property: "og:title", content: "Reset your password — ASX EquityED" },
-      { property: "og:description", content: "Get a link to reset your ASX EquityED password." },
+      { title: "Reset your password — Equitylabz" },
+      { name: "description", content: "Get a link to reset your Equitylabz password." },
+      { property: "og:title", content: "Reset your password — Equitylabz" },
+      { property: "og:description", content: "Get a link to reset your Equitylabz password." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -16,10 +16,10 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — ASX EquityED" },
-      { name: "description", content: "Sign in as a student or teacher to ASX EquityED." },
-      { property: "og:title", content: "Sign in — ASX EquityED" },
-      { property: "og:description", content: "Sign in as a student or teacher to ASX EquityED." },
+      { title: "Sign in — Equitylabz" },
+      { name: "description", content: "Sign in as a student or teacher to Equitylabz." },
+      { property: "og:title", content: "Sign in — Equitylabz" },
+      { property: "og:description", content: "Sign in as a student or teacher to Equitylabz." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   return (
-    <AuthCard title="Welcome to EquityED" subtitle="Learn money and markets by doing.">
+    <AuthCard title="Welcome to Equitylabz" subtitle="Learn money and markets by doing.">
       <Tabs defaultValue="student">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="student">Student</TabsTrigger>

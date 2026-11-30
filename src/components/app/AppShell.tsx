@@ -109,8 +109,8 @@ function AppShellContent({ children }: { children: ReactNode }) {
       <ComplianceBar view={view} onViewChange={setView} />
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 lg:hidden">
         <Link to="/dashboard" className="flex items-center gap-2">
-          <BrandMark size={32} />
-          <span className="font-display font-bold text-foreground">EquityED</span>
+          <BrandMark size={64} />
+          <span className="font-display font-bold text-foreground">Equitylabz</span>
         </Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -126,8 +126,8 @@ function AppShellContent({ children }: { children: ReactNode }) {
       <div className="mx-auto flex max-w-6xl gap-6 px-4 pb-16 lg:pt-6">
         <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
           <Link to="/dashboard" className="flex items-center gap-2 px-1">
-            <BrandMark size={36} />
-            <span className="font-display text-lg font-bold text-foreground">ASX EquityED</span>
+            <BrandMark size={72} />
+            <span className="font-display text-lg font-bold text-foreground">Equitylabz</span>
           </Link>
           <ProfileHub />
           <NavList />

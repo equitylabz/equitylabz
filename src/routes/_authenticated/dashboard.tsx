@@ -17,11 +17,11 @@ function GetStarted() {
   const today = { term: "Compounding", meaning: "Earning returns on past returns can build growth over time. Actual returns vary; losses and fees also compound.", question: "How do starting age, fees and uncertain returns change the effect of compounding over 40 years?" };
   return (
     <div className="space-y-6">
-      <PageHeader title={`G'day, ${account.handle}`} intro="Here's how EquityED works. Learn a concept, try it in your practice portfolio, then look back at what happened." />
+      <PageHeader title={`G'day, ${account.handle}`} intro="Here's how Equitylabz works. Learn a concept, try it in your practice portfolio, then look back at what happened." />
 
       <div className="grid gap-4 md:grid-cols-3">
         {[
-          { icon: BookOpen, title: "1. Learn", body: "Work through the 10 EquityED modules, one idea at a time." },
+          { icon: BookOpen, title: "1. Learn", body: "Work through the 10 Equitylabz modules, one idea at a time." },
           { icon: LineChart, title: "2. Practise", body: "Use $10,000 of virtual money to try what you learned." },
           { icon: MessageCircleQuestion, title: "3. Reflect", body: "Review your thesis after the market moves. Were you right, and why?" },
         ].map((s) => (

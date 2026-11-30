@@ -11,10 +11,10 @@ export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Choose a new password — ASX EquityED" },
-      { name: "description", content: "Set a new password for your ASX EquityED account." },
-      { property: "og:title", content: "Choose a new password — ASX EquityED" },
-      { property: "og:description", content: "Set a new password for your ASX EquityED account." },
+      { title: "Choose a new password — Equitylabz" },
+      { name: "description", content: "Set a new password for your Equitylabz account." },
+      { property: "og:title", content: "Choose a new password — Equitylabz" },
+      { property: "og:description", content: "Set a new password for your Equitylabz account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
