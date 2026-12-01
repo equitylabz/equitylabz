@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -43,18 +44,6 @@ export function RadarInformation(props: Props) {
   const index = quadrantIndex(p);
   const q = QUADRANT_STYLE[index];
   if (!q) return null;
-  const history = viewHistory(p, 30);
-  const prices = history.map((h) => h.price);
-  const low = Math.min(...prices);
-  const high = Math.max(...prices);
-  const first = prices[0];
-  const periodChange = first && p.price > 0 ? (p.price / first - 1) * 100 : undefined;
-  const line = history
-    .map(
-      (h, i) =>
-        `${20 + (i * 560) / Math.max(history.length - 1, 1)},${140 - ((h.price - low) / (high - low || 1)) * 110}`,
-    )
-    .join(" ");
   const newsQuery = encodeURIComponent(`"${p.name}" ASX ${p.code}`);
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
@@ -111,50 +100,7 @@ export function RadarInformation(props: Props) {
             20 sample closes. Above 1× is busier than usual; below 1× is quieter.
           </p>
         </section>
-        {p.price > 0 && history.length > 1 ? (
-          <section className="border-y py-4">
-            <h3 className="font-bold">30 illustrative closes</h3>
-            <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
-              {[
-                ["Period change", periodChange === undefined ? "—" : percent(periodChange)],
-                ["Sample high", money(high)],
-                ["Sample low", money(low)],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className="mt-1 font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <svg
-              viewBox="0 0 600 175"
-              className="mt-2 w-full"
-              role="img"
-              aria-label={`${p.code} fictional closing prices over 30 sample sessions`}
-            >
-              <path d="M20 30H580M20 140H580" stroke="var(--border)" strokeDasharray="4 4" />
-              <polyline
-                points={line}
-                fill="none"
-                stroke="var(--quadrant-color)"
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
-              <g fill="var(--muted-foreground)" fontSize="12">
-                <text x="20" y="168">
-                  {sessionLabel(history[0]?.day ?? p.day)}
-                </text>
-                <text x="580" y="168" textAnchor="end">
-                  {sessionLabel(p.day)}
-                </text>
-              </g>
-            </svg>
-            <p className="text-xs text-muted-foreground">
-              Generated classroom history, not observed prices. Sample highs and lows are not
-              support or resistance predictions.
-            </p>
-          </section>
-        ) : null}
+        {p.price > 0 ? <StockPriceChart key={p.code} point={p} /> : null}
         <section className="radar-learning-note border-l-2 p-3">
           <h3 className="quadrant-ink font-bold">Pause & investigate</h3>
           <p className="mt-1 text-sm">{q.question}</p>
@@ -252,5 +198,213 @@ export function RadarInformation(props: Props) {
         </section>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function StockPriceChart({ point }: { point: RadarPoint }) {
+  const gradientId = useId().replace(/:/g, "");
+  const [hovered, setHovered] = useState<number | null>(null);
+  const history = viewHistory(point, 30);
+  if (history.length < 2) return null;
+  const prices = history.map((h) => h.price);
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  const padding = Math.max((high - low) * 0.15, high * 0.001);
+  const min = low - padding;
+  const max = high + padding;
+  const maxVolume = Math.max(...history.map((h) => h.shares), 1);
+  const x = (i: number) => 12 + (i * 506) / Math.max(history.length - 1, 1);
+  const y = (price: number) => 202 - ((price - min) / (max - min)) * 172;
+  const selectedIndex = hovered ?? history.length - 1;
+  const selected = history[selectedIndex] ?? point;
+  const coordinates = history.map((h, i) => `${x(i)} ${y(h.price)}`);
+  const line = `M${coordinates.join(" L")}`;
+  const first = history[0];
+  const periodChange = first && first.price > 0 ? (point.price / first.price - 1) * 100 : 0;
+  const ticks = [0, 1, 2, 3, 4];
+  const dateIndexes = [
+    0,
+    Math.round((history.length - 1) / 3),
+    Math.round(((history.length - 1) * 2) / 3),
+    history.length - 1,
+  ];
+  return (
+    <section className="border-y py-4" aria-labelledby={`${gradientId}-title`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id={`${gradientId}-title`} className="font-bold">
+          30-day chart
+        </h3>
+        <span className="text-xs text-muted-foreground">Daily price · AUD</span>
+      </div>
+      <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
+        {[
+          ["30D change", percent(periodChange)],
+          ["30D high", money(high)],
+          ["30D low", money(low)],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="mt-1 font-bold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div
+        className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs"
+        aria-live="polite"
+      >
+        <span className="text-muted-foreground">{sessionLabel(selected.day)}</span>
+        <span className="font-semibold tabular-nums">
+          {money(selected.price)} · {selected.shares.toLocaleString("en-AU")} shares
+        </span>
+      </div>
+      <svg
+        viewBox="0 0 600 335"
+        className="mt-2 w-full"
+        role="img"
+        aria-label={`${point.code} 30-day sample price area chart and daily share volume`}
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--chart-4)" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="var(--chart-4)" stopOpacity="0.03" />
+          </linearGradient>
+        </defs>
+        {ticks.map((t) => {
+          const value = min + ((max - min) * t) / 4;
+          return (
+            <g key={t}>
+              <path d={`M12 ${y(value)}H530`} stroke="var(--border)" strokeDasharray="3 3" />
+              <text x="540" y={y(value) + 4} fontSize="12" fill="var(--muted-foreground)">
+                {value.toFixed(2)}
+              </text>
+            </g>
+          );
+        })}
+        {dateIndexes.map((i) => (
+          <path
+            key={i}
+            d={`M${x(i)} 30V202 M${x(i)} 255V315`}
+            stroke="var(--border)"
+            strokeDasharray="3 3"
+          />
+        ))}
+        <path d={`${line} L${x(history.length - 1)} 202 L12 202 Z`} fill={`url(#${gradientId})`} />
+        <path d={line} fill="none" stroke="var(--chart-4)" strokeWidth="3" strokeLinejoin="round" />
+        <path
+          d="M530 30V202M12 202H530M12 315H530"
+          stroke="var(--muted-foreground)"
+          strokeOpacity="0.4"
+        />
+        {dateIndexes.map((i) => (
+          <text
+            key={i}
+            x={x(i)}
+            y="224"
+            textAnchor={i === 0 ? "start" : i === history.length - 1 ? "end" : "middle"}
+            fontSize="12"
+            fill="var(--muted-foreground)"
+          >
+            {sessionLabel(history[i]?.day ?? point.day)
+              .replace(/^[^,]+, /, "")
+              .replace(/ 2026$/, "")}
+          </text>
+        ))}
+        <text x="12" y="248" fontSize="13" fontWeight="700" fill="var(--foreground)">
+          Volume
+        </text>
+        <text x="540" y="263" fontSize="12" fill="var(--muted-foreground)">
+          {(maxVolume / 1000000).toFixed(1)}M
+        </text>
+        {history.map((h, i) => {
+          const height = (h.shares / maxVolume) * 55;
+          return (
+            <rect
+              key={h.day}
+              x={x(i) - 5}
+              y={315 - height}
+              width="10"
+              height={height}
+              fill={h.change >= 0 ? "var(--radar-expansion)" : "var(--radar-pressure)"}
+              opacity={hovered === null || hovered === i ? 1 : 0.55}
+            >
+              <title>
+                {sessionLabel(h.day)}: {money(h.price)}, {h.shares.toLocaleString("en-AU")} shares
+              </title>
+            </rect>
+          );
+        })}
+        <path
+          d={`M${x(selectedIndex)} 30V315`}
+          stroke="var(--chart-4)"
+          strokeDasharray="4 4"
+          opacity="0.7"
+        />
+        <circle
+          cx={x(selectedIndex)}
+          cy={y(selected.price)}
+          r="4"
+          fill="var(--card)"
+          stroke="var(--chart-4)"
+          strokeWidth="2"
+        />
+        <rect
+          x="534"
+          y={y(selected.price) - 10}
+          width="64"
+          height="20"
+          rx="3"
+          fill="var(--chart-4)"
+        />
+        <text
+          x="566"
+          y={y(selected.price) + 4}
+          textAnchor="middle"
+          fontSize="12"
+          fontWeight="700"
+          fill="var(--primary-foreground)"
+        >
+          {selected.price.toFixed(2)}
+        </text>
+        <rect
+          x="7"
+          y="20"
+          width="520"
+          height="297"
+          fill="transparent"
+          onPointerLeave={() => setHovered(null)}
+          onPointerMove={(e) => {
+            const svg = e.currentTarget.ownerSVGElement;
+            if (!svg) return;
+            const bounds = svg.getBoundingClientRect();
+            const position = ((e.clientX - bounds.left) / bounds.width) * 600;
+            setHovered(
+              Math.max(
+                0,
+                Math.min(
+                  history.length - 1,
+                  Math.round(((position - 12) / 506) * (history.length - 1)),
+                ),
+              ),
+            );
+          }}
+        />
+      </svg>
+      <label className="sr-only" htmlFor={`${gradientId}-session`}>
+        Inspect chart day
+      </label>
+      <input
+        id={`${gradientId}-session`}
+        type="range"
+        min="0"
+        max={history.length - 1}
+        value={selectedIndex}
+        onChange={(e) => setHovered(Number(e.target.value))}
+        className="w-full accent-chart-4"
+      />
+      <p className="mt-2 text-xs text-muted-foreground">
+        30 sample trading days · fictional prices and volume, not a live ASX feed. Green volume
+        bars: price up or unchanged; red: price down.
+      </p>
+    </section>
   );
 }
