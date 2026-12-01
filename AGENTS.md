@@ -49,3 +49,4 @@ use the editor.
 
 - Classroom scenario, diversification score and FIFO journal lot calculations live in classroom-learning; MorningPulse is shared across dashboard, portfolio and Radar. Why: keeps learning indicators reproducible and briefing context consistent.
 - Nav tints, tier medallions, module badges and quadrant pills use tone tokens in styles.css and BrandIcons; brief claims (1-hr delay, ASIC compliant, JCU verified, consent verified) stay unshown. Why: one visual system without unverified claims.
+- Per-module teaching kits (guide, slides, activity, 5-question assessment, answer key, ACARA v9 codes) live in src/lib/module-kits.ts and render via ModuleKit; ACARA codes stay labelled "draft mapping". Why: one uniform standard for all ten modules, pending educator review.

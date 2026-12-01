@@ -18,6 +18,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandMark } from "./BrandMark";
 import { SuperSimulator } from "./SuperSimulator";
+import { ModuleKit } from "./ModuleKit";
 import { INTERACTIVE_MODULES } from "@/lib/classroom-learning";
 
 function ConceptVisual({ kind }: { kind: "exchange" | "core" | "radar" }) {
@@ -133,7 +134,7 @@ export function LessonPreview({ module }: { module: Module }) {
       <DialogDescription>
         {lesson
           ? "Interactive classroom lesson · Pass with at least 2 of 3 correct · +100 demo XP once per module"
-          : "Curriculum preview · Full lesson and assessed mission are not yet released"}
+          : "Teaching kit · teacher guide, slides, activity, five-question assessment and answer key"}
       </DialogDescription>
       <div className="flex flex-wrap gap-2">
         {(lesson?.alignment ?? ["ACARA v9 · draft mapping", "QCAA syllabus · draft mapping"]).map(
@@ -155,6 +156,7 @@ export function LessonPreview({ module }: { module: Module }) {
           ))}
         </ol>
       </section>
+      <ModuleKit n={module.n} />
       {lesson ? (
         <>
           <div className="grid gap-3 md:grid-cols-3">
@@ -386,7 +388,7 @@ export function ModuleList() {
                       ? (state.scores[String(m.n)] ?? 0) >= 2
                         ? "Passed · revisit lesson"
                         : "Interactive lesson · start"
-                      : "Preview curriculum outline"}
+                      : "Teaching kit · start"}
                   </span>
                 </span>
                 <ArrowRight className="shrink-0" />
