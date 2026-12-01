@@ -15,7 +15,6 @@ import {
   Search,
 } from "lucide-react";
 import { useDemo } from "./DemoProvider";
-import { MorningPulse } from "./MorningPulse";
 import { PageHeader } from "./Page";
 import { RadarChart } from "./RadarChart";
 import { MomentumDistribution } from "./MomentumDistribution";
@@ -130,7 +129,6 @@ export function RadarDemo() {
         title="ASX Radar"
         intro="Notice → investigate → decide → review · Describes behaviour, never predicts it"
       />
-      <MorningPulse />
       <div className="border-y py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold">Illustrative close · {sessionLabel(day)}</p>
