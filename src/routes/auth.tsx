@@ -44,14 +44,36 @@ function AuthPage() {
         </TabsContent>
         <TabsContent value="guest" className="mt-5 space-y-3">
           <p className="text-sm text-muted-foreground">
-            Explore a ready-made Year 11 sandbox with a sample portfolio, watchlist and completed modules. Nothing is saved.
+            Fictional classroom preview. No account required; guest progress clears on reload.
           </p>
-          <Button className="w-full" disabled>
-            Launch interactive demo — coming soon
-          </Button>
+          <DemoRoleLinks />
         </TabsContent>
       </Tabs>
+      <div className="mt-5 border-t pt-4">
+        <p className="mb-2 text-xs font-semibold text-muted-foreground">Explore a classroom demo</p>
+        <DemoRoleLinks />
+      </div>
     </AuthCard>
+  );
+}
+
+function DemoRoleLinks() {
+  return (
+    <div className="grid gap-2">
+      {(
+        [
+          { panel: "student", label: "Guest Student" },
+          { panel: "teacher", label: "Educator Teacherboard" },
+          { panel: "parent", label: "Parent Companion" },
+        ] as const
+      ).map((item) => (
+        <Button key={item.panel} asChild variant="outline">
+          <Link to="/demo" search={{ panel: item.panel }}>
+            {item.label}
+          </Link>
+        </Button>
+      ))}
+    </div>
   );
 }
 
@@ -85,7 +107,8 @@ function StudentPanel() {
         <div className="space-y-3 rounded-xl border border-dashed bg-muted p-4">
           <p className="text-sm font-semibold text-foreground">Coming soon</p>
           <p className="text-sm text-muted-foreground">
-            Your teacher will be able to give you a class handle and PIN, so you can sign in without an email address. For now, please use email.
+            Your teacher will be able to give you a class handle and PIN, so you can sign in without
+            an email address. For now, please use email.
           </p>
           <Input placeholder="Class handle" disabled aria-label="Class handle" />
           <Input placeholder="6-digit PIN" disabled aria-label="PIN" />
@@ -138,7 +161,9 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
       <div className="space-y-2 rounded-xl bg-secondary p-4 text-sm text-secondary-foreground">
         <p className="font-semibold">Check your email</p>
         <p>We sent a confirmation link to {sentTo}. Open it, then come back and sign in.</p>
-        {role === "teacher" ? <p>Teacher accounts are reviewed before the Teacherboard unlocks.</p> : null}
+        {role === "teacher" ? (
+          <p>Teacher accounts are reviewed before the Teacherboard unlocks.</p>
+        ) : null}
       </div>
     );
   }
@@ -152,37 +177,74 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${prefix}password`}>Password</Label>
-        <Input id={`${prefix}password`} name="password" type="password" minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} required />
+        <Input
+          id={`${prefix}password`}
+          name="password"
+          type="password"
+          minLength={8}
+          autoComplete={mode === "signin" ? "current-password" : "new-password"}
+          required
+        />
       </div>
       {mode === "signup" ? (
         <>
           <div className="space-y-1.5">
-            <Label htmlFor={`${prefix}handle`}>{role === "teacher" ? "Display name" : "Display handle"}</Label>
-            <Input id={`${prefix}handle`} name="handle" maxLength={24} pattern="[A-Za-z0-9_]+" placeholder={role === "teacher" ? "MsNguyen" : "CairnsStudent_11"} required />
-            <p className="text-xs text-muted-foreground">Letters, numbers and _ only. Don't use your real full name.</p>
+            <Label htmlFor={`${prefix}handle`}>
+              {role === "teacher" ? "Display name" : "Display handle"}
+            </Label>
+            <Input
+              id={`${prefix}handle`}
+              name="handle"
+              maxLength={24}
+              pattern="[A-Za-z0-9_]+"
+              placeholder={role === "teacher" ? "MsNguyen" : "CairnsStudent_11"}
+              required
+            />
+            <p className="text-xs text-muted-foreground">
+              Letters, numbers and _ only. Don't use your real full name.
+            </p>
           </div>
           {role === "student" ? (
             <div className="space-y-1.5">
               <Label htmlFor={`${prefix}classCode`}>Class code (optional)</Label>
-              <Input id={`${prefix}classCode`} name="classCode" maxLength={6} placeholder="ABC123" className="uppercase" />
+              <Input
+                id={`${prefix}classCode`}
+                name="classCode"
+                maxLength={6}
+                placeholder="ABC123"
+                className="uppercase"
+              />
             </div>
           ) : null}
           <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-            We only ask for an email to sign you in. We never collect your phone number, date of birth or home address.
+            We only ask for an email to sign you in. We never collect your phone number, date of
+            birth or home address.
           </p>
         </>
       ) : null}
       <Button type="submit" className="w-full" disabled={busy}>
-        {mode === "signin" ? "Sign in" : role === "teacher" ? "Request teacher account" : "Create account"}
+        {mode === "signin"
+          ? "Sign in"
+          : role === "teacher"
+            ? "Request teacher account"
+            : "Create account"}
       </Button>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
-        <button type="button" className="font-medium text-primary" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
+        <button
+          type="button"
+          className="font-medium text-primary"
+          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+        >
           {mode === "signin" ? "New here? Create an account" : "Have an account? Sign in"}
         </button>
         {mode === "signin" ? (
           <span className="flex gap-3">
-            <Link to="/forgot-password" className="text-muted-foreground hover:text-foreground">Forgot password?</Link>
-            <Link to="/forgot-username" className="text-muted-foreground hover:text-foreground">Forgot username?</Link>
+            <Link to="/forgot-password" className="text-muted-foreground hover:text-foreground">
+              Forgot password?
+            </Link>
+            <Link to="/forgot-username" className="text-muted-foreground hover:text-foreground">
+              Forgot username?
+            </Link>
           </span>
         ) : null}
       </div>

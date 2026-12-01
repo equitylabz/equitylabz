@@ -17,6 +17,7 @@ type DemoContextValue = {
   view: DemoView;
   setView: Dispatch<SetStateAction<DemoView>>;
   ready: boolean;
+  guest: boolean;
   tradeCode: string | null;
   setTradeCode: Dispatch<SetStateAction<string | null>>;
 };
@@ -57,13 +58,25 @@ const savedSchema = z.object({
   ),
 });
 
-export function DemoProvider({ userId, children }: { userId: string; children: ReactNode }) {
+export function DemoProvider({
+  userId,
+  children,
+  guest = false,
+}: {
+  userId: string;
+  children: ReactNode;
+  guest?: boolean;
+}) {
   const [state, setState] = useState<DemoState>(initialDemo);
   const [view, setView] = useState<DemoView>("student");
   const [ready, setReady] = useState(false);
   const [tradeCode, setTradeCode] = useState<string | null>(null);
   const key = `equityed-classroom-demo-v1:${userId}`;
   useEffect(() => {
+    if (guest) {
+      setReady(true);
+      return;
+    }
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
@@ -86,18 +99,18 @@ export function DemoProvider({ userId, children }: { userId: string; children: R
       /* A blocked or corrupt local store starts a fresh demo. */
     }
     setReady(true);
-  }, [key]);
+  }, [key, guest]);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || guest) return;
     try {
       localStorage.setItem(key, JSON.stringify(state));
     } catch {
       /* The current demo remains usable without persistence. */
     }
-  }, [key, ready, state]);
+  }, [key, ready, state, guest]);
   return (
     <DemoContext.Provider
-      value={{ state, setState, view, setView, ready, tradeCode, setTradeCode }}
+      value={{ state, setState, view, setView, ready, guest, tradeCode, setTradeCode }}
     >
       {children}
     </DemoContext.Provider>

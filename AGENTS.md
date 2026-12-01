@@ -36,7 +36,7 @@ use the editor.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
 - Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
 - Market data is end-of-day; orders fill at next close. Why: chosen for teaching, removes real-time pressure.
-- Classroom presentation state lives in a user-keyed, browser-persisted DemoProvider inside AppShell; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
+- Signed-in classroom state lives in a user-keyed, browser-persisted DemoProvider inside AppShell; public /demo uses a non-persisted guest provider and DemoLink for internal workspace navigation; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
 - Demo quote generation and trading rules are pure functions separate from lesson content and views. Why: next-close fills, guardrails and once-only quiz rewards can be tested independently.
 - Sample Radar history, sector aggregation and activity ranking live in pure demo-radar functions; order records carry decision snapshots and device-local reflections, with only the selected code passed to the current-session ticket. Why: keeps analysis reproducible, preserves trade reasoning and prevents replay prices becoming order context.
 - Account queries distinguish expired sessions from connection failures; retry transient failures and recover expired sessions through the root error boundary without changing the managed route gate. Why: a failed user request must not falsely sign out a learner or strand a protected page.
@@ -46,3 +46,5 @@ use the editor.
 - Radar bubbles use deterministic d3-force collision spacing with connectors to exact observations; animation is cosmetic and respects reduced motion. Why: ticker readability must not misrepresent price/volume coordinates.
 
 - Ticker inspection is shared in RadarInformation; quadrant lists reuse momentumGroups and hand off the selected ticker to the same dialog. Why: keeps educational context and safe practice actions consistent across entry points.
+
+- Classroom scenario, diversification score and FIFO journal lot calculations live in classroom-learning; MorningPulse is shared across dashboard, portfolio and Radar. Why: keeps learning indicators reproducible and briefing context consistent.

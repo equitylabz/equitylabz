@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { DemoLink as Link } from "./DemoLink";
 import {
   ArrowRight,
   BriefcaseBusiness,

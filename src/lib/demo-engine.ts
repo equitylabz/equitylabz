@@ -36,7 +36,7 @@ export const initialDemo = (): DemoState => ({
 export const demoXp = (state: DemoState) =>
   Object.values(state.scores).filter((s) => s >= 2).length * 100;
 export function recordScore(state: DemoState, module: number, score: number): DemoState {
-  if (![1, 2, 5].includes(module) || !Number.isInteger(score) || score < 0 || score > 3)
+  if (![1, 2, 5, 8, 10].includes(module) || !Number.isInteger(score) || score < 0 || score > 3)
     return state;
   return {
     ...state,
@@ -66,6 +66,8 @@ export function missionComplete(state: DemoState, module: number) {
   if (module === 2) return coreValue(state) >= 4000;
   if (module === 5)
     return state.orders.some((o) => o.status === "filled" && o.thesis.trim().length > 0);
+  if (module === 8) return Boolean(state.reflections["super-scenario"]);
+  if (module === 10) return (state.scores["10"] ?? 0) >= 2;
   return false;
 }
 export function orderError(

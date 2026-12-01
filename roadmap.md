@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Shared collapsible sample Morning Pulse with personal impact and discussion
+- [x] Interactive lessons 8/10, 40-year scenario mission and five-lesson mastery
+- [x] Diversification health meter and Portfolio Thesis Journal tab
+- [x] Public fictional role preview, teacher inspection drawer and parent progress summary
+- [x] Verify classroom upgrades: 50 tests, guest end-to-end flow, signed-in persistence and desktop/mobile checks
 - [x] Remove Radar trails; add ticker information dialogs, related-news links and expandable quadrant stock tables; verified signed-in actions and desktop/mobile layouts
 - [x] Use requested eight groups: Financials, Materials, Energy, Mining, Health Care, Technology, Industrials, Real Estate (Mining is a classroom grouping)
 - [x] Redesign Radar menus, sample sector lists, quadrant bubbles and interactive momentum distribution; verified desktop/mobile and trading handoff
@@ -14,6 +19,6 @@
 - Verified end-of-day feed and observed Radar history; sample pulse and replay are complete
 - Remaining full lessons and reviewed curriculum alignment (course author / educator input)
 - Real class and state leaderboard scoring; sample leaderboard, thesis log and CSV export are complete
-- Signed-out guest access, handle + PIN sign-in and valid guardian consent
+- Handle + PIN sign-in and valid guardian consent; signed-out fictional guest preview is complete
 - Admin teacher approval screen
 - Confirmed university / bank partnerships and credential pathways (external confirmation required)

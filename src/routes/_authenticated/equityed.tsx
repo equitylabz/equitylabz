@@ -11,7 +11,10 @@ export const Route = createFileRoute("/_authenticated/equityed")({
 function Equitylabz() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Equitylabz" intro="Financial literacy, learned by doing · Interactive lessons 1, 2 and 5 · Curriculum previews for all ten modules" />
+      <PageHeader
+        title="Equitylabz"
+        intro="Financial literacy, learned by doing · Interactive lessons 1, 2, 5, 8 and 10 · Curriculum previews for all ten modules"
+      />
       <CertificateBanner />
       <ModuleList />
     </div>

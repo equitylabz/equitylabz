@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { DemoLink as Link } from "./DemoLink";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -14,6 +15,7 @@ import {
   Search,
 } from "lucide-react";
 import { useDemo } from "./DemoProvider";
+import { MorningPulse } from "./MorningPulse";
 import { PageHeader } from "./Page";
 import { RadarChart } from "./RadarChart";
 import { MomentumDistribution } from "./MomentumDistribution";
@@ -57,7 +59,7 @@ const sectorLabel = (sector: string) =>
 const percent = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
 
 export function RadarDemo() {
-  const { state, setState, ready, setTradeCode } = useDemo();
+  const { state, setState, ready, setTradeCode, guest } = useDemo();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("top40");
   const [replay, setReplay] = useState<number | null>(null);
@@ -128,6 +130,7 @@ export function RadarDemo() {
         title="ASX Radar"
         intro="Notice → investigate → decide → review · Describes behaviour, never predicts it"
       />
+      <MorningPulse />
       <div className="border-y py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold">Illustrative close · {sessionLabel(day)}</p>
@@ -368,7 +371,8 @@ export function RadarDemo() {
         onTrade={() => {
           if (!chosen || !isInstrument || !ready || day !== state.day) return;
           setTradeCode(chosen.code);
-          navigate({ to: "/portfolio" });
+          if (guest) navigate({ to: "/demo", search: { panel: "portfolio" } });
+          else navigate({ to: "/portfolio" });
         }}
         onCompare={() => {
           if (!chosen) return;
