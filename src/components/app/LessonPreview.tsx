@@ -1,3 +1,4 @@
+import { Landmark, Shield, BarChart3, Globe, Crosshair, PieChart, ShieldAlert, PiggyBank, Leaf, GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { DemoLink as Link } from "./DemoLink";
 import { ArrowRight, Award, CheckCircle2, BookOpen } from "lucide-react";
@@ -346,6 +347,18 @@ export function CertificateBanner() {
     </section>
   );
 }
+const MODULE_ICONS = [Landmark, Shield, BarChart3, Globe, Crosshair, PieChart, ShieldAlert, PiggyBank, Leaf, GraduationCap];
+
+function ModuleBadge({ n }: { n: number }) {
+  const Icon = MODULE_ICONS[n - 1] ?? Landmark;
+  return (
+    <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-tone-teal/40 bg-tone-emerald-soft text-tone-teal">
+      <Icon className="size-5" strokeWidth={1.75} />
+      <span className="absolute -bottom-1 -right-1 rounded-full bg-tone-teal px-1 text-[9px] font-bold text-primary-foreground tabular-nums">{String(n).padStart(2, "0")}</span>
+    </span>
+  );
+}
+
 export function ModuleList() {
   const { state } = useDemo();
   return (
@@ -358,13 +371,15 @@ export function ModuleList() {
                 variant="outline"
                 className="h-auto w-full justify-start gap-4 whitespace-normal bg-card p-4 text-left"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-primary">
-                  {m.n}
-                </span>
+                <ModuleBadge n={m.n} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{m.title}</span>
                   <span className="mt-1 block text-xs font-normal text-muted-foreground">
                     {m.mission}
+                  </span>
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="rounded-sm border border-tone-teal/30 bg-tone-teal-soft px-1.5 py-0.5 text-[10px] font-semibold text-tone-teal">ACARA v9.0 · Yr 9–10 · draft mapping</span>
+                    <span className="rounded-sm border border-tone-navy/20 bg-tone-navy-soft px-1.5 py-0.5 text-[10px] font-semibold text-tone-navy">QCAA Senior Business · draft mapping</span>
                   </span>
                   <span className="mt-2 block text-xs text-primary">
                     {LESSONS[m.n]

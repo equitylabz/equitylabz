@@ -4,8 +4,18 @@ import { useState, type ReactNode } from "react";
 import { ChevronRight, LogOut, Menu } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
-import { NAV } from "@/lib/nav";
-import { tierFor } from "@/lib/tiers";
+import { NAV, type NavTone } from "@/lib/nav";
+import { TierMedallion } from "./BrandIcons";
+
+const TONE: Record<NavTone, string> = {
+  emerald: "bg-tone-emerald-soft text-tone-emerald",
+  teal: "bg-tone-teal-soft text-tone-teal",
+  sky: "bg-tone-sky-soft text-tone-sky",
+  navy: "bg-tone-navy-soft text-tone-navy",
+  amber: "bg-tone-amber-soft text-tone-amber",
+  slate: "bg-tone-slate-soft text-tone-slate",
+};
+import { TIERS, tierFor } from "@/lib/tiers";
 import { ComplianceBar } from "./ComplianceBar";
 import { BrandMark } from "./BrandMark";
 import { Progress } from "@/components/ui/progress";
@@ -21,6 +31,7 @@ function ProfileHub() {
   const earned = demoXp(state);
   const xp = account.xp + earned;
   const { current, next, progress } = tierFor(xp);
+  const tierIndex = TIERS.indexOf(current);
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">
@@ -42,7 +53,14 @@ function ProfileHub() {
       </div>
       {!isTeacher ? (
         <div className="mt-4">
-          <div className="mb-1.5 flex justify-between text-xs">
+          <div className="mb-3 flex items-center gap-3">
+            <TierMedallion tier={tierIndex} size={44} />
+            <div className="min-w-0">
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Tier {tierIndex + 1} of {TIERS.length}</p>
+              <p className="truncate text-sm font-semibold text-foreground">{current.name}</p>
+            </div>
+          </div>
+          <div className="mb-1.5 flex justify-between text-xs tabular-nums">
             <span className="font-semibold text-gold-foreground">★ {xp} XP</span>
             <span className="text-muted-foreground">{next ? `${next.minXp - xp} XP to ${next.name}` : "Top tier"}</span>
           </div>
@@ -74,8 +92,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent bg-card px-3 py-2.5 text-foreground transition-colors hover:border-border"
           activeProps={{ className: "border-primary! bg-secondary!" }}
         >
-          <span className="flex size-9 items-center justify-center rounded-lg border border-input text-primary">
-            <item.icon className="size-4.5" />
+          <span className={`flex size-9 items-center justify-center rounded-xl border border-border ${TONE[item.tone]}`}>
+            <item.icon className="size-4.5" strokeWidth={1.75} />
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{item.label}</span>

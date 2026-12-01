@@ -1,3 +1,4 @@
+import { Backpack, Presentation, ShieldCheck, Compass } from "lucide-react";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -62,16 +63,16 @@ function DemoRoleLinks() {
     <div className="grid gap-2">
       {(
         [
-          { panel: "student", label: "Guest Student" },
-          { panel: "teacher", label: "Educator Teacherboard" },
-          { panel: "parent", label: "Parent Companion" },
+          { panel: "student", label: "Guest Student", hint: "Learner sandbox & portfolio", icon: Backpack, tone: "bg-tone-emerald-soft text-tone-emerald border-tone-emerald/25" },
+          { panel: "teacher", label: "Educator Teacherboard", hint: "Curriculum & class analytics", icon: Presentation, tone: "bg-tone-amber-soft text-tone-amber border-tone-amber/25" },
+          { panel: "parent", label: "Parent Companion", hint: "Student progress overview", icon: ShieldCheck, tone: "bg-tone-violet-soft text-tone-violet border-tone-violet/25" },
+          { panel: "radar", label: "Explore the Radar", hint: "Instant explorer mode", icon: Compass, tone: "bg-tone-sky-soft text-tone-sky border-tone-sky/25" },
         ] as const
       ).map((item) => (
-        <Button key={item.panel} asChild variant="outline">
-          <Link to="/demo" search={{ panel: item.panel }}>
-            {item.label}
-          </Link>
-        </Button>
+        <Link key={item.panel} to="/demo" search={{ panel: item.panel }} className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 transition-shadow hover:shadow-card ${item.tone}`}>
+          <span className="flex size-9 items-center justify-center rounded-xl bg-card"><item.icon className="size-4.5" strokeWidth={1.75} /></span>
+          <span className="min-w-0"><span className="block text-sm font-semibold text-foreground">{item.label}</span><span className="block truncate text-xs text-muted-foreground">{item.hint}</span></span>
+        </Link>
       ))}
     </div>
   );

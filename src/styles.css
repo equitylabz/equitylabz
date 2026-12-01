@@ -266,3 +266,40 @@
   border-color: var(--quadrant-color);
   background: var(--quadrant-soft);
 }
+
+/* Institutional icon system: tinted icon tiles and pills */
+@theme inline {
+  --color-tone-emerald: var(--tone-emerald);
+  --color-tone-emerald-soft: var(--tone-emerald-soft);
+  --color-tone-teal: var(--tone-teal);
+  --color-tone-teal-soft: var(--tone-teal-soft);
+  --color-tone-sky: var(--tone-sky);
+  --color-tone-sky-soft: var(--tone-sky-soft);
+  --color-tone-navy: var(--tone-navy);
+  --color-tone-navy-soft: var(--tone-navy-soft);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-amber-soft: var(--tone-amber-soft);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-violet-soft: var(--tone-violet-soft);
+  --color-tone-slate: var(--tone-slate);
+  --color-tone-slate-soft: var(--tone-slate-soft);
+}
+:root {
+  --tone-emerald: oklch(0.508 0.118 165.6);
+  --tone-emerald-soft: oklch(0.979 0.021 166);
+  --tone-teal: oklch(0.511 0.086 186);
+  --tone-teal-soft: oklch(0.984 0.014 180);
+  --tone-sky: oklch(0.5 0.119 242.7);
+  --tone-sky-soft: oklch(0.977 0.013 236);
+  --tone-navy: oklch(0.279 0.041 260);
+  --tone-navy-soft: oklch(0.968 0.007 247.9);
+  --tone-amber: oklch(0.555 0.146 49);
+  --tone-amber-soft: oklch(0.987 0.022 95);
+  --tone-violet: oklch(0.491 0.21 292);
+  --tone-violet-soft: oklch(0.969 0.016 293.8);
+  --tone-slate: oklch(0.446 0.043 257);
+  --tone-slate-soft: oklch(0.984 0.003 247.9);
+}
+@layer base {
+  body { font-feature-settings: "tnum" 1; }
+}

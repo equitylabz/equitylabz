@@ -48,3 +48,4 @@ use the editor.
 - Ticker inspection is shared in RadarInformation; quadrant lists reuse momentumGroups and hand off the selected ticker to the same dialog. Why: keeps educational context and safe practice actions consistent across entry points.
 
 - Classroom scenario, diversification score and FIFO journal lot calculations live in classroom-learning; MorningPulse is shared across dashboard, portfolio and Radar. Why: keeps learning indicators reproducible and briefing context consistent.
+- Nav tints, tier medallions, module badges and quadrant pills use tone tokens in styles.css and BrandIcons; brief claims (1-hr delay, ASIC compliant, JCU verified, consent verified) stay unshown. Why: one visual system without unverified claims.
