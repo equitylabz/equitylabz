@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Remove Radar trails; add ticker information dialogs, related-news links and expandable quadrant stock tables; verified signed-in actions and desktop/mobile layouts
 - [x] Use requested eight groups: Financials, Materials, Energy, Mining, Health Care, Technology, Industrials, Real Estate (Mining is a classroom grouping)
 - [x] Redesign Radar menus, sample sector lists, quadrant bubbles and interactive momentum distribution; verified desktop/mobile and trading handoff
 - [x] Upgrade sample Radar: My stocks trails, trade context and review, sector/market comparison and Top 40 by traded value; verified signed-in next-close order, persisted reflection, replay safety and mobile layout

@@ -257,3 +257,12 @@
     animation: none;
   }
 }
+
+.radar-information {
+  border-color: var(--quadrant-color);
+  background: var(--card);
+}
+.radar-learning-note {
+  border-color: var(--quadrant-color);
+  background: var(--quadrant-soft);
+}

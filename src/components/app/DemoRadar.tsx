@@ -10,8 +10,6 @@ import {
   Pause,
   Play,
   GitCompareArrows,
-  Plus,
-  Minus,
   RotateCcw,
   Search,
 } from "lucide-react";
@@ -19,13 +17,13 @@ import { useDemo } from "./DemoProvider";
 import { PageHeader } from "./Page";
 import { RadarChart } from "./RadarChart";
 import { MomentumDistribution } from "./MomentumDistribution";
+import { RadarInformation } from "./RadarInformation";
 import {
   RADAR_SECTORS,
   viewTop40,
   viewSector,
   viewUniverse,
   viewQuote,
-  viewHistory,
 } from "@/lib/radar-view-data";
 import {
   DropdownMenu,
@@ -40,7 +38,6 @@ import {
   comparisonPoints,
   holdingChange,
   marketPoint,
-  pointQuadrant,
   radarQuote,
   sectorPoints,
   topActive,
@@ -67,7 +64,7 @@ export function RadarDemo() {
   const [selected, setSelected] = useState("");
   const [compare, setCompare] = useState("BHP");
   const [search, setSearch] = useState("");
-  const [trails, setTrails] = useState(0);
+  const [informationOpen, setInformationOpen] = useState(false);
   const [sector, setSector] = useState<string>("Financials");
   const [moving, setMoving] = useState(true);
   const day = replay ?? state.day;
@@ -98,9 +95,7 @@ export function RadarDemo() {
               ? capRanked
               : personal;
   const chosen = points.find((p) => p.code === selected) ?? points[0];
-  const isCompany = chosen ? companyPoints(day).some((p) => p.code === chosen.code) : false;
   const isInstrument = chosen ? radarQuote(chosen.code, day) !== undefined : false;
-  const history = chosen ? viewHistory(chosen, 5) : [];
   const breadth = companyPoints(day);
   const rising = breadth.filter((p) => p.change > 0).length;
   const falling = breadth.filter((p) => p.change < 0).length;
@@ -109,7 +104,12 @@ export function RadarDemo() {
   const saved = chosen ? state.watchlist.includes(chosen.code) : false;
   const sinceBuy =
     chosen && held.includes(chosen.code) ? holdingChange(state, chosen.code) : undefined;
+  function inspect(code: string) {
+    setSelected(code);
+    setInformationOpen(true);
+  }
   function switchMode(next: Mode) {
+    setInformationOpen(false);
     setMode(next);
     setSelected("");
   }
@@ -298,24 +298,9 @@ export function RadarDemo() {
           average. Sector membership is illustrative; ETF volumes are excluded.
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Trail length" className="flex flex-wrap gap-1">
-          {[0, 5, 10].map((n) => (
-            <Button
-              key={n}
-              size="sm"
-              variant={trails === n ? "secondary" : "ghost"}
-              aria-pressed={trails === n}
-              onClick={() => setTrails(n)}
-            >
-              {n ? `${n} closes` : "No trails"}
-            </Button>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          ● Exact close · connector = spaced ticker · dashed ring = held
-        </p>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        ● Exact close · connector = spaced ticker · dashed ring = held
+      </p>
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           Bubble motion is visual only; price and volume remain fixed at this close.
@@ -334,8 +319,7 @@ export function RadarDemo() {
         <RadarChart
           points={points}
           selected={chosen?.code ?? ""}
-          onSelect={setSelected}
-          trails={trails}
+          onSelect={inspect}
           held={held}
           moving={moving}
         />
@@ -369,145 +353,29 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution points={points} selected={chosen?.code ?? ""} onSelect={setSelected} />
-      {chosen ? (
-        <section className="border-y py-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold">{chosen.name}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {`${chosen.code} · ${chosen.sector}`}
-                {!isInstrument && viewQuote(chosen.code, day) ? " · Radar-only example" : ""}
-                {held.includes(chosen.code)
-                  ? " · Held in portfolio"
-                  : saved
-                    ? " · On watchlist"
-                    : ""}
-              </p>
-            </div>
-            <p className="text-sm font-semibold text-primary">{pointQuadrant(chosen)}</p>
-          </div>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {[
-              ["Daily movement", percent(chosen.change)],
-              ["Relative volume", `${chosen.volume.toFixed(2)}× usual`],
-              [
-                chosen.price > 0 ? "Sample closing price" : "Constituents",
-                chosen.price > 0
-                  ? money(chosen.price)
-                  : `${chosen.code === "MARKET" ? 40 : breadth.filter((p) => p.sector === chosen.sector).length} companies`,
-              ],
-              ["Sample traded value", money(chosen.tradedValue)],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-1 break-words text-base font-bold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="text-sm">
-            {chosen.shares.toLocaleString("en-AU")} shares traded versus{" "}
-            {chosen.averageShares.toLocaleString("en-AU")} average over the prior 20 sample closes.
-            Above 1× means busier than usual; it does not reveal why people traded.
-          </p>
-          {sinceBuy === undefined ? null : (
-            <p className="text-sm font-semibold">
-              {percent(sinceBuy)} versus your average filled buy price · current portfolio session,
-              not replay · excludes realised returns and fees
-            </p>
-          )}
-          <div className="border-l-2 border-gold pl-3">
-            <h3 className="text-sm font-bold">Investigate before deciding</h3>
-            <p className="mt-1 text-sm">
-              {chosen.change >= 0 ? "Price rose" : "Price fell"} on{" "}
-              {chosen.volume >= 1 ? "above-average" : "below-average"} volume. What company
-              disclosure might explain this? Is the sector moving with it? What evidence challenges
-              your interpretation?
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Price and volume cannot establish investor sentiment or prove money is rotating
-              between sectors. Compare several closes and other evidence.
-            </p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <caption className="mb-2 text-left font-semibold">
-                Last five illustrative closes · momentum is a sequence, not one dot
-              </caption>
-              <thead>
-                <tr>
-                  <th className="py-2 pr-3">Session</th>
-                  {history.map((p) => (
-                    <th key={p.day} className="whitespace-nowrap px-2 font-normal">
-                      {sessionLabel(p.day).replace(" 2026", "")}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t">
-                  <th className="py-2 pr-3">Change</th>
-                  {history.map((p) => (
-                    <td key={p.day} className="px-2">
-                      {percent(p.change)}
-                    </td>
-                  ))}
-                </tr>
-                <tr className="border-t">
-                  <th className="py-2 pr-3">Volume</th>
-                  {history.map((p) => (
-                    <td key={p.day} className="px-2">
-                      {p.volume.toFixed(2)}×
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          {isInstrument ? (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" disabled={!ready} onClick={toggleWatchlist}>
-                {saved ? <Minus /> : <Plus />}
-                {saved ? "Remove from watchlist" : "Add to watchlist"}
-              </Button>
-              {isCompany ? (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setCompare(chosen.code);
-                    switchMode("compare");
-                  }}
-                >
-                  <GitCompareArrows />
-                  Compare sector & market
-                </Button>
-              ) : null}
-              <Button
-                disabled={!ready || day !== state.day}
-                onClick={() => {
-                  setTradeCode(chosen.code);
-                  navigate({ to: "/portfolio" });
-                }}
-              >
-                <ArrowRight />
-                Investigate a practice order
-              </Button>
-              {day !== state.day ? (
-                <p className="w-full text-xs text-muted-foreground">
-                  Return to the portfolio session before opening an order. Historical observations
-                  are not today's price.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-      {!isInstrument && chosen && chosen.price > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          This additional Radar example is for observation only. Practice orders and watchlist
-          actions remain available for the original simulator companies.
-        </p>
-      ) : null}
+      <MomentumDistribution points={points} selected={chosen?.code ?? ""} onSelect={inspect} />
+      <RadarInformation
+        point={chosen}
+        open={informationOpen}
+        onOpenChange={setInformationOpen}
+        held={held.includes(chosen?.code ?? "")}
+        saved={saved}
+        tradable={isInstrument}
+        ready={ready}
+        currentSession={day === state.day}
+        sinceBuy={sinceBuy}
+        onWatchlist={toggleWatchlist}
+        onTrade={() => {
+          if (!chosen || !isInstrument || !ready || day !== state.day) return;
+          setTradeCode(chosen.code);
+          navigate({ to: "/portfolio" });
+        }}
+        onCompare={() => {
+          if (!chosen) return;
+          setCompare(chosen.code);
+          switchMode("compare");
+        }}
+      />
       {points.length ? (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -578,7 +446,7 @@ export function RadarDemo() {
                       variant="ghost"
                       aria-label={`Inspect ${p.code}`}
                       title={`Inspect ${p.code}`}
-                      onClick={() => setSelected(p.code)}
+                      onClick={() => inspect(p.code)}
                     >
                       <Search />
                     </Button>

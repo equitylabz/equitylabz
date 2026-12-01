@@ -44,3 +44,5 @@ use the editor.
 - Render the uploaded brand image through the shared BrandMark component and its CDN asset pointer; derive the public favicon from the same image. Why: keeps branding consistent without storing the full image in the repository.
 - Radar presentation collections and momentum grouping live in radar-view-data, separate from the trading universe; market caps and additional quotes are explicitly fictional. Why: a richer classroom display must not imply verified rankings or expand trading permissions.
 - Radar bubbles use deterministic d3-force collision spacing with connectors to exact observations; animation is cosmetic and respects reduced motion. Why: ticker readability must not misrepresent price/volume coordinates.
+
+- Ticker inspection is shared in RadarInformation; quadrant lists reuse momentumGroups and hand off the selected ticker to the same dialog. Why: keeps educational context and safe practice actions consistent across entry points.

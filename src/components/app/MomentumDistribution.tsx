@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { momentumGroups } from "@/lib/radar-view-data";
+import { money } from "@/lib/demo-market";
 import type { RadarPoint } from "@/lib/demo-radar";
 
 type Props = { points: RadarPoint[]; selected: string; onSelect: (code: string) => void };
 export function MomentumDistribution({ points, selected, onSelect }: Props) {
   const groups = momentumGroups(points);
-  const [active, setActive] = useState(0);
-  const [explain, setExplain] = useState(false);
+  const [active, setActive] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const group = groups[active];
-  if (!group) return null;
+  const group = active === null ? undefined : groups[active];
   return (
     <section aria-labelledby="momentum-title" className="space-y-4 border-b pb-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -27,30 +26,27 @@ export function MomentumDistribution({ points, selected, onSelect }: Props) {
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {groups.map((g, index) => (
-          <article
+          <Button
             key={g.key}
-            className={`momentum-card radar-${g.key} min-w-0 rounded-lg border p-3 sm:p-4`}
+            variant="outline"
+            className={`momentum-card radar-${g.key} block h-auto min-w-0 whitespace-normal rounded-lg p-3 text-left sm:p-4`}
             data-active={active === index}
+            aria-expanded={active === index}
+            aria-controls="momentum-stocks"
+            aria-label={`${g.name} stocks`}
+            onClick={() => {
+              setActive(active === index ? null : index);
+              setShowAll(false);
+            }}
           >
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setActive(index);
-                setShowAll(false);
-                setExplain(false);
-              }}
-              aria-pressed={active === index}
-              className="quadrant-ink h-auto w-full justify-start whitespace-normal px-0 py-0 text-left hover:bg-transparent"
-            >
-              <span className="flex min-h-12 items-start gap-2">
-                <span className="text-xs opacity-70">{String(index + 1).padStart(2, "0")}</span>
-                <span>{g.name}</span>
-              </span>
-            </Button>
-            <div className="mt-2 flex items-baseline gap-2">
+            <span className="quadrant-ink flex min-h-12 items-start gap-2 font-bold">
+              <span className="text-xs opacity-70">{String(index + 1).padStart(2, "0")}</span>
+              <span>{g.name}</span>
+            </span>
+            <span className="mt-2 flex items-baseline gap-2">
               <strong className="text-3xl font-bold">{g.count}</strong>
               <span className="text-sm text-muted-foreground">{Math.round(g.percentage)}%</span>
-            </div>
+            </span>
             <svg
               viewBox="0 0 100 4"
               aria-label={`${g.percentage.toFixed(1)}% of selected stocks`}
@@ -58,9 +54,9 @@ export function MomentumDistribution({ points, selected, onSelect }: Props) {
             >
               <rect width={g.percentage} height="4" className="quadrant-fill" />
             </svg>
-            <p className="text-xs text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               Average RVOL <strong className="quadrant-ink">{g.averageVolume.toFixed(2)}×</strong>
-            </p>
+            </span>
             <svg
               viewBox="0 0 100 5"
               className="my-2 h-2 w-full rounded-full bg-background"
@@ -86,75 +82,116 @@ export function MomentumDistribution({ points, selected, onSelect }: Props) {
                 </rect>
               ))}
             </svg>
-            <p className="min-h-8 break-words text-xs text-muted-foreground">
+            <span className="block min-h-8 break-words text-xs text-muted-foreground">
               {g.sectors[0] ? `Mostly ${g.sectors[0][0]}` : "No stocks at this close"}
-            </p>
-            <Button
-              variant="link"
-              size="sm"
-              className="quadrant-ink mt-2 h-auto whitespace-normal px-0 text-xs"
-              onClick={() => {
-                setActive(index);
-                setExplain(true);
-              }}
-            >
-              <Info className="size-3" />
-              What does this mean?
-            </Button>
-          </article>
+            </span>
+            <span className="quadrant-ink mt-2 flex items-center justify-between text-xs">
+              {active === index ? "Close stock list" : "View stocks"}
+              {active === index ? (
+                <ChevronUp className="size-4" />
+              ) : (
+                <ChevronDown className="size-4" />
+              )}
+            </span>
+          </Button>
         ))}
       </div>
-      <div className={`radar-${group.key} border-l-2 pl-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="quadrant-ink text-lg font-bold">
-            {group.name} <span className="text-sm font-normal">· {group.count} stocks</span>
-          </h3>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowAll((v) => !v)}
-            aria-expanded={showAll}
-          >
-            {showAll ? "Show fewer" : "Show all"}
-            {showAll ? <ChevronUp /> : <ChevronDown />}
-          </Button>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {group.description} · strongest relative volume first
-        </p>
-        {explain ? <p className="my-3 border-y py-3 text-sm">{group.question}</p> : null}
-        {group.stocks.length ? (
-          <div className="mt-3 grid gap-x-6 sm:grid-cols-2">
-            {(showAll ? group.stocks : group.stocks.slice(0, 4)).map((p) => (
-              <Button
-                key={p.code}
-                variant="ghost"
-                aria-label={`Momentum inspect ${p.code}`}
-                onClick={() => onSelect(p.code)}
-                className={`h-12 justify-between gap-2 border-b px-0 text-left ${selected === p.code ? "bg-secondary" : ""}`}
-              >
-                <span className="min-w-0">
-                  <span className="font-bold">{p.code}</span>
-                  <span className="block max-w-40 truncate text-xs font-normal text-muted-foreground">
-                    {p.name}
-                  </span>
-                </span>
-                <span className="quadrant-ink whitespace-nowrap text-xs">
-                  {p.change > 0 ? "+" : ""}
-                  {p.change.toFixed(2)}%
-                </span>
-                <span className="whitespace-nowrap text-xs text-muted-foreground">
-                  {p.volume.toFixed(2)}×
-                </span>
-                <ArrowUpRight className="size-3 shrink-0" />
-              </Button>
-            ))}
+      <div id="momentum-stocks">
+        {group ? (
+          <div className={`radar-${group.key} border-l-2 pl-3 sm:pl-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="quadrant-ink text-lg font-bold">
+                {group.name} <span className="text-sm font-normal">· {group.count} stocks</span>
+              </h3>
+              {group.count > 5 ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAll((v) => !v)}
+                  aria-expanded={showAll}
+                >
+                  {showAll ? "Show fewer" : "Show all"}
+                  {showAll ? <ChevronUp /> : <ChevronDown />}
+                </Button>
+              ) : null}
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {group.description} · strongest relative volume first
+            </p>
+            <p className="my-3 text-sm">{group.question}</p>
+            {group.stocks.length ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <caption className="sr-only">
+                    {group.name} sample stocks, price and volume
+                  </caption>
+                  <thead className="border-b text-xs text-muted-foreground">
+                    <tr>
+                      <th className="py-2 pr-3">Stock</th>
+                      <th className="px-2 text-right">Price</th>
+                      <th className="px-2 text-right">Change</th>
+                      <th className="px-2 text-right">RVOL</th>
+                      <th className="px-2 text-right">Shares traded</th>
+                      <th>
+                        <span className="sr-only">Inspect</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(showAll ? group.stocks : group.stocks.slice(0, 5)).map((p) => (
+                      <tr
+                        key={p.code}
+                        className={`border-b ${selected === p.code ? "bg-secondary" : ""}`}
+                      >
+                        <td className="py-2 pr-3">
+                          <Button
+                            variant="link"
+                            className="h-auto px-0 py-0 font-bold"
+                            onClick={() => onSelect(p.code)}
+                            aria-label={`Momentum inspect ${p.code}`}
+                          >
+                            {p.code}
+                          </Button>
+                          <span className="block max-w-40 truncate text-xs text-muted-foreground">
+                            {p.name}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-2 text-right tabular-nums">
+                          {p.price > 0 ? money(p.price) : "—"}
+                        </td>
+                        <td className="quadrant-ink whitespace-nowrap px-2 text-right tabular-nums">
+                          {p.change > 0 ? "+" : ""}
+                          {p.change.toFixed(2)}%
+                        </td>
+                        <td className="whitespace-nowrap px-2 text-right tabular-nums">
+                          {p.volume.toFixed(2)}×
+                        </td>
+                        <td className="whitespace-nowrap px-2 text-right tabular-nums">
+                          {p.shares.toLocaleString("en-AU")}
+                        </td>
+                        <td>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Open ${p.code} information`}
+                            title={`Open ${p.code} information`}
+                            onClick={() => onSelect(p.code)}
+                          >
+                            <ArrowUpRight className="size-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="py-4 text-sm text-muted-foreground">
+                No stocks in this quadrant at this sample close.
+              </p>
+            )}
           </div>
-        ) : (
-          <p className="py-4 text-sm text-muted-foreground">
-            No stocks in this quadrant at this sample close.
-          </p>
-        )}
+        ) : null}
       </div>
     </section>
   );

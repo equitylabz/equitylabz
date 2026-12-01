@@ -1,13 +1,12 @@
 import { useId, useMemo } from "react";
 import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from "d3-force";
 import { type RadarPoint } from "@/lib/demo-radar";
-import { quadrantIndex, QUADRANT_STYLE, viewHistory } from "@/lib/radar-view-data";
+import { quadrantIndex, QUADRANT_STYLE } from "@/lib/radar-view-data";
 
 type Props = {
   points: RadarPoint[];
   selected: string;
   onSelect: (code: string) => void;
-  trails: number;
   held?: string[];
   moving?: boolean;
 };
@@ -20,14 +19,7 @@ type Node = SimulationNodeDatum & {
   r: number;
   quadrant: number;
 };
-export function RadarChart({
-  points,
-  selected,
-  onSelect,
-  trails,
-  held = [],
-  moving = true,
-}: Props) {
+export function RadarChart({ points, selected, onSelect, held = [], moving = true }: Props) {
   const id = useId().replace(/:/g, "");
   const nodes = useMemo(() => {
     const data: Node[] = points.map((point) => ({
@@ -129,23 +121,9 @@ export function RadarChart({
           const active = p.code === selected;
           const q = QUADRANT_STYLE[node.quadrant];
           if (!q) return null;
-          const history = trails ? viewHistory(p, trails) : [];
           const color = `var(--radar-${q.key})`;
           return (
             <g key={p.code}>
-              {history.slice(1).map((h, i) => {
-                const prev = history[i];
-                return prev ? (
-                  <path
-                    key={h.day}
-                    d={`M${x(prev)} ${y(prev)}L${x(h)} ${y(h)}`}
-                    stroke={color}
-                    strokeWidth={active ? 2 : 1}
-                    opacity={active ? 0.45 : 0.09}
-                    fill="none"
-                  />
-                ) : null;
-              })}
               <path
                 d={`M${node.anchorX} ${node.anchorY}L${node.x ?? 0} ${node.y ?? 0}`}
                 stroke={color}
