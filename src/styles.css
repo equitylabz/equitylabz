@@ -104,9 +104,14 @@
   --border: oklch(0.95 0.052 163.051);
   --input: oklch(0.905 0.06 164);
   --ring: oklch(0.596 0.145 163.225);
-  --gradient-app: linear-gradient(180deg, oklch(0.972 0.025 172) 0%, oklch(0.984 0.003 247.858) 60%);
+  --gradient-app: linear-gradient(
+    180deg,
+    oklch(0.972 0.025 172) 0%,
+    oklch(0.984 0.003 247.858) 60%
+  );
   --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-deep));
-  --shadow-card: 0 1px 2px oklch(0.378 0.077 168.9 / 6%), 0 8px 24px -12px oklch(0.378 0.077 168.9 / 18%);
+  --shadow-card:
+    0 1px 2px oklch(0.378 0.077 168.9 / 6%), 0 8px 24px -12px oklch(0.378 0.077 168.9 / 18%);
   --chart-1: oklch(0.596 0.145 163.225);
   --chart-2: oklch(0.769 0.165 70.08);
   --chart-3: oklch(0.577 0.245 27.325);
@@ -123,7 +128,9 @@
   --overlay: oklch(0.16 0.02 200 / 65%);
 }
 
-.dark { --overlay: oklch(0.08 0.01 200 / 80%); }
+.dark {
+  --overlay: oklch(0.08 0.01 200 / 80%);
+}
 
 @layer base {
   * {
@@ -138,7 +145,9 @@
     min-height: 100vh;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
     letter-spacing: 0;
   }
@@ -150,4 +159,101 @@
 
 @utility bg-gradient-primary {
   background-image: var(--gradient-primary);
+}
+
+@theme inline {
+  --color-radar-expansion: var(--radar-expansion);
+  --color-radar-drift: var(--radar-drift);
+  --color-radar-consolidation: var(--radar-consolidation);
+  --color-radar-pressure: var(--radar-pressure);
+}
+:root {
+  --radar-expansion: oklch(0.55 0.17 153);
+  --radar-drift: oklch(0.58 0.13 88);
+  --radar-consolidation: oklch(0.51 0.012 250);
+  --radar-pressure: oklch(0.56 0.22 25);
+  --radar-expansion-soft: oklch(0.97 0.038 153);
+  --radar-drift-soft: oklch(0.98 0.045 95);
+  --radar-consolidation-soft: oklch(0.97 0.004 250);
+  --radar-pressure-soft: oklch(0.97 0.025 25);
+}
+.dark {
+  --radar-expansion: oklch(0.77 0.16 153);
+  --radar-drift: oklch(0.83 0.16 95);
+  --radar-consolidation: oklch(0.75 0.012 250);
+  --radar-pressure: oklch(0.76 0.17 25);
+  --radar-expansion-soft: oklch(0.24 0.04 153);
+  --radar-drift-soft: oklch(0.24 0.04 95);
+  --radar-consolidation-soft: oklch(0.24 0.008 250);
+  --radar-pressure-soft: oklch(0.24 0.04 25);
+}
+.radar-expansion {
+  --quadrant-color: var(--radar-expansion);
+  --quadrant-soft: var(--radar-expansion-soft);
+}
+.radar-drift {
+  --quadrant-color: var(--radar-drift);
+  --quadrant-soft: var(--radar-drift-soft);
+}
+.radar-consolidation {
+  --quadrant-color: var(--radar-consolidation);
+  --quadrant-soft: var(--radar-consolidation-soft);
+}
+.radar-pressure {
+  --quadrant-color: var(--radar-pressure);
+  --quadrant-soft: var(--radar-pressure-soft);
+}
+.momentum-card {
+  border-color: color-mix(in oklch, var(--quadrant-color) 40%, var(--border));
+  background: var(--quadrant-soft);
+}
+.momentum-card[data-active="true"] {
+  border-color: var(--quadrant-color);
+  box-shadow: 0 0 0 1px var(--quadrant-color);
+}
+.quadrant-ink {
+  color: var(--quadrant-color);
+}
+.quadrant-fill {
+  fill: var(--quadrant-color);
+}
+.quadrant-bar {
+  background: var(--quadrant-color);
+}
+.radar-bubble circle {
+  transition: stroke-width 180ms;
+}
+.radar-bubble:focus {
+  outline: none;
+}
+.radar-bubble:focus circle,
+.radar-bubble:hover circle {
+  stroke-width: 3;
+}
+.radar-bubble-motion {
+  animation: radar-breathe 6s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.radar-bubble:nth-child(3n) .radar-bubble-motion {
+  animation-delay: -2s;
+}
+.radar-bubble:nth-child(3n + 1) .radar-bubble-motion {
+  animation-delay: -4s;
+}
+@keyframes radar-breathe {
+  from {
+    transform: scale(0.96) translate(-2px, -2px);
+  }
+  to {
+    transform: scale(1.03) translate(2px, 2px);
+  }
+}
+.radar-paused .radar-bubble-motion {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar-bubble-motion {
+    animation: none;
+  }
 }

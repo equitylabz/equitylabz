@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Use requested eight groups: Financials, Materials, Energy, Mining, Health Care, Technology, Industrials, Real Estate (Mining is a classroom grouping)
+- [x] Redesign Radar menus, sample sector lists, quadrant bubbles and interactive momentum distribution; verified desktop/mobile and trading handoff
 - [x] Upgrade sample Radar: My stocks trails, trade context and review, sector/market comparison and Top 40 by traded value; verified signed-in next-close order, persisted reflection, replay safety and mobile layout
 - [x] Replace prior branding with the uploaded Equitylabz logo, page names and favicon
 - [x] Recover account connection failures and expired sessions; verified signed-in Competition, dropped-request retry and expired-session return to sign-in
