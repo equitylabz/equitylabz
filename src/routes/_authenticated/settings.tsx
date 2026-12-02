@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useDemo } from "@/components/app/DemoProvider";
+import { Shield } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => pageHead("Settings", "Account, privacy and guardian consent."),
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 
 function SettingsPage() {
   const account = useAccount();
+  const { setView } = useDemo();
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["account"] });
 
@@ -70,10 +73,11 @@ function SettingsPage() {
         </Panel>
       ) : null}
       <Panel>
-        <h2 className="font-bold text-foreground">Privacy</h2>
+        <h2 className="flex items-center gap-2 font-bold text-foreground"><Shield className="size-4 text-tone-teal" />Privacy & data minimisation</h2>
         <ul className="mt-2 space-y-1 text-sm text-foreground">
-          <li>We store your email (to sign in) and your display handle. Nothing else about you.</li>
-          <li>We never ask for your phone number, date of birth or home address.</li>
+          <li>Your account stores your email, handle, role, class membership, year level and learning information. Email is personal information; a handle is pseudonymous, not anonymous.</li>
+          <li>We do not request real student names, phone numbers, dates of birth or home addresses. Do not include personal details in handles, theses or feedback.</li>
+          <li>Sample trades, learning progress, classroom feedback and sample acknowledgements stay on this device. Guest previews clear on reload.</li>
           <li className="text-muted-foreground">ST4S privacy review: coming soon.</li>
         </ul>
       </Panel>
@@ -81,10 +85,11 @@ function SettingsPage() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
           <div className="min-w-0">
             <h2 className="font-bold text-foreground">Parent / guardian consent</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Needed to appear on the state leaderboard. Your guardian will confirm by email. Coming soon.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Real guardian verification and consent are not enabled. Sample acknowledgements do not authorise sharing, state challenge access or university recognition.</p>
           </div>
           <Switch disabled aria-label="Guardian consent (coming soon)" />
         </div>
+        <Button variant="outline" className="mt-4" onClick={() => setView("parent")}><Shield />Open sample Parent Companion</Button>
       </Panel>
     </div>
   );

@@ -303,3 +303,25 @@
 @layer base {
   body { font-feature-settings: "tnum" 1; }
 }
+
+@media print {
+  body:has(.sample-certificate) * { visibility: hidden; }
+  body:has(.sample-certificate) .sample-certificate,
+  body:has(.sample-certificate) .sample-certificate * { visibility: visible; }
+  body:has(.sample-certificate) [role="dialog"] {
+    position: static;
+    transform: none;
+    max-height: none;
+    overflow: visible;
+    width: 100%;
+    max-width: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .sample-certificate {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    break-inside: avoid;
+  }
+}

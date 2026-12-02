@@ -13,6 +13,7 @@ import { demoXp } from "@/lib/demo-engine";
 import { CoachButton, SimulationCoachDrawer } from "@/components/app/SimulationCoachDrawer";
 
 const searchSchema = z.object({
+  cohort: z.string().regex(/^\d{6}$/).optional().catch(undefined),
   panel: z
     .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons"])
     .catch("student"),
@@ -34,7 +35,7 @@ function GuestDemo() {
   );
 }
 function GuestWorkspace() {
-  const { panel } = Route.useSearch();
+  const { panel, cohort } = Route.useSearch();
   const navigate = useNavigate();
   const { state } = useDemo();
   const role = panel === "teacher" ? "teacher" : panel === "parent" ? "parent" : "student";
@@ -82,6 +83,7 @@ function GuestWorkspace() {
           ))}
           <CoachButton />
         </nav>
+        {cohort ? <p className="border-y bg-tone-sky-soft px-3 py-3 text-sm text-tone-sky">Sample invitation code: {cohort}. This opens a fictional preview only, not a real class enrolment.</p> : null}
         {panel === "teacher" ? (
           <TeacherDemo />
         ) : panel === "parent" ? (

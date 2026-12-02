@@ -10,7 +10,6 @@ import {
   Leaf,
   GraduationCap,
   ArrowRight,
-  Award,
 } from "lucide-react";
 import { MODULES, type Module } from "@/lib/modules";
 import { demoXp } from "@/lib/demo-engine";
@@ -24,10 +23,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import { BrandMark } from "./BrandMark";
 import { SuperSimulator } from "./SuperSimulator";
 import { ModuleKit } from "./ModuleKit";
-import { INTERACTIVE_MODULES } from "@/lib/classroom-learning";
+import { pathwayProgress } from "@/lib/education-ecosystem";
+import { JcuCredentialModal } from "./JcuCredentialModal";
 
 export function LessonPreview({ module }: { module: Module }) {
   return (
@@ -50,65 +49,19 @@ export function LessonPreview({ module }: { module: Module }) {
 }
 export function CertificateBanner() {
   const { state } = useDemo();
-  const assessed = INTERACTIVE_MODULES.filter((n) => state.scores[String(n)] !== undefined);
-  const mastery = assessed.length
-    ? Math.round(
-        (assessed.reduce((sum, n) => sum + (state.scores[String(n)] ?? 0), 0) /
-          (assessed.length * 3)) *
-          100,
-      )
-    : 0;
-  const passed = INTERACTIVE_MODULES.filter((n) => (state.scores[String(n)] ?? 0) >= 2).length;
+  const progress = pathwayProgress(state);
   return (
     <section className="border-y bg-secondary px-4 py-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase text-primary">Equitylabz learning record</p>
           <h2 className="mt-1 text-xl font-bold">Equity & Market Literacy</h2>
-          <p className="mt-2 text-sm">
-            Mastery {mastery}% · {passed}/10 demo lessons passed · {demoXp(state)} demo XP
-          </p>
+          <p className="mt-2 text-sm">Mastery {Math.round(progress.mastery)}% · {progress.completed}/10 demo lessons passed · {demoXp(state)} demo XP</p>
         </div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline">
-              <Award />
-              Preview certificate
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
-            <DialogTitle>Equitylabz sample digital certificate</DialogTitle>
-            <DialogDescription>
-              Demonstration only—not an issued credential. No university or bank endorsement.
-            </DialogDescription>
-            <div className="border-2 border-primary bg-card p-6 text-center sm:p-10">
-              <div className="flex justify-center">
-                <BrandMark size={120} />
-              </div>
-              <p className="mt-4 text-xs font-semibold uppercase text-primary">Equitylabz</p>
-              <h3 className="mt-3 text-3xl font-bold">Certificate of Learning</h3>
-              <p className="mt-6 text-muted-foreground">Sample learner</p>
-              <p className="mt-2 font-display text-2xl font-bold">Classroom Participant</p>
-              <p className="mt-4 text-sm">Equity & Market Literacy · Interactive demonstration</p>
-              <p className="mt-4 text-sm">
-                {passed} of 10 demo lessons passed · Mastery {mastery}%
-              </p>
-              <p className="mt-8 border-t pt-4 text-xs font-bold text-gold-foreground">
-                SAMPLE · NOT AN ISSUED CREDENTIAL
-              </p>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              JCU partnership, partner bank, early-offer and youth bursary pathways: coming soon,
-              subject to confirmation. No eligibility is asserted.
-            </p>
-          </DialogContent>
-        </Dialog>
+        <JcuCredentialModal />
       </div>
-      <Progress className="mt-4" value={(passed / 10) * 100} aria-label="Demo course completion" />
-      <p className="mt-2 text-xs text-muted-foreground">
-        Mastery uses best attempts for assessed modules; completion counts all ten. This is not an
-        issued credential; expansion-draft decks still require educator review.
-      </p>
+      <Progress className="mt-4" value={progress.completed * 10} aria-label="Demo course completion" />
+      <p className="mt-2 text-xs text-muted-foreground">Mastery uses best attempts across all ten modules; unattempted modules count as zero. This is not an issued credential; expansion-draft decks still require educator review.</p>
     </section>
   );
 }

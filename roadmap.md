@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Education ecosystem: fictional school/cohort selectors, cohort creation, sortable roster, structured feedback and CSV
+- [x] Shared sample guardian acknowledgements with timestamp history; accurate sign-up/settings privacy language
+- [x] Learning-pathway criteria, sample certificate and non-issued verification view; no university/bank endorsement
+- [x] Verify classroom, parent and certificate flows: 75 tests, guest and signed-in read-back/persistence, tablet/phone layouts
 - [x] Foundation upgrade: equity/fictional benchmark curve, allocation donut, recorded pulse streak and guided thesis cap indicator
 - [x] 15-slide teaching decks: full Module 1, expansion drafts for Modules 2–10, quick checks, mastery and simulator actions; retained teaching guides and five-question assessments
 - [x] Simulation-only coach: deterministic guest tutoring and protected AI tutoring with advice refusals; no raw student text sent to AI

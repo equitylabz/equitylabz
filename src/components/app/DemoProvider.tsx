@@ -9,11 +9,14 @@ import {
 } from "react";
 import { z } from "zod";
 import { initialDemo, type DemoState } from "@/lib/demo-engine";
+import { educationSchema, initialEducation, type EducationState } from "@/lib/education-ecosystem";
 
 export type DemoView = "student" | "teacher" | "parent";
 type DemoContextValue = {
   state: DemoState;
   setState: Dispatch<SetStateAction<DemoState>>;
+  education: EducationState;
+  setEducation: Dispatch<SetStateAction<EducationState>>;
   view: DemoView;
   setView: Dispatch<SetStateAction<DemoView>>;
   ready: boolean;
@@ -29,6 +32,7 @@ type DemoContextValue = {
 };
 const DemoContext = createContext<DemoContextValue | null>(null);
 const savedSchema = z.object({
+  education: educationSchema.default(initialEducation),
   pulseDays: z
     .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
     .max(366)
@@ -78,6 +82,7 @@ export function DemoProvider({
   guest?: boolean;
 }) {
   const [state, setState] = useState<DemoState>(initialDemo);
+  const [education, setEducation] = useState<EducationState>(initialEducation);
   const [view, setView] = useState<DemoView>("student");
   const [ready, setReady] = useState(false);
   const [tradeCode, setTradeCode] = useState<string | null>(null);
@@ -100,9 +105,11 @@ export function DemoProvider({
       if (raw) {
         const parsed = savedSchema.safeParse(JSON.parse(raw));
         if (parsed.success) {
+          const { education: savedEducation, ...savedDemo } = parsed.data;
+          setEducation(savedEducation);
           // Explicitly construct optional properties for exactOptionalPropertyTypes.
           setState({
-            ...parsed.data,
+            ...savedDemo,
             orders: parsed.data.orders.map(({ fillPrice, reason, radar, review, ...order }) => ({
               ...order,
               ...(fillPrice === undefined ? {} : { fillPrice }),
@@ -121,16 +128,18 @@ export function DemoProvider({
   useEffect(() => {
     if (!ready || guest) return;
     try {
-      localStorage.setItem(key, JSON.stringify(state));
+      localStorage.setItem(key, JSON.stringify({ ...state, education }));
     } catch {
       /* The current demo remains usable without persistence. */
     }
-  }, [key, ready, state, guest]);
+  }, [key, ready, state, education, guest]);
   return (
     <DemoContext.Provider
       value={{
         state,
         setState,
+        education,
+        setEducation,
         view,
         setView,
         ready,

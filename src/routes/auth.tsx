@@ -83,7 +83,7 @@ function StudentPanel() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Sign-in method">
-        <button
+        <Button
           type="button"
           role="radio"
           aria-checked={method === "email"}
@@ -91,8 +91,8 @@ function StudentPanel() {
           className={`rounded-xl border px-3 py-2 text-sm font-medium ${method === "email" ? "border-primary bg-secondary text-secondary-foreground" : "bg-card text-muted-foreground"}`}
         >
           Email & password
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           role="radio"
           aria-checked={method === "pin"}
@@ -100,7 +100,7 @@ function StudentPanel() {
           className={`rounded-xl border px-3 py-2 text-sm font-medium ${method === "pin" ? "border-primary bg-secondary text-secondary-foreground" : "bg-card text-muted-foreground"}`}
         >
           Class handle + PIN
-        </button>
+        </Button>
       </div>
       {method === "email" ? (
         <EmailForm role="student" />
@@ -124,6 +124,7 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [generatedHandle, setGeneratedHandle] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -173,7 +174,7 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor={`${prefix}email`}>{role === "teacher" ? "School email" : "Email"}</Label>
+        <Label htmlFor={`${prefix}email`}>{role === "teacher" ? "School email" : mode === "signup" ? "School email (recommended)" : "Email"}</Label>
         <Input id={`${prefix}email`} name="email" type="email" autoComplete="email" required />
       </div>
       <div className="space-y-1.5">
@@ -196,6 +197,7 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
             <Input
               id={`${prefix}handle`}
               name="handle"
+              {...(role === "student" ? { value: generatedHandle, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setGeneratedHandle(e.target.value) } : {})}
               maxLength={24}
               pattern="[A-Za-z0-9_]+"
               placeholder={role === "teacher" ? "MsNguyen" : "CairnsStudent_11"}
@@ -204,6 +206,7 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
             <p className="text-xs text-muted-foreground">
               Letters, numbers and _ only. Don't use your real full name.
             </p>
+            {role === "student" ? <Button type="button" variant="outline" size="sm" onClick={() => { const values = new Uint32Array(1); crypto.getRandomValues(values); setGeneratedHandle(`Learner_${String((values[0] ?? 0) % 100000000).padStart(8, "0")}`); }}><ShieldCheck />Generate a learner handle</Button> : null}
           </div>
           {role === "student" ? (
             <div className="space-y-1.5">
@@ -218,8 +221,7 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
             </div>
           ) : null}
           <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-            We only ask for an email to sign you in. We never collect your phone number, date of
-            birth or home address.
+            No real name, date of birth, phone number or home address is requested. Email is personal information; handles are pseudonyms, not anonymous identities. Your account also records role, class and learning information. ST4S privacy review: coming soon.
           </p>
         </>
       ) : null}
@@ -231,13 +233,14 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
             : "Create account"}
       </Button>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
-        <button
+        <Button
           type="button"
-          className="font-medium text-primary"
+          variant="link"
+          className="h-auto whitespace-normal p-0 text-left font-medium text-primary"
           onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
         >
           {mode === "signin" ? "New here? Create an account" : "Have an account? Sign in"}
-        </button>
+        </Button>
         {mode === "signin" ? (
           <span className="flex gap-3">
             <Link to="/forgot-password" className="text-muted-foreground hover:text-foreground">
