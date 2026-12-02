@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Foundation upgrade: equity/fictional benchmark curve, allocation donut, recorded pulse streak and guided thesis cap indicator
+- [x] 15-slide teaching decks: full Module 1, expansion drafts for Modules 2–10, quick checks, mastery and simulator actions; retained teaching guides and five-question assessments
+- [x] Simulation-only coach: deterministic guest tutoring and protected AI tutoring with advice refusals; no raw student text sent to AI
+- [x] Verify foundation flows: 68 tests, signed-in AI response/refusal, passing mastery and once-only XP, watchlist mission, next-close order and saved reflection, phone/tablet layouts
 - [x] Shared collapsible sample Morning Pulse with personal impact and discussion
 - [x] Interactive lessons 8/10, 40-year scenario mission and five-lesson mastery
 - [x] Diversification health meter and Portfolio Thesis Journal tab

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { DemoProvider, useDemo } from "./DemoProvider";
 import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
 import { demoXp } from "@/lib/demo-engine";
+import { CoachButton, SimulationCoachDrawer } from "./SimulationCoachDrawer";
 
 function ProfileHub() {
   const account = useAccount();
@@ -43,10 +44,16 @@ function ProfileHub() {
           <p className="truncate font-semibold text-foreground">{account.handle}</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
-              {isTeacher ? "Teacher" : account.requestedRole === "teacher" ? "Teacher · pending" : current.name}
+              {isTeacher
+                ? "Teacher"
+                : account.requestedRole === "teacher"
+                  ? "Teacher · pending"
+                  : current.name}
             </span>
             {account.classCode ? (
-              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-foreground">Class {account.classCode}</span>
+              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-foreground">
+                Class {account.classCode}
+              </span>
             ) : null}
           </div>
         </div>
@@ -56,16 +63,22 @@ function ProfileHub() {
           <div className="mb-3 flex items-center gap-3">
             <TierMedallion tier={tierIndex} size={44} />
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Tier {tierIndex + 1} of {TIERS.length}</p>
+              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                Tier {tierIndex + 1} of {TIERS.length}
+              </p>
               <p className="truncate text-sm font-semibold text-foreground">{current.name}</p>
             </div>
           </div>
           <div className="mb-1.5 flex justify-between text-xs tabular-nums">
             <span className="font-semibold text-gold-foreground">★ {xp} XP</span>
-            <span className="text-muted-foreground">{next ? `${next.minXp - xp} XP to ${next.name}` : "Top tier"}</span>
+            <span className="text-muted-foreground">
+              {next ? `${next.minXp - xp} XP to ${next.name}` : "Top tier"}
+            </span>
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />
-          <p className="mt-2 text-[11px] text-muted-foreground">Includes {earned} demo XP · not credited to your account</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            Includes {earned} demo XP · not credited to your account
+          </p>
         </div>
       ) : null}
     </div>
@@ -88,11 +101,16 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           key={item.to}
           to={item.to}
-          onClick={() => { setView("student"); onNavigate?.(); }}
+          onClick={() => {
+            setView("student");
+            onNavigate?.();
+          }}
           className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent bg-card px-3 py-2.5 text-foreground transition-colors hover:border-border"
           activeProps={{ className: "border-primary! bg-secondary!" }}
         >
-          <span className={`flex size-9 items-center justify-center rounded-xl border border-border ${TONE[item.tone]}`}>
+          <span
+            className={`flex size-9 items-center justify-center rounded-xl border border-border ${TONE[item.tone]}`}
+          >
             <item.icon className="size-4.5" strokeWidth={1.75} />
           </span>
           <span className="min-w-0">
@@ -116,7 +134,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const account = useAccount();
-  return <DemoProvider key={account.userId} userId={account.userId}><AppShellContent>{children}</AppShellContent></DemoProvider>;
+  return (
+    <DemoProvider key={account.userId} userId={account.userId}>
+      <AppShellContent>{children}</AppShellContent>
+    </DemoProvider>
+  );
 }
 
 function AppShellContent({ children }: { children: ReactNode }) {
@@ -132,7 +154,9 @@ function AppShellContent({ children }: { children: ReactNode }) {
         </Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="sm"><Menu className="size-4" /> Menu</Button>
+            <Button variant="outline" size="sm">
+              <Menu className="size-4" /> Menu
+            </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-80 space-y-4 overflow-y-auto bg-background p-4">
             <SheetTitle className="sr-only">Menu</SheetTitle>
@@ -150,8 +174,17 @@ function AppShellContent({ children }: { children: ReactNode }) {
           <ProfileHub />
           <NavList />
         </aside>
-        <main className="min-w-0 max-w-[960px] flex-1"><DemoNotice />{view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}</main>
+        <main className="min-w-0 max-w-[960px] flex-1">
+          <DemoNotice />
+          {view === "student" ? (
+            <div className="mb-4 flex justify-end">
+              <CoachButton />
+            </div>
+          ) : null}
+          {view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}
+        </main>
       </div>
+      <SimulationCoachDrawer />
     </div>
   );
 }

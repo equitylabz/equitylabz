@@ -13,7 +13,7 @@ function Equitylabz() {
     <div className="space-y-6">
       <PageHeader
         title="Equitylabz"
-        intro="Financial literacy, learned by doing · Interactive lessons 1, 2, 5, 8 and 10 · Curriculum previews for all ten modules"
+        intro="Financial literacy, learned by doing · 15-slide decks and teaching kits for all ten modules · Module 1 complete; other decks are expansion drafts"
       />
       <CertificateBanner />
       <ModuleList />

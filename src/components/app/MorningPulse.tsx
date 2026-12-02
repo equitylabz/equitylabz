@@ -1,11 +1,18 @@
-import { useState } from "react";
-import { ChevronDown, ChevronUp, Sunrise, BookOpen } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, Sunrise, BookOpen, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./DemoProvider";
 import { quadrant, quote, sessionLabel } from "@/lib/demo-market";
+import { aestDate, recordPulse } from "@/lib/foundation";
+import { termForDate } from "@/lib/economic-terms";
 
 export function MorningPulse() {
-  const { state } = useDemo();
+  const { state, setState, ready } = useDemo();
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    setToday(aestDate(new Date()));
+  }, []);
+  const term = termForDate(new Date(`${today || "2026-12-02"}T00:00:00Z`));
   const [open, setOpen] = useState(true);
   const [termOpen, setTermOpen] = useState(false);
   const held = Object.entries(state.holdings)
@@ -31,7 +38,7 @@ export function MorningPulse() {
           <span>
             <span className="block font-bold">Classroom Morning Market Pulse</span>
             <span className="block text-xs font-normal text-muted-foreground">
-              Tue 1 Dec 2026 · 7:30am AEST · Sample briefing
+              Wed 2 Dec 2026 · 7:30am AEST · Sample briefing
             </span>
           </span>
         </span>
@@ -72,28 +79,33 @@ export function MorningPulse() {
                 aria-expanded={termOpen}
               >
                 <BookOpen className="size-4" />
-                Relative Volume (20-Day Avg){termOpen ? <ChevronUp /> : <ChevronDown />}
+                Economic term of the day · {term?.term}
+                {termOpen ? <ChevronUp /> : <ChevronDown />}
               </Button>
-              {termOpen ? (
-                <p className="mt-2 text-sm">
-                  Shares traded today divided by the average over the prior 20 trading days. If
-                  usual volume is 1 million shares and today is 1.5 million, RVOL is 1.5×. It
-                  measures activity, not whether a share will rise.
-                </p>
-              ) : null}
+              {termOpen ? <p className="mt-2 text-sm">{term?.meaning}</p> : null}
             </div>
             <div>
               <h3 className="text-sm font-bold">60-second class discussion</h3>
-              <p className="mt-2 text-sm">
-                Two companies rise 2%, but one has 0.7× volume and the other 1.6×—what extra
-                evidence would you seek before explaining the difference?
-              </p>
+              <p className="mt-2 text-sm">{term?.question}</p>
               <p className="mt-2 text-xs text-muted-foreground">
                 ACARA v9 Economics & Business / QCAA Economics · interpreting evidence · draft
                 educator mapping
               </p>
             </div>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!ready || !today || (state.pulseDays ?? []).includes(today)}
+            onClick={() =>
+              setState((old) => ({ ...old, pulseDays: recordPulse(old.pulseDays ?? [], today) }))
+            }
+          >
+            <Check className="size-4" />
+            {(state.pulseDays ?? []).includes(today)
+              ? "Today's briefing marked as read"
+              : "Mark today's briefing as read"}
+          </Button>
         </div>
       ) : null}
     </section>

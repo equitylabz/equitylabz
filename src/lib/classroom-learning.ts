@@ -1,7 +1,7 @@
 import { coreValue, totalValue, type DemoState } from "./demo-engine";
 import { INSTRUMENTS, quote } from "./demo-market";
 
-export const INTERACTIVE_MODULES = [1, 2, 5, 8, 10] as const;
+export const INTERACTIVE_MODULES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export function diversificationHealth(state: DemoState) {
   const value = totalValue(state);
   if (value <= 0) return 0;

@@ -10,6 +10,7 @@ import { RadarDemo } from "@/components/app/DemoRadar";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
+import { CoachButton, SimulationCoachDrawer } from "@/components/app/SimulationCoachDrawer";
 
 const searchSchema = z.object({
   panel: z
@@ -79,6 +80,7 @@ function GuestWorkspace() {
               {label}
             </Button>
           ))}
+          <CoachButton />
         </nav>
         {panel === "teacher" ? (
           <TeacherDemo />
@@ -97,6 +99,7 @@ function GuestWorkspace() {
           </>
         )}
       </main>
+      <SimulationCoachDrawer />
     </div>
   );
 }

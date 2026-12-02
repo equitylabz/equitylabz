@@ -16,6 +16,7 @@ export type Order = {
   review?: string;
 };
 export type DemoState = {
+  pulseDays?: string[];
   day: number;
   cash: number;
   holdings: Record<string, number>;
@@ -25,6 +26,7 @@ export type DemoState = {
   reflections: Record<string, string>;
 };
 export const initialDemo = (): DemoState => ({
+  pulseDays: [],
   day: 0,
   cash: 10000,
   holdings: {},
@@ -36,7 +38,14 @@ export const initialDemo = (): DemoState => ({
 export const demoXp = (state: DemoState) =>
   Object.values(state.scores).filter((s) => s >= 2).length * 100;
 export function recordScore(state: DemoState, module: number, score: number): DemoState {
-  if (![1, 2, 5, 8, 10].includes(module) || !Number.isInteger(score) || score < 0 || score > 3)
+  if (
+    !Number.isInteger(module) ||
+    module < 1 ||
+    module > 10 ||
+    !Number.isInteger(score) ||
+    score < 0 ||
+    score > 3
+  )
     return state;
   return {
     ...state,

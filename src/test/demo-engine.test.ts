@@ -1,31 +1,145 @@
 import { describe, expect, it } from "vitest";
-import { advanceClose, coreValue, demoXp, initialDemo, missionComplete, orderError, recordScore, type Order } from "@/lib/demo-engine";
+import {
+  advanceClose,
+  coreValue,
+  demoXp,
+  initialDemo,
+  missionComplete,
+  orderError,
+  recordScore,
+  type Order,
+} from "@/lib/demo-engine";
 import { quadrant, quote, QUADRANTS } from "@/lib/demo-market";
 import { balancedScore } from "@/components/app/ClassroomViews";
 
-const order = (overrides: Partial<Order> = {}): Order => ({ id: "test", code: "VAS", side: "buy", quantity: 39, thesis: "A broad fund diversifies company exposure, but market risk remains.", quadrant: QUADRANTS[0], placedDay: 0, status: "pending", ...overrides });
+const order = (overrides: Partial<Order> = {}): Order => ({
+  id: "test",
+  code: "VAS",
+  side: "buy",
+  quantity: 39,
+  thesis: "A broad fund diversifies company exposure, but market risk remains.",
+  quadrant: QUADRANTS[0],
+  placedDay: 0,
+  status: "pending",
+  ...overrides,
+});
 describe("Classroom demo rules", () => {
-  it("starts with $10,000 virtual cash", () => { expect(initialDemo().cash).toBe(10000); });
-  it("does not award XP below 2/3 correct", () => { expect(demoXp(recordScore(initialDemo(), 1, 1))).toBe(0); });
-  it("awards exactly 100 XP for a 2/3 pass", () => { expect(demoXp(recordScore(initialDemo(), 1, 2))).toBe(100); });
-  it("does not award XP again on a passing retry", () => { expect(demoXp(recordScore(recordScore(initialDemo(), 1, 2), 1, 3))).toBe(100); });
-  it("only released interactive modules can earn demo quiz XP", () => { expect(demoXp(recordScore(recordScore(recordScore(initialDemo(), 1, 2), 2, 2), 5, 2))).toBe(300); expect(demoXp(recordScore(initialDemo(), 3, 3))).toBe(0); });
-  it("keeps the best result when a learner retries", () => { expect(recordScore(recordScore(initialDemo(), 1, 3), 1, 1).scores['1']).toBe(3); });
-  it("requires three company watchlist entries, not ETFs", () => { expect(missionComplete({ ...initialDemo(), watchlist: ['BHP', 'CBA', 'VAS'] }, 1)).toBe(false); expect(missionComplete({ ...initialDemo(), watchlist: ['BHP', 'CBA', 'CSL'] }, 1)).toBe(true); });
-  it("requires at least $4,000 actually held in ETFs", () => { expect(missionComplete({ ...initialDemo(), holdings: { VAS: 38 } }, 2)).toBe(false); expect(coreValue({ ...initialDemo(), holdings: { VAS: 39 } })).toBe(4056); expect(missionComplete({ ...initialDemo(), holdings: { VAS: 39 } }, 2)).toBe(true); });
-  it("queues orders without filling at the current close", () => { const state = { ...initialDemo(), orders: [order()] }; expect(state.cash).toBe(10000); expect(state.holdings).toEqual({}); expect(state.orders[0]?.status).toBe('pending'); });
-  it("fills at the next close, not at the submission price", () => { const state = advanceClose({ ...initialDemo(), orders: [order()] }); expect(state.day).toBe(1); expect(state.orders[0]?.fillPrice).toBe(quote('VAS', 1)?.price); expect(state.orders[0]?.fillPrice).not.toBe(104); expect(state.holdings['VAS']).toBe(39); });
-  it("blocks a company allocation above 20%", () => { expect(orderError(initialDemo(), order({ code: 'BHP', quantity: 47 }))).toBe('This order exceeds the 20% single-company cap.'); expect(orderError(initialDemo(), order({ code: 'BHP', quantity: 46 }))).toBeNull(); });
-  it("rechecks the cap against the new closing price", () => { const state = { ...initialDemo(), day: 3, cash: 9900, orders: [order({ code: 'BHP', quantity: 46 })] }; expect(orderError(state, order({ code: 'BHP', quantity: 46 }))).toBeNull(); const result = advanceClose(state); expect(result.orders[0]?.status).toBe('rejected'); expect(result.holdings['BHP']).toBeUndefined(); });
-  it("does not apply a single-company cap to an eligible ETF", () => { expect(orderError(initialDemo(), order())).toBeNull(); });
-  it("requires a thesis for every order", () => { expect(orderError(initialDemo(), order({ thesis: ' ' }))).toBe('Choose a Radar quadrant and write a thesis.'); });
-  it("requires a valid quadrant for every order", () => { expect(orderError(initialDemo(), order({ quadrant: 'unknown' }))).toBe('Choose a Radar quadrant and write a thesis.'); });
-  it("rejects fractional shares", () => { expect(orderError(initialDemo(), order({ quantity: 1.5 }))).toBe('Enter a positive whole number of shares.'); });
-  it("rejects instruments outside the curated universe", () => { expect(orderError(initialDemo(), order({ code: 'UNKNOWN' }))).toBe('Choose an available ASX company or ETF.'); });
-  it("prevents cash overspend across pending orders", () => { const result = advanceClose({ ...initialDemo(), orders: [order({ quantity: 80 }), order({ id: 'second', quantity: 80 })] }); expect(result.orders.map((o) => o.status)).toEqual(['filled', 'rejected']); expect(result.cash).toBeGreaterThanOrEqual(0); });
-  it("prevents selling more than held", () => { expect(orderError(initialDemo(), order({ side: 'sell', quantity: 1 }))).toBe('You cannot sell more shares than you hold.'); });
-  it("requires a filled trade to complete module 5", () => { const state = { ...initialDemo(), orders: [order()] }; expect(missionComplete(state, 5)).toBe(false); expect(missionComplete(advanceClose(state), 5)).toBe(true); });
-  it("does not fill cancelled orders", () => { expect(advanceClose({ ...initialDemo(), orders: [order({ status: 'cancelled' })] }).cash).toBe(10000); });
-  it("describes price and volume using the four quadrants", () => { expect(quadrant(1, 1.6)).toBe('High-Conviction Expansion'); expect(quadrant(1, .8)).toBe('Low-Volume Drift'); expect(quadrant(-1, .8)).toBe('Orderly Consolidation'); expect(quadrant(-1, 1.6)).toBe('Heavy Selling Pressure'); });
-  it("weights leaderboard scores 50/30/20", () => { expect(balancedScore(80, 60, 100)).toBe(78); });
+  it("starts with $10,000 virtual cash", () => {
+    expect(initialDemo().cash).toBe(10000);
+  });
+  it("does not award XP below 2/3 correct", () => {
+    expect(demoXp(recordScore(initialDemo(), 1, 1))).toBe(0);
+  });
+  it("awards exactly 100 XP for a 2/3 pass", () => {
+    expect(demoXp(recordScore(initialDemo(), 1, 2))).toBe(100);
+  });
+  it("does not award XP again on a passing retry", () => {
+    expect(demoXp(recordScore(recordScore(initialDemo(), 1, 2), 1, 3))).toBe(100);
+  });
+  it("all ten deck mastery checks award 100 XP once and invalid modules award none", () => {
+    let state = initialDemo();
+    for (let n = 1; n <= 10; n++) state = recordScore(state, n, 2);
+    expect(demoXp(state)).toBe(1000);
+    expect(demoXp(recordScore(state, 3, 3))).toBe(1000);
+    expect(demoXp(recordScore(initialDemo(), 11, 3))).toBe(0);
+    expect(demoXp(recordScore(initialDemo(), 0, 3))).toBe(0);
+  });
+  it("keeps the best result when a learner retries", () => {
+    expect(recordScore(recordScore(initialDemo(), 1, 3), 1, 1).scores["1"]).toBe(3);
+  });
+  it("requires three company watchlist entries, not ETFs", () => {
+    expect(missionComplete({ ...initialDemo(), watchlist: ["BHP", "CBA", "VAS"] }, 1)).toBe(false);
+    expect(missionComplete({ ...initialDemo(), watchlist: ["BHP", "CBA", "CSL"] }, 1)).toBe(true);
+  });
+  it("requires at least $4,000 actually held in ETFs", () => {
+    expect(missionComplete({ ...initialDemo(), holdings: { VAS: 38 } }, 2)).toBe(false);
+    expect(coreValue({ ...initialDemo(), holdings: { VAS: 39 } })).toBe(4056);
+    expect(missionComplete({ ...initialDemo(), holdings: { VAS: 39 } }, 2)).toBe(true);
+  });
+  it("queues orders without filling at the current close", () => {
+    const state = { ...initialDemo(), orders: [order()] };
+    expect(state.cash).toBe(10000);
+    expect(state.holdings).toEqual({});
+    expect(state.orders[0]?.status).toBe("pending");
+  });
+  it("fills at the next close, not at the submission price", () => {
+    const state = advanceClose({ ...initialDemo(), orders: [order()] });
+    expect(state.day).toBe(1);
+    expect(state.orders[0]?.fillPrice).toBe(quote("VAS", 1)?.price);
+    expect(state.orders[0]?.fillPrice).not.toBe(104);
+    expect(state.holdings["VAS"]).toBe(39);
+  });
+  it("blocks a company allocation above 20%", () => {
+    expect(orderError(initialDemo(), order({ code: "BHP", quantity: 47 }))).toBe(
+      "This order exceeds the 20% single-company cap.",
+    );
+    expect(orderError(initialDemo(), order({ code: "BHP", quantity: 46 }))).toBeNull();
+  });
+  it("rechecks the cap against the new closing price", () => {
+    const state = {
+      ...initialDemo(),
+      day: 3,
+      cash: 9900,
+      orders: [order({ code: "BHP", quantity: 46 })],
+    };
+    expect(orderError(state, order({ code: "BHP", quantity: 46 }))).toBeNull();
+    const result = advanceClose(state);
+    expect(result.orders[0]?.status).toBe("rejected");
+    expect(result.holdings["BHP"]).toBeUndefined();
+  });
+  it("does not apply a single-company cap to an eligible ETF", () => {
+    expect(orderError(initialDemo(), order())).toBeNull();
+  });
+  it("requires a thesis for every order", () => {
+    expect(orderError(initialDemo(), order({ thesis: " " }))).toBe(
+      "Choose a Radar quadrant and write a thesis.",
+    );
+  });
+  it("requires a valid quadrant for every order", () => {
+    expect(orderError(initialDemo(), order({ quadrant: "unknown" }))).toBe(
+      "Choose a Radar quadrant and write a thesis.",
+    );
+  });
+  it("rejects fractional shares", () => {
+    expect(orderError(initialDemo(), order({ quantity: 1.5 }))).toBe(
+      "Enter a positive whole number of shares.",
+    );
+  });
+  it("rejects instruments outside the curated universe", () => {
+    expect(orderError(initialDemo(), order({ code: "UNKNOWN" }))).toBe(
+      "Choose an available ASX company or ETF.",
+    );
+  });
+  it("prevents cash overspend across pending orders", () => {
+    const result = advanceClose({
+      ...initialDemo(),
+      orders: [order({ quantity: 80 }), order({ id: "second", quantity: 80 })],
+    });
+    expect(result.orders.map((o) => o.status)).toEqual(["filled", "rejected"]);
+    expect(result.cash).toBeGreaterThanOrEqual(0);
+  });
+  it("prevents selling more than held", () => {
+    expect(orderError(initialDemo(), order({ side: "sell", quantity: 1 }))).toBe(
+      "You cannot sell more shares than you hold.",
+    );
+  });
+  it("requires a filled trade to complete module 5", () => {
+    const state = { ...initialDemo(), orders: [order()] };
+    expect(missionComplete(state, 5)).toBe(false);
+    expect(missionComplete(advanceClose(state), 5)).toBe(true);
+  });
+  it("does not fill cancelled orders", () => {
+    expect(advanceClose({ ...initialDemo(), orders: [order({ status: "cancelled" })] }).cash).toBe(
+      10000,
+    );
+  });
+  it("describes price and volume using the four quadrants", () => {
+    expect(quadrant(1, 1.6)).toBe("High-Conviction Expansion");
+    expect(quadrant(1, 0.8)).toBe("Low-Volume Drift");
+    expect(quadrant(-1, 0.8)).toBe("Orderly Consolidation");
+    expect(quadrant(-1, 1.6)).toBe("Heavy Selling Pressure");
+  });
+  it("weights leaderboard scores 50/30/20", () => {
+    expect(balancedScore(80, 60, 100)).toBe(78);
+  });
 });

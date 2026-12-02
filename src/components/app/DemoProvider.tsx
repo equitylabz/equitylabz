@@ -20,9 +20,19 @@ type DemoContextValue = {
   guest: boolean;
   tradeCode: string | null;
   setTradeCode: Dispatch<SetStateAction<string | null>>;
+  activeModule: number;
+  setActiveModule: Dispatch<SetStateAction<number>>;
+  coachOpen: boolean;
+  setCoachOpen: Dispatch<SetStateAction<boolean>>;
+  coachPrompt: string;
+  requestCoach: (prompt?: string, module?: number) => void;
 };
 const DemoContext = createContext<DemoContextValue | null>(null);
 const savedSchema = z.object({
+  pulseDays: z
+    .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+    .max(366)
+    .default([]),
   day: z.number().int().min(0).max(1000),
   cash: z.number().finite().min(0),
   holdings: z.record(z.string(), z.number().int().nonnegative()),
@@ -71,6 +81,14 @@ export function DemoProvider({
   const [view, setView] = useState<DemoView>("student");
   const [ready, setReady] = useState(false);
   const [tradeCode, setTradeCode] = useState<string | null>(null);
+  const [activeModule, setActiveModule] = useState(1);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const [coachPrompt, setCoachPrompt] = useState("");
+  function requestCoach(prompt = "", module?: number) {
+    if (module !== undefined) setActiveModule(module);
+    setCoachPrompt(prompt);
+    setCoachOpen(true);
+  }
   const key = `equityed-classroom-demo-v1:${userId}`;
   useEffect(() => {
     if (guest) {
@@ -110,7 +128,22 @@ export function DemoProvider({
   }, [key, ready, state, guest]);
   return (
     <DemoContext.Provider
-      value={{ state, setState, view, setView, ready, guest, tradeCode, setTradeCode }}
+      value={{
+        state,
+        setState,
+        view,
+        setView,
+        ready,
+        guest,
+        tradeCode,
+        setTradeCode,
+        activeModule,
+        setActiveModule,
+        coachOpen,
+        setCoachOpen,
+        coachPrompt,
+        requestCoach,
+      }}
     >
       {children}
     </DemoContext.Provider>

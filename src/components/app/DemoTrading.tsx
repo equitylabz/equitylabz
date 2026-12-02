@@ -16,6 +16,8 @@ import { MorningPulse } from "./MorningPulse";
 import { diversificationHealth } from "@/lib/classroom-learning";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PortfolioInsights } from "./PortfolioInsights";
+import { THESIS_STARTERS, thesisPhrase, appendThesis, capStatus } from "@/lib/foundation";
 
 export function WatchlistDemo() {
   const { state, setState, ready } = useDemo();
@@ -192,6 +194,7 @@ export function PortfolioDemo() {
     thesis: thesis.trim(),
     quadrant: selectedQuadrant,
   };
+  const cap = capStatus(state, code, Number(quantity), side);
   function submit(e: FormEvent) {
     e.preventDefault();
     const error = orderError(state, draft);
@@ -219,19 +222,7 @@ export function PortfolioDemo() {
         intro="Virtual money only · Orders queue now and fill at the next simulated close"
       />
       <MorningPulse />
-      <dl className="grid grid-cols-2 gap-4 border-y py-5 sm:grid-cols-4">
-        {[
-          ["Portfolio value", money(value)],
-          ["Available cash", money(state.cash)],
-          ["Core ETF share", `${((core / value) * 100).toFixed(1)}%`],
-          ["Since start", money(value - 10000)],
-        ].map(([label, text]) => (
-          <div key={label}>
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-1 text-xl font-bold">{text}</dd>
-          </div>
-        ))}
-      </dl>
+      <PortfolioInsights />
       <section className="border-b pb-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-bold">Diversification Health</h2>
@@ -373,6 +364,18 @@ export function PortfolioDemo() {
                 {money(Number(quantity) * (instrument?.price ?? 0))} · Excludes brokerage. Actual
                 demo fill uses the next closing price.
               </p>
+              <p
+                className={`inline-flex rounded-md border px-3 py-2 text-xs font-bold ${cap.warning ? "border-destructive text-destructive" : "border-tone-teal/30 bg-tone-teal-soft text-tone-teal"}`}
+                role="status"
+              >
+                {!cap.valid
+                  ? "Enter whole shares to check cap"
+                  : cap.exempt
+                    ? "ETF · company cap not applicable"
+                    : cap.warning
+                      ? `CAP WARNING >20% · ${cap.weight.toFixed(1)}% projected`
+                      : `20% CAP OK · ${cap.weight.toFixed(1)}% projected`}
+              </p>
               {observation ? (
                 <div className="border-y py-4 space-y-3">
                   <h3 className="font-semibold">
@@ -462,6 +465,29 @@ export function PortfolioDemo() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="thesis">Your one-sentence thesis</Label>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Thesis evidence starters"
+                >
+                  {THESIS_STARTERS.map((item) => (
+                    <Button
+                      key={item.key}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-auto min-h-9 whitespace-normal"
+                      onClick={() =>
+                        setThesis((old) =>
+                          appendThesis(old, thesisPhrase(code, state.day, item.key)),
+                        )
+                      }
+                    >
+                      <Plus className="size-3" />
+                      {item.label}
+                    </Button>
+                  ))}
+                </div>
                 <Textarea
                   id="thesis"
                   required

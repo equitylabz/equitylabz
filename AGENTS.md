@@ -47,6 +47,9 @@ use the editor.
 
 - Ticker inspection is shared in RadarInformation; quadrant lists reuse momentumGroups and hand off the selected ticker to the same dialog. Why: keeps educational context and safe practice actions consistent across entry points.
 
-- Classroom scenario, diversification score and FIFO journal lot calculations live in classroom-learning; MorningPulse is shared across dashboard, portfolio and Radar. Why: keeps learning indicators reproducible and briefing context consistent.
+- Classroom scenario, diversification score and FIFO journal lot calculations live in classroom-learning; MorningPulse is shared across dashboard and portfolio, never Radar. Why: keeps learning indicators reproducible without duplicating the briefing on Radar.
 - Nav tints, tier medallions, module badges and quadrant pills use tone tokens in styles.css and BrandIcons; brief claims (1-hr delay, ASIC compliant, JCU verified, consent verified) stay unshown. Why: one visual system without unverified claims.
 - Per-module teaching kits (guide, slides, activity, 5-question assessment, answer key, ACARA v9 codes) live in src/lib/module-kits.ts and render via ModuleKit; ACARA codes stay labelled "draft mapping". Why: one uniform standard for all ten modules, pending educator review.
+- Interactive 15-slide decks live in lesson-decks and render through LessonDeck; all ten three-question mastery checks reuse recordScore and never duplicate XP. Why: preserves existing best-attempt rewards across lesson entry points.
+- Historical portfolio equity replays executed fills in foundation; benchmark paths are explicitly fictional and pulse streaks count unique AEST read dates only. Why: charts and streaks must never invent student activity or market observations.
+- The shared simulation coach uses deterministic guest replies and authenticated gateway calls; only allowlisted intents and fixed derived findings reach AI, never raw student text. Why: limits advice, injection and personal-data exposure while retaining a safe local fallback.
