@@ -305,22 +305,29 @@
 }
 
 @media print {
-  body:has(.sample-certificate) * { visibility: hidden; }
-  body:has(.sample-certificate) .sample-certificate,
-  body:has(.sample-certificate) .sample-certificate * { visibility: visible; }
-  body:has(.sample-certificate) [role="dialog"] {
+  body:has(.sample-certificate) * { display: none !important; }
+  body:has(.sample-certificate) *:has(.sample-certificate) {
+    display: block !important;
     position: static;
     transform: none;
+    height: auto;
+    min-height: 0;
     max-height: none;
     overflow: visible;
     width: 100%;
     max-width: none;
+    margin: 0;
+    padding: 0;
     border: 0;
     box-shadow: none;
   }
+  body:has(.sample-certificate) .sample-certificate,
+  body:has(.sample-certificate) .sample-certificate * {
+    display: revert !important;
+    visibility: visible;
+  }
   .sample-certificate {
-    position: absolute;
-    inset: 0 auto auto 0;
+    position: static;
     width: 100%;
     break-inside: avoid;
   }
