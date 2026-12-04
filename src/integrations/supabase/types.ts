@@ -44,23 +44,29 @@ export type Database = {
       }
       coach_preferences: {
         Row: {
+          avatar: string
           goal: string
           nickname: string
+          personality: string
           tone: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          avatar?: string
           goal?: string
           nickname?: string
+          personality?: string
           tone?: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          avatar?: string
           goal?: string
           nickname?: string
+          personality?: string
           tone?: string
           updated_at?: string
           user_id?: string

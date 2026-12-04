@@ -47,7 +47,7 @@ describe("Radar classroom analysis", () => {
     expect(history.map((h) => h.day)).toEqual([-9, -8, -7, -6, -5, -4, -3, -2, -1, 0]);
     const previous = quote("BHP", -1);
     if (!previous) throw new Error("Missing previous close");
-    expect((43.2 / previous.price - 1) * 100).toBeCloseTo(1.45, 1);
+    expect((57.4 / previous.price - 1) * 100).toBeCloseTo(1.45, 1);
     expect(sessionLabel(-1)).toBe("Thu, 26 Nov 2026");
     expect(sessionLabel(1)).toBe("Mon, 30 Nov 2026");
   });
@@ -79,7 +79,7 @@ describe("Radar classroom analysis", () => {
     };
     const result = advanceClose({ ...initialDemo(), orders: [order] });
     expect(result.orders[0]?.radar).toEqual(radar);
-    expect(result.orders[0]?.radar?.price).toBe(43.2);
+    expect(result.orders[0]?.radar?.price).toBe(57.4);
     expect(result.orders[0]?.fillPrice).toBe(quote("BHP", 1)?.price);
     expect(reviewReady(order, 4)).toBe(false);
     const filled = result.orders[0];

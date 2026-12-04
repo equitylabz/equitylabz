@@ -15,9 +15,9 @@ import { coachIntent, tutorReply, REFUSAL, type CoachInput } from "@/lib/simulat
 const order: Order = {
   id: "one",
   code: "VAS",
-  quantity: 39,
+  quantity: 40,
   side: "buy",
-  thesis: "Virtual diversification",
+  thesis: "Virtual diversification spreads risk, but market uncertainty remains.",
   quadrant: "High-Conviction Expansion",
   placedDay: 0,
   status: "pending",
@@ -71,8 +71,8 @@ describe("Foundation simulation calculations", () => {
     expect(slices[1]?.percent).toBe(0);
   });
   it("uses a 20% company cap and exempts the seven eligible ETFs", () => {
-    expect(capStatus(initialDemo(), "BHP", 46, "buy").warning).toBe(false);
-    expect(capStatus(initialDemo(), "BHP", 47, "buy").warning).toBe(true);
+    expect(capStatus(initialDemo(), "BHP", 34, "buy").warning).toBe(false);
+    expect(capStatus(initialDemo(), "BHP", 35, "buy").warning).toBe(true);
     for (const code of ["VAS", "A200", "IOZ", "IVV", "NDQ", "VGS", "ETHI"])
       expect(capStatus(initialDemo(), code, 100, "buy").exempt).toBe(true);
     expect(capStatus(initialDemo(), "BHP", 1.2, "buy").valid).toBe(false);

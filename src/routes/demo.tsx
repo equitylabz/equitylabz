@@ -5,7 +5,8 @@ import { TeacherDemo, ParentDemo } from "@/components/app/ClassroomViews";
 import { ComplianceBar } from "@/components/app/ComplianceBar";
 import { BrandMark } from "@/components/app/BrandMark";
 import { CertificateBanner, ModuleList } from "@/components/app/LessonPreview";
-import { PortfolioDemo, WatchlistDemo } from "@/components/app/DemoTrading";
+import { WatchlistDemo } from "@/components/app/DemoTrading";
+import { PortfolioDemo } from "@/components/app/PortfolioDemo";
 import { RadarDemo } from "@/components/app/DemoRadar";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
@@ -14,7 +15,11 @@ import { CoachButton, SimulationCoachDrawer } from "@/components/app/SimulationC
 import { EquityCoachPage } from "@/components/app/EquityCoachPage";
 
 const searchSchema = z.object({
-  cohort: z.string().regex(/^\d{6}$/).optional().catch(undefined),
+  cohort: z
+    .string()
+    .regex(/^\d{6}$/)
+    .optional()
+    .catch(undefined),
   panel: z
     .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "coach"])
     .catch("student"),
@@ -83,9 +88,14 @@ function GuestWorkspace() {
               {label}
             </Button>
           ))}
-          <CoachButton />
+          {panel === "portfolio" ? null : <CoachButton />}
         </nav>
-        {cohort ? <p className="border-y bg-tone-sky-soft px-3 py-3 text-sm text-tone-sky">Sample invitation code: {cohort}. This opens a fictional preview only, not a real class enrolment.</p> : null}
+        {cohort ? (
+          <p className="border-y bg-tone-sky-soft px-3 py-3 text-sm text-tone-sky">
+            Sample invitation code: {cohort}. This opens a fictional preview only, not a real class
+            enrolment.
+          </p>
+        ) : null}
         {panel === "teacher" ? (
           <TeacherDemo />
         ) : panel === "parent" ? (

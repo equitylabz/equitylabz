@@ -15,6 +15,13 @@
       "when": 1796362281942,
       "tag": "0001_equity_coach_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796366360102,
+      "tag": "0002_add_coach_avatar_and_personality",
+      "breakpoints": true
     }
   ]
 }

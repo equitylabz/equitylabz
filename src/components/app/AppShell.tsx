@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { ChevronRight, LogOut, Menu } from "lucide-react";
@@ -144,13 +144,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 function AppShellContent({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { view, setView } = useDemo();
+  const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 lg:hidden">
         <Link to="/dashboard" className="flex items-center gap-2">
           <BrandMark size={64} />
-          <span className="font-display font-bold text-foreground">Equity<span className="text-brand-labz">labz</span></span>
+          <span className="font-display font-bold text-foreground">
+            Equity<span className="text-brand-labz">labz</span>
+          </span>
         </Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -169,14 +172,16 @@ function AppShellContent({ children }: { children: ReactNode }) {
         <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
           <Link to="/dashboard" className="flex items-center gap-2 px-1">
             <BrandMark size={72} />
-            <span className="font-display text-lg font-bold text-foreground">Equity<span className="text-brand-labz">labz</span></span>
+            <span className="font-display text-lg font-bold text-foreground">
+              Equity<span className="text-brand-labz">labz</span>
+            </span>
           </Link>
           <ProfileHub />
           <NavList />
         </aside>
         <main className="min-w-0 max-w-[960px] flex-1">
           <DemoNotice />
-          {view === "student" ? (
+          {view === "student" && pathname !== "/portfolio" ? (
             <div className="mb-4 flex justify-end">
               <CoachButton />
             </div>

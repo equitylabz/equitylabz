@@ -44,17 +44,17 @@ describe("Compatible classroom upgrades", () => {
   });
   it("scores cash-only zero and rewards the 40% ETF core target", () => {
     expect(diversificationHealth(initialDemo())).toBe(0);
-    expect(diversificationHealth({ ...initialDemo(), cash: 6084, holdings: { VAS: 39 } })).toBe(76);
+    expect(diversificationHealth({ ...initialDemo(), cash: 6084, holdings: { VAS: 39 } })).toBe(82);
   });
-  it("scores zero when any individual company exceeds the 20% cap", () => {
-    expect(diversificationHealth({ ...initialDemo(), cash: 0, holdings: { BHP: 100 } })).toBe(0);
+  it("withholds all 30 spread-and-balance points when a company exceeds the 20% cap", () => {
+    expect(diversificationHealth({ ...initialDemo(), cash: 0, holdings: { BHP: 100 } })).toBe(30);
     expect(
       diversificationHealth({
         ...initialDemo(),
         cash: 0,
         holdings: { VAS: 40, BHP: 20, CBA: 10, CSL: 5, WDS: 50 },
       }),
-    ).toBe(100);
+    ).toBe(99);
   });
   it("removes sold shares from the oldest filled buys for unrealised journal P&L", () => {
     const base: Order = {

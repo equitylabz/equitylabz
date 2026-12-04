@@ -83,13 +83,17 @@ export function orderError(
   state: DemoState,
   order: Pick<Order, "code" | "quantity" | "side" | "thesis" | "quadrant">,
   price?: number,
+  equityOverride?: number,
 ): string | null {
   const instrument = quote(order.code, state.day);
   if (!instrument) return "Choose an available ASX company or ETF.";
   if (!Number.isSafeInteger(order.quantity) || order.quantity <= 0)
     return "Enter a positive whole number of shares.";
-  if (!order.thesis.trim() || !QUADRANTS.some((q) => q === order.quadrant))
-    return "Choose a Radar quadrant and write a thesis.";
+  const thesis = order.thesis.trim();
+  if (thesis.length < 20 || !thesis.includes(" ") || !/[.!?]$/.test(thesis))
+    return "Write one full thesis sentence of at least 20 characters, ending in punctuation.";
+  if (!QUADRANTS.some((q) => q === order.quadrant))
+    return "Choose the Radar quadrant you observed.";
   const cost = order.quantity * (price ?? instrument.price);
   if (order.side === "sell")
     return order.quantity > (state.holdings[order.code] ?? 0)
@@ -99,7 +103,7 @@ export function orderError(
   if (
     !instrument.etf &&
     ((state.holdings[order.code] ?? 0) + order.quantity) * (price ?? instrument.price) >
-      totalValue(state) * 0.2 + 0.001
+      (equityOverride ?? totalValue(state)) * 0.2 + 0.001
   )
     return "This order exceeds the 20% single-company cap.";
   return null;

@@ -1,0 +1,642 @@
+import { useState } from "react";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  ListChecks,
+  NotebookPen,
+  PieChart as PieIcon,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { useDemo } from "./DemoProvider";
+import { PortfolioChart } from "./PortfolioChart";
+import { PortfolioOrderTicket } from "./PortfolioOrderTicket";
+import { PortfolioCoach } from "./PortfolioCoach";
+import { ThesisJournal } from "./ThesisJournal";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { useMarketFeed } from "@/hooks/use-market-feed";
+import { diversificationBreakdown } from "@/lib/classroom-learning";
+import {
+  allocationGap,
+  holdingRows,
+  isPortfolioFeed,
+  money,
+  portfolioCloseLabel,
+  portfolioMetrics,
+  samplePortfolioFeed,
+  samplePortfolioState,
+  sourceLabel,
+  type FeedSource,
+} from "@/lib/portfolio";
+
+const RULES = [
+  "$10,000 virtual cash to start",
+  "No real money—ever",
+  "No crypto, no leverage, no betting",
+  "End-of-day fills at the next close",
+  "20% single-company cap",
+  "40%+ core ETF target (a gentle learning reminder)",
+  "Thesis before trading—no thesis, no trade",
+  "Balanced Mastery scoring: return + diversification + learning mastery",
+];
+
+function DataBadge({ source }: { source: FeedSource }) {
+  return (
+    <Badge
+      variant="outline"
+      className={
+        source === "live"
+          ? "border-home-up bg-home-up text-home-navy"
+          : "border-border bg-card text-foreground"
+      }
+    >
+      {source === "live" ? "LIVE via n8n" : sourceLabel(source)}
+    </Badge>
+  );
+}
+
+function EmptyGuide() {
+  const steps = [
+    [
+      "1",
+      "Pick a stock or ETF",
+      "Start with a broad ETF to learn how a core can spread risk, or investigate a company on Radar.",
+    ],
+    [
+      "2",
+      "Write your thesis",
+      "Use one full sentence: what you noticed, your evidence, what is uncertain and when you will review.",
+    ],
+    [
+      "3",
+      "Check the guardrails",
+      "Compare whole-share cost, available cash, the 20% company cap and the gentle 40% ETF target.",
+    ],
+    [
+      "4",
+      "Place the order",
+      "Choose the Radar quadrant yourself and queue the practice order. It fills at the next simulated close.",
+    ],
+  ];
+  return (
+    <section className="rounded-2xl border bg-card p-5 shadow-card sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold">Your guided first trade</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            You have $10,000 virtual cash and no holdings. Learn the process; no trade is required.
+          </p>
+        </div>
+        <Badge>SAMPLE SIMULATION</Badge>
+      </div>
+      <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([number, title, detail], index) => (
+          <li key={number} className="rounded-xl border bg-tone-emerald-soft p-4">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
+              {number}
+            </span>
+            <h3 className="mt-3 font-bold">{title}</h3>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{detail}</p>
+            {index < 3 ? <ArrowRight className="mt-3 size-4 text-primary" aria-hidden /> : null}
+          </li>
+        ))}
+      </ol>
+      <Button
+        className="mt-5"
+        onClick={() =>
+          document
+            .getElementById("order-ticket")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      >
+        Start with the order ticket
+        <ArrowRight />
+      </Button>
+    </section>
+  );
+}
+
+function AllocationAndHealth({
+  state,
+  feed,
+}: {
+  state: ReturnType<typeof useDemo>["state"];
+  feed: ReturnType<typeof samplePortfolioFeed>;
+}) {
+  const rows = holdingRows(state, feed);
+  const metrics = portfolioMetrics(state, feed);
+  const core = allocationGap(state, feed);
+  const prices = Object.fromEntries(
+    Object.entries(feed.quotes).map(([code, item]) => [code, item.price]),
+  );
+  const health = diversificationBreakdown(state, prices);
+  const companyValue = rows.filter((row) => !row.etf).reduce((sum, row) => sum + row.value, 0);
+  const slices = [
+    { name: "Cash", value: state.cash, color: "bg-tone-slate" },
+    { name: "Core ETFs", value: core.core, color: "bg-primary" },
+    { name: "Companies", value: companyValue, color: "bg-tone-violet" },
+  ];
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <section className="rounded-2xl border bg-card p-5 shadow-card">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <PieIcon className="size-5 text-tone-violet" />
+          Allocation
+        </h2>
+        <div className="mt-5 space-y-4">
+          {slices.map((slice) => {
+            const percent = metrics.value ? (slice.value / metrics.value) * 100 : 0;
+            return (
+              <div key={slice.name}>
+                <div className="mb-1.5 flex justify-between gap-3 text-sm">
+                  <span className="font-semibold">{slice.name}</span>
+                  <span>
+                    {money(slice.value)} · {percent.toFixed(1)}%
+                  </span>
+                </div>
+                <div className="relative h-3 rounded-full bg-muted">
+                  <div
+                    className={`h-3 rounded-full ${slice.color}`}
+                    style={{ width: `${Math.min(100, percent)}%` }}
+                  />
+                  {slice.name === "Core ETFs" ? (
+                    <span
+                      className="absolute -top-1 bottom-[-4px] left-[40%] w-0.5 bg-home-navy"
+                      title="40% core ETF target"
+                      aria-label="40% core ETF target"
+                    />
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-5 rounded-lg bg-tone-violet-soft p-3 text-sm leading-relaxed">
+          <p className="font-bold text-tone-violet">Core target: 40%</p>
+          <p className="mt-1">
+            {core.gap > 0
+              ? `Core is ${core.percent.toFixed(1)}%. About ${money(core.gap)} more in core ETFs would reach 40% at current values.`
+              : `Core is ${core.percent.toFixed(1)}%; the classroom target is met.`}{" "}
+            This is a gentle reminder, not an order block.
+          </p>
+        </div>
+      </section>
+      <section className="rounded-2xl border bg-card p-5 shadow-card">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <ShieldCheck className="size-5 text-primary" />
+            Diversification Health
+          </h2>
+          <span className="text-2xl font-bold text-primary">{health.score}/100</span>
+        </div>
+        <Progress value={health.score} className="mt-4" aria-label="Diversification Health score" />
+        <div className="mt-4 space-y-2 text-sm">
+          <p>
+            <span className="font-bold text-primary">What’s good:</span>{" "}
+            {health.investedPoints > 0
+              ? `${((metrics.invested / metrics.value) * 100).toFixed(1)}% is invested, and each position can be reviewed against your reasoning.`
+              : "Your cash is intact while you learn the process."}
+          </p>
+          <p>
+            <span className="font-bold text-tone-amber">Fix this first:</span>{" "}
+            {health.capBreach
+              ? `A company is above the 20% cap, so all spread-and-balance points are withheld.`
+              : core.gap > 0
+                ? "Compare your ETF core with the gentle 40% classroom target."
+                : "Check fund overlap and whether your thesis still fits."}
+          </p>
+          <p>
+            <span className="font-bold text-tone-sky">One next action:</span>{" "}
+            {health.capBreach
+              ? "Review the flagged company thesis and concentration at the next close; no automatic trade is suggested."
+              : rows.length
+                ? "Open one saved thesis and name evidence that would change your mind."
+                : "Investigate a broad ETF and write a reason for practising—or waiting."}
+          </p>
+        </div>
+        <div className="mt-4 rounded-lg bg-muted p-3 text-xs leading-relaxed">
+          <p className="font-bold">Score formula</p>
+          <p className="mt-1">
+            Core ETF share (up to 40 points) + spread & balance of holdings (up to 30 points) +
+            invested share of cash (up to 30 points).
+          </p>
+          <p className="mt-1">
+            Current: {health.corePoints.toFixed(1)} + {health.spreadPoints.toFixed(1)} +{" "}
+            {health.investedPoints.toFixed(1)}. A broad ETF core counts as internally diversified. A
+            company-cap breach sets spread & balance to zero. Diversification does not remove risk.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Holdings({
+  state,
+  feed,
+  source,
+}: {
+  state: ReturnType<typeof useDemo>["state"];
+  feed: ReturnType<typeof samplePortfolioFeed>;
+  source: FeedSource;
+}) {
+  const rows = holdingRows(state, feed);
+  if (!rows.length) return null;
+  const guardrail = (row: (typeof rows)[number]) =>
+    row.etf
+      ? "Core ETF · company cap exempt"
+      : row.overCap
+        ? `OVER CAP · ${row.weight.toFixed(1)}% > 20%`
+        : `Within cap · ${row.weight.toFixed(1)}%`;
+  return (
+    <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-6">
+      <h2 className="text-xl font-bold">Holdings</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Values, weights and returns use the displayed close and remaining filled buy lots.
+      </p>
+      <div className="mt-4 hidden overflow-x-auto md:block">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b text-xs text-muted-foreground">
+            <tr>
+              {[
+                "Company",
+                "Shares",
+                "Price / day",
+                "Value / weight",
+                "Return since bought",
+                "Saved thesis",
+                "Guardrail",
+              ].map((heading) => (
+                <th key={heading} className="p-3 align-top">
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.code} className="border-b align-top">
+                <td className="p-3">
+                  <p className="font-bold">{row.code}</p>
+                  <p className="text-xs text-muted-foreground">{row.name}</p>
+                </td>
+                <td className="p-3">{row.shares}</td>
+                <td className="p-3">
+                  <div className="flex items-center gap-1 font-semibold">
+                    {money(row.price)} <DataBadge source={source} />
+                  </div>
+                  <p
+                    className={
+                      row.dayChange >= 0 ? "text-xs text-primary" : "text-xs text-destructive"
+                    }
+                  >
+                    {row.dayChange >= 0 ? "+" : ""}
+                    {money(row.dayChange)} · {row.dayPercent.toFixed(2)}%
+                  </p>
+                </td>
+                <td className="p-3">
+                  <p className="font-semibold">{money(row.value)}</p>
+                  <p className="text-xs text-muted-foreground">{row.weight.toFixed(1)}%</p>
+                </td>
+                <td className="p-3">
+                  <p
+                    className={
+                      row.returnValue === undefined
+                        ? ""
+                        : row.returnValue >= 0
+                          ? "text-primary"
+                          : "text-destructive"
+                    }
+                  >
+                    {row.returnValue === undefined
+                      ? "—"
+                      : `${row.returnValue >= 0 ? "+" : ""}${money(row.returnValue)} · ${row.returnPercent?.toFixed(1)}%`}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {row.buyPrice === undefined
+                      ? "Buy price unavailable"
+                      : `Bought ${money(row.buyPrice)}`}
+                  </p>
+                </td>
+                <td className="max-w-64 p-3 text-xs leading-relaxed">{row.thesis}</td>
+                <td
+                  className={`p-3 text-xs font-bold ${row.overCap ? "text-destructive" : "text-primary"}`}
+                >
+                  {guardrail(row)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-4 space-y-3 md:hidden">
+        {rows.map((row) => (
+          <article key={row.code} className="rounded-xl border p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-bold">{row.code}</h3>
+                <p className="text-xs text-muted-foreground">{row.name}</p>
+              </div>
+              <DataBadge source={source} />
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+              {[
+                ["Shares", String(row.shares)],
+                ["Price", money(row.price)],
+                [
+                  "Day change",
+                  `${row.dayChange >= 0 ? "+" : ""}${money(row.dayChange)} (${row.dayPercent.toFixed(2)}%)`,
+                ],
+                ["Value", money(row.value)],
+                ["Weight", `${row.weight.toFixed(1)}%`],
+                [
+                  "Since bought",
+                  row.returnValue === undefined
+                    ? "—"
+                    : `${row.returnValue >= 0 ? "+" : ""}${money(row.returnValue)} (${row.returnPercent?.toFixed(1)}%)`,
+                ],
+                ["Buy price", row.buyPrice === undefined ? "Unavailable" : money(row.buyPrice)],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-3 border-t pt-3">
+              <p className="text-xs font-semibold text-muted-foreground">Saved thesis</p>
+              <p className="mt-1 text-xs leading-relaxed">{row.thesis}</p>
+            </div>
+            <p
+              className={`mt-3 rounded-lg p-2 text-xs font-bold ${row.overCap ? "bg-tone-amber-soft text-destructive" : "bg-tone-emerald-soft text-primary"}`}
+            >
+              {guardrail(row)}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function PortfolioDemo() {
+  const { state, setState, ready } = useDemo();
+  const [mode, setMode] = useState<"mine" | "sample">("mine");
+  const [coachOpen, setCoachOpen] = useState(false);
+  const sampleFeed = samplePortfolioFeed(state.day);
+  const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
+  const displayState = mode === "sample" ? samplePortfolioState() : state;
+  const feed =
+    mode === "sample" && market.source === "sample"
+      ? samplePortfolioFeed(displayState.day)
+      : market.data;
+  const source: FeedSource =
+    mode === "sample" && market.source === "sample" ? "sample" : market.source;
+  const metrics = portfolioMetrics(displayState, feed);
+  const empty = holdingRows(displayState, feed).length === 0;
+  const activity = [...displayState.orders].reverse();
+  if (!ready)
+    return (
+      <div className="space-y-5" aria-label="Loading Portfolio" role="status">
+        <div className="h-56 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />
+        <div className="h-24 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />
+        <div className="h-96 animate-pulse rounded-2xl bg-muted motion-reduce:animate-none" />
+        <span className="sr-only">Loading your practice portfolio…</span>
+      </div>
+    );
+  return (
+    <div className="space-y-6 pb-16">
+      <section className="rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-home-up">
+              Practice · Reflect
+            </p>
+            <h1 className="mt-1 text-3xl font-bold">Your portfolio today</h1>
+            <span
+              aria-hidden
+              className="mt-2 block h-1 w-16 rounded-full bg-home-up shadow-home-glow"
+            />
+          </div>
+          <DataBadge source={source} />
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[
+            ["Portfolio value", money(metrics.value), `${sourceLabel(source)} · ${feed.closeDate}`],
+            [
+              "Day change",
+              `${metrics.dayChange >= 0 ? "+" : ""}${money(metrics.dayChange)}`,
+              "At the displayed close",
+            ],
+            [
+              "Total profit / loss",
+              `${metrics.totalProfit >= 0 ? "+" : ""}${money(metrics.totalProfit)}`,
+              "Against $10,000 virtual starting cash",
+            ],
+            ["Cash available", money(metrics.cash), "Virtual AUD only"],
+          ].map(([label, value, detail]) => (
+            <div key={label}>
+              <p className="text-xs text-home-on-navy-muted">{label}</p>
+              <p className="mt-1 break-words text-xl font-bold sm:text-2xl">{value}</p>
+              <p className="mt-1 text-[11px] text-home-on-navy-muted">{detail}</p>
+            </div>
+          ))}
+        </div>
+        <div
+          className="mt-5 flex flex-wrap gap-2 border-t border-home-up/30 pt-4"
+          role="group"
+          aria-label="Portfolio view"
+        >
+          <Button
+            size="sm"
+            variant={mode === "mine" ? "secondary" : "ghost"}
+            aria-pressed={mode === "mine"}
+            onClick={() => setMode("mine")}
+          >
+            My portfolio
+          </Button>
+          <Button
+            size="sm"
+            variant={mode === "sample" ? "secondary" : "ghost"}
+            aria-pressed={mode === "sample"}
+            onClick={() => setMode("sample")}
+          >
+            Guided sample{" "}
+            <Badge variant="outline" className="ml-1">
+              SAMPLE
+            </Badge>
+          </Button>
+        </div>
+      </section>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        <span className="font-bold">Data badges:</span> LIVE means a valid current feed response;
+        CACHED means the last valid saved feed response; SAMPLE means fictional classroom data.
+        Fallback order: live feed → last saved close → labelled sample. Practice orders and fills
+        remain simulated.
+      </p>
+      <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-tone-violet">
+              Market Context
+            </p>
+            <h2 className="mt-1 text-xl font-bold">
+              ASX 200 · {feed.index.level.toLocaleString("en-AU")}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {feed.index.change >= 0 ? "+" : ""}
+              {feed.index.change.toFixed(2)}% · close {feed.index.date}
+            </p>
+          </div>
+          <DataBadge source={source} />
+        </div>
+      </section>
+      <PortfolioChart state={displayState} feed={feed} source={source} />
+      {empty && mode === "mine" ? <EmptyGuide /> : null}
+      <AllocationAndHealth state={displayState} feed={feed} />
+      <Holdings state={displayState} feed={feed} source={source} />
+      {mode === "mine" ? (
+        <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
+      ) : (
+        <section className="rounded-2xl border border-dashed bg-card p-5 text-center">
+          <p className="text-sm text-muted-foreground">
+            The guided sample is read-only. Switch to My portfolio to queue your own practice order.
+          </p>
+          <Button className="mt-3" onClick={() => setMode("mine")}>
+            Start my $10,000 practice
+          </Button>
+        </section>
+      )}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
+        <section className="rounded-2xl border bg-card p-5 shadow-card">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <ListChecks className="size-5 text-tone-sky" />
+            Activity log
+          </h2>
+          {activity.length ? (
+            <ol className="mt-4 space-y-3">
+              {activity.map((order) => (
+                <li key={order.id} className="rounded-xl border p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-bold">
+                        {order.side === "buy" ? "Buy" : "Sell"} {order.quantity} {order.code}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {portfolioCloseLabel(order.placedDay)} · {order.quadrant}
+                      </p>
+                    </div>
+                    <Badge variant={order.status === "rejected" ? "destructive" : "outline"}>
+                      {order.status === "pending"
+                        ? "Queued"
+                        : order.status[0]?.toUpperCase() + order.status.slice(1)}
+                    </Badge>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed">
+                    <span className="font-semibold">Thesis: </span>
+                    {order.thesis}
+                  </p>
+                  {order.reason ? (
+                    <p className="mt-2 rounded-lg bg-tone-amber-soft p-3 text-sm leading-relaxed text-destructive">
+                      {order.reason}
+                    </p>
+                  ) : null}
+                  {order.status === "pending" && mode === "mine" ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2"
+                      onClick={() =>
+                        setState((old) => ({
+                          ...old,
+                          orders: old.orders.map((item) =>
+                            item.id === order.id ? { ...item, status: "cancelled" } : item,
+                          ),
+                        }))
+                      }
+                    >
+                      <X />
+                      Cancel order
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              No orders yet. Your queued, filled and rejected decisions will appear here with their
+              reasoning.
+            </p>
+          )}
+        </section>
+        <div className="space-y-5">
+          <section className="rounded-2xl border bg-tone-violet-soft p-5 shadow-card">
+            <NotebookPen className="size-6 text-tone-violet" />
+            <h2 className="mt-3 text-xl font-bold">What to do next</h2>
+            <p className="mt-2 text-sm leading-relaxed">
+              {empty && mode === "mine"
+                ? "Make your first practice decision, starting by investigating a core ETF. Waiting is valid too."
+                : displayState.holdings["CSL"]
+                  ? "Review the CSL thesis: what evidence would change your consolidation explanation?"
+                  : "Review one saved thesis against the next close and name one uncertainty."}
+            </p>
+            {empty && mode === "mine" ? (
+              <Button
+                className="mt-4"
+                onClick={() =>
+                  document.getElementById("order-ticket")?.scrollIntoView({ block: "start" })
+                }
+              >
+                Make my first trade
+                <ArrowRight />
+              </Button>
+            ) : null}
+            <div className="mt-4 border-t border-tone-violet/20 pt-4">
+              <p className="text-xs leading-relaxed">
+                Your Equity Coach is already set up and synced across every page.
+              </p>
+              <Button variant="outline" className="mt-3" onClick={() => setCoachOpen(true)}>
+                Open your Equity Coach
+                <ArrowRight />
+              </Button>
+            </div>
+          </section>
+          <section className="rounded-2xl border bg-card p-5 shadow-card">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <BookOpenCheck className="size-5 text-primary" />
+              Sandbox rules
+            </h2>
+            <ol className="mt-3 space-y-2">
+              {RULES.map((rule, index) => (
+                <li key={rule} className="flex gap-2 text-xs leading-relaxed">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground">
+                    {index + 1}
+                  </span>
+                  {rule}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </div>
+      {mode === "mine" ? (
+        <details className="rounded-2xl border bg-card p-5 shadow-card">
+          <summary className="cursor-pointer font-bold">
+            Thesis Journal & post-trade reflections
+          </summary>
+          <div className="mt-5">
+            <ThesisJournal />
+          </div>
+        </details>
+      ) : null}
+      <PortfolioCoach
+        state={displayState}
+        feed={feed}
+        open={coachOpen}
+        onOpenChange={setCoachOpen}
+      />
+    </div>
+  );
+}

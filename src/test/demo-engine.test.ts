@@ -53,8 +53,8 @@ describe("Classroom demo rules", () => {
   });
   it("requires at least $4,000 actually held in ETFs", () => {
     expect(missionComplete({ ...initialDemo(), holdings: { VAS: 38 } }, 2)).toBe(false);
-    expect(coreValue({ ...initialDemo(), holdings: { VAS: 39 } })).toBe(4056);
-    expect(missionComplete({ ...initialDemo(), holdings: { VAS: 39 } }, 2)).toBe(true);
+    expect(coreValue({ ...initialDemo(), holdings: { VAS: 40 } })).toBe(4096);
+    expect(missionComplete({ ...initialDemo(), holdings: { VAS: 40 } }, 2)).toBe(true);
   });
   it("queues orders without filling at the current close", () => {
     const state = { ...initialDemo(), orders: [order()] };
@@ -66,23 +66,23 @@ describe("Classroom demo rules", () => {
     const state = advanceClose({ ...initialDemo(), orders: [order()] });
     expect(state.day).toBe(1);
     expect(state.orders[0]?.fillPrice).toBe(quote("VAS", 1)?.price);
-    expect(state.orders[0]?.fillPrice).not.toBe(104);
+    expect(state.orders[0]?.fillPrice).not.toBe(102.4);
     expect(state.holdings["VAS"]).toBe(39);
   });
   it("blocks a company allocation above 20%", () => {
-    expect(orderError(initialDemo(), order({ code: "BHP", quantity: 47 }))).toBe(
+    expect(orderError(initialDemo(), order({ code: "BHP", quantity: 35 }))).toBe(
       "This order exceeds the 20% single-company cap.",
     );
-    expect(orderError(initialDemo(), order({ code: "BHP", quantity: 46 }))).toBeNull();
+    expect(orderError(initialDemo(), order({ code: "BHP", quantity: 34 }))).toBeNull();
   });
   it("rechecks the cap against the new closing price", () => {
     const state = {
       ...initialDemo(),
       day: 3,
-      cash: 9900,
-      orders: [order({ code: "BHP", quantity: 46 })],
+      cash: 10000,
+      orders: [order({ code: "BHP", quantity: 35 })],
     };
-    expect(orderError(state, order({ code: "BHP", quantity: 46 }))).toBeNull();
+    expect(orderError(state, order({ code: "BHP", quantity: 35 }))).toBeNull();
     const result = advanceClose(state);
     expect(result.orders[0]?.status).toBe("rejected");
     expect(result.holdings["BHP"]).toBeUndefined();
@@ -90,14 +90,17 @@ describe("Classroom demo rules", () => {
   it("does not apply a single-company cap to an eligible ETF", () => {
     expect(orderError(initialDemo(), order())).toBeNull();
   });
-  it("requires a thesis for every order", () => {
+  it("requires a full-sentence thesis for every order", () => {
     expect(orderError(initialDemo(), order({ thesis: " " }))).toBe(
-      "Choose a Radar quadrant and write a thesis.",
+      "Write one full thesis sentence of at least 20 characters, ending in punctuation.",
+    );
+    expect(orderError(initialDemo(), order({ thesis: "Virtual diversification" }))).toContain(
+      "full thesis sentence",
     );
   });
   it("requires a valid quadrant for every order", () => {
     expect(orderError(initialDemo(), order({ quadrant: "unknown" }))).toBe(
-      "Choose a Radar quadrant and write a thesis.",
+      "Choose the Radar quadrant you observed.",
     );
   });
   it("rejects fractional shares", () => {

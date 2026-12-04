@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/head";
-import { PortfolioDemo } from "@/components/app/DemoTrading";
+import { PortfolioDemo } from "@/components/app/PortfolioDemo";
 
 export const Route = createFileRoute("/_authenticated/portfolio")({
   head: () =>

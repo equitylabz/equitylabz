@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Portfolio redesign: honest feed states, empty/sample views, responsive analytics and enforced order ticket
+- [x] Shared six-character Equity Coach with saved personality, portfolio context, thesis feedback and voice controls
+- [x] Verify Portfolio calculations, order guardrails, coach synchronisation and signed-in/mobile flows; 91 tests passed, next-close fill and clean 390px layout verified
 - [x] Shared Equity Coach: private cross-device setup, contextual questions, shared conversation and local thesis workshop
 - [x] Verify coach setup, Radar/portfolio context, thesis handoff, gentle ETF reminder and guest/signed-in layouts; 82 tests passed, signed-in AI response and guest next-close fill verified
 - [x] Education ecosystem: fictional school/cohort selectors, cohort creation, sortable roster, structured feedback and CSV
