@@ -32,7 +32,7 @@ use the editor.
 ## Project rules
 - Roles live in public.user_roles; students get the role on signup via trigger, teachers only after admin approval (profiles.requested_role records the request). Why: prevents self-promotion to teacher.
 - profiles UPDATE is column-granted (handle, year_level) only. Why: XP and class must not be user-editable; class joins go through the join_class() function.
-- Signed-in sections live under src/routes/_authenticated/ and share AppShell; menu items come from src/lib/nav.ts. Why: one source for the 7-item menu.
+- Signed-in sections live under src/routes/_authenticated/ and share AppShell; menu items come from src/lib/nav.ts. Why: one source for the main menu.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
 - Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
 - Market data is end-of-day; orders fill at next close. Why: chosen for teaching, removes real-time pressure.
@@ -53,6 +53,7 @@ use the editor.
 - Interactive 15-slide decks live in lesson-decks and render through LessonDeck; all ten three-question mastery checks reuse recordScore and never duplicate XP. Why: preserves existing best-attempt rewards across lesson entry points.
 - Historical portfolio equity replays executed fills in foundation; benchmark paths are explicitly fictional and pulse streaks count unique AEST read dates only. Why: charts and streaks must never invent student activity or market observations.
 - The shared simulation coach uses deterministic guest replies and authenticated gateway calls; only allowlisted intents and fixed derived findings reach AI, never raw student text. Why: limits advice, injection and personal-data exposure while retaining a safe local fallback.
+- Equity Coach setup is owner-scoped in coach_preferences; its page and drawer share DemoProvider conversation/workshop state and useEquityCoach. Reasoning remains device-local, guests never persist, and practice-ticket handoff carries no execution. Why: one consistent coach without private-chat sharing or unintended trades.
 - Education ecosystem cohorts, per-cohort rubric feedback and timestamped sample acknowledgements share the user-keyed DemoProvider; guest state never persists and cannot enrol learners or verify consent. Why: role previews must stay consistent without touching school records.
 - Proposed pathway criteria and sample assessment exports live in education-ecosystem; JcuCredentialModal presents only a non-issued Equitylabz preview, with missing mastery checks counted as zero. Why: prevent partial-course scores or sample IDs implying university credentials.
 - Home market data comes only through useMarketFeed (VITE_N8N_FEED_BASE_URL) with market-feed sample builders as fallback; "live" labels show only when a valid live payload arrived. Why: the page must never blank or claim a live feed that isn't connected.

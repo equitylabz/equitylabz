@@ -9,6 +9,7 @@ import {
   Plus,
   Newspaper,
   ExternalLink,
+  MessageCircleQuestion,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ import {
 import { money, sessionLabel } from "@/lib/demo-market";
 import { quadrantIndex, QUADRANT_STYLE, viewHistory } from "@/lib/radar-view-data";
 import type { RadarPoint } from "@/lib/demo-radar";
+import { useDemo } from "./DemoProvider";
 
 type Props = {
   point: RadarPoint | undefined;
@@ -39,6 +41,7 @@ type Props = {
 const percent = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
 
 export function RadarInformation(props: Props) {
+  const { requestCoach } = useDemo();
   const { point: p } = props;
   if (!p) return null;
   const index = quadrantIndex(p);
@@ -126,6 +129,10 @@ export function RadarInformation(props: Props) {
                 Practice decision
                 <ArrowRight />
               </Button>
+              <Button variant="outline" disabled={!props.ready || !props.currentSession} onClick={() => {
+                props.onOpenChange(false);
+                requestCoach("Explain price and relative volume", 5, p.code);
+              }}><MessageCircleQuestion />Ask Equity Coach</Button>
               {p.price > 0 ? (
                 <Button variant="ghost" onClick={props.onCompare}>
                   <GitCompareArrows />

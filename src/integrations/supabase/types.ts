@@ -23,6 +23,7 @@ export type Database = {
           teacher_id: string
           year_band: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -41,6 +42,39 @@ export type Database = {
         }
         Relationships: []
       }
+      coach_preferences: {
+        Row: {
+          goal: string
+          nickname: string
+          tone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          goal?: string
+          nickname?: string
+          tone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          goal?: string
+          nickname?: string
+          tone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           class_id: string | null
@@ -51,6 +85,7 @@ export type Database = {
           xp: number
           year_level: number | null
         }
+        ComputedFields: never
         Insert: {
           class_id?: string | null
           created_at?: string
@@ -85,6 +120,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -110,7 +146,7 @@ export type Database = {
         Returns: boolean
       }
       join_class: { Args: { _code: string }; Returns: string }
-      my_class_id: { Args: never; Returns: string }
+      my_class_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "teacher" | "student"

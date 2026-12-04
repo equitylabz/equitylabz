@@ -12,7 +12,9 @@ export function DemoLink(props: ComponentProps<typeof Link>) {
         ? "watchlist"
         : props.to === "/radar"
           ? "radar"
-          : "lessons";
+          : props.to === "/coach"
+            ? "coach"
+            : "lessons";
   return (
     <Link
       to="/demo"

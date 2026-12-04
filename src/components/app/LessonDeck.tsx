@@ -172,7 +172,7 @@ export function LessonDeck({ n }: { n: number }) {
             onClick={() => requestCoach(deck.coachPrompt, n)}
           >
             <MessageCircleQuestion />
-            Ask the Simulation Coach
+            Ask the Equity Coach
           </Button>
         ) : null}
         {current.kind === "mastery" ? (

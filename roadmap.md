@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Shared Equity Coach: private cross-device setup, contextual questions, shared conversation and local thesis workshop
+- [x] Verify coach setup, Radar/portfolio context, thesis handoff, gentle ETF reminder and guest/signed-in layouts; 82 tests passed, signed-in AI response and guest next-close fill verified
 - [x] Education ecosystem: fictional school/cohort selectors, cohort creation, sortable roster, structured feedback and CSV
 - [x] Shared sample guardian acknowledgements with timestamp history; accurate sign-up/settings privacy language
 - [x] Learning-pathway criteria, sample certificate and non-issued verification view; no university/bank endorsement

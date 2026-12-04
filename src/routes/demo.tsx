@@ -11,11 +11,12 @@ import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
 import { CoachButton, SimulationCoachDrawer } from "@/components/app/SimulationCoachDrawer";
+import { EquityCoachPage } from "@/components/app/EquityCoachPage";
 
 const searchSchema = z.object({
   cohort: z.string().regex(/^\d{6}$/).optional().catch(undefined),
   panel: z
-    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons"])
+    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "coach"])
     .catch("student"),
 });
 export const Route = createFileRoute("/demo")({
@@ -67,6 +68,7 @@ function GuestWorkspace() {
               ["portfolio", "Portfolio"],
               ["watchlist", "Watchlist"],
               ["radar", "ASX Radar"],
+              ["coach", "Equity Coach"],
             ] as const
           ).map(([value, label]) => (
             <Button
@@ -94,6 +96,8 @@ function GuestWorkspace() {
           <WatchlistDemo />
         ) : panel === "radar" ? (
           <RadarDemo />
+        ) : panel === "coach" ? (
+          <EquityCoachPage />
         ) : (
           <>
             <CertificateBanner />
