@@ -10,7 +10,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
         <div className="flex items-center gap-3">
           <BrandMark size={88} />
           <div>
-            <p className="font-display text-xl font-bold text-foreground">Equitylabz</p>
+            <p className="font-display text-xl font-bold text-foreground">Equity<span className="text-brand-labz">labz</span></p>
             <p className="text-xs text-muted-foreground">Financial literacy for Australian high schools</p>
           </div>
         </div>
