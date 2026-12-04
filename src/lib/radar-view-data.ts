@@ -1,4 +1,4 @@
-import { INSTRUMENTS } from "./demo-market";
+import { RADAR_INSTRUMENTS } from "./demo-market";
 import { radarQuote, pointHistory, type RadarPoint } from "./demo-radar";
 
 // Presentation-only universe: these figures are fictional, not market-cap research.
@@ -33,14 +33,15 @@ const additional: Record<string, string> = {
 };
 export type ViewPoint = RadarPoint & { sampleCapBn: number };
 const catalog = RADAR_SECTORS.flatMap((sector, sectorIndex) => {
-  const existing = INSTRUMENTS.filter((p) => !p.etf && p.sector === sector);
+  const existing = RADAR_INSTRUMENTS.filter((p) => !p.etf && p.sector === sector);
   const extras = (additional[sector] ?? "")
     .split("|")
     .filter(Boolean)
     .map((entry) => {
       const [code = "", name = "Classroom company"] = entry.split(":");
       return { code, name, sector };
-    });
+    })
+    .filter((item) => !existing.some((existingItem) => existingItem.code === item.code));
   return [...existing, ...extras].slice(0, 20).map((p, rank) => ({
     code: p.code,
     name: p.name,

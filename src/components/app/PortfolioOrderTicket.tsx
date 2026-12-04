@@ -221,7 +221,7 @@ export function PortfolioOrderTicket({
           <ul className="mt-2 space-y-1 text-xs leading-relaxed">
             <li>
               {instrument?.etf
-                ? `${code} is a core/eligible ETF: the single-company cap does not apply.`
+                ? `${code} is an ETF: the single-company cap does not apply. Check whether it is a broad core fund or a focused satellite.`
                 : `Projected ${code} weight: ${Number.isFinite(projectedWeight) ? projectedWeight.toFixed(1) : "0.0"}% · cap 20%.`}
             </li>
             <li>

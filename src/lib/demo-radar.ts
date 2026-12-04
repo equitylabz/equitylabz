@@ -1,4 +1,4 @@
-import { INSTRUMENTS, quadrant, quote, sampleVolume } from "./demo-market";
+import { RADAR_INSTRUMENTS, quadrant, quote, sampleVolume } from "./demo-market";
 import type { DemoState, Order } from "./demo-engine";
 
 export type RadarPoint = {
@@ -32,14 +32,14 @@ export const EVIDENCE = [
 
 // Every volume, price and ranking below is fictional, including historical closes.
 export function radarQuote(code: string, day: number): RadarPoint | undefined {
-  const q = quote(code, day);
-  const volume = sampleVolume(code, day);
+  const q = quote(code, day, RADAR_INSTRUMENTS);
+  const volume = sampleVolume(code, day, RADAR_INSTRUMENTS);
   if (!q || !volume) return undefined;
   const { shares, averageShares } = volume;
   return { ...q, day, averageShares, shares, tradedValue: shares * q.price };
 }
 export function companyPoints(day: number) {
-  return INSTRUMENTS.filter((i) => !i.etf).flatMap((i) => {
+  return RADAR_INSTRUMENTS.filter((i) => !i.etf).flatMap((i) => {
     const q = radarQuote(i.code, day);
     return q ? [q] : [];
   });

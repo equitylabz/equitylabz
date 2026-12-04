@@ -1,4 +1,5 @@
 import { INSTRUMENTS, quote, QUADRANTS } from "./demo-market";
+import { isCoreEtf } from "./watchlist-data";
 import type { RadarSnapshot } from "./demo-radar";
 
 export type Order = {
@@ -62,7 +63,7 @@ export function totalValue(state: DemoState) {
   );
 }
 export function coreValue(state: DemoState) {
-  return INSTRUMENTS.filter((i) => i.etf).reduce(
+  return INSTRUMENTS.filter((i) => isCoreEtf(i.code)).reduce(
     (sum, i) => sum + (state.holdings[i.code] ?? 0) * (quote(i.code, state.day)?.price ?? 0),
     0,
   );

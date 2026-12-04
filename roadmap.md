@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Watchlist discovery redesign: 64 companies + 32 ETFs, combined search/filters, accessible charts and category folders
+- [x] Thesis-gated Watchlist orders, immediate counts, broad-core ETF classification and shared data-aware Coach
+- [x] Verify feed honesty, mobile layout, keyboard interactions and next-close order flow; 104 tests and signed-in browser flows passed
 - [x] Updated Equity Coach brief: separate three-step setup, persistent shared access, rule-only replies, dated briefing, complete voice controls and three-point thesis feedback
 - [x] Verify menu order, setup persistence, guardrails, voice fallbacks, feed labels and mobile layouts; 96 tests plus signed-in/guest browser flows passed
 - [x] Portfolio redesign: honest feed states, empty/sample views, responsive analytics and enforced order ticket

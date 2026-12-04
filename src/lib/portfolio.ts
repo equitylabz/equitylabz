@@ -1,6 +1,7 @@
 import { INSTRUMENTS, money, quote } from "./demo-market";
 import { orderError, type DemoState, type Order } from "./demo-engine";
 import { sampleIndex } from "./market-feed";
+import { isCoreEtf } from "./watchlist-data";
 
 export type FeedSource = "live" | "cached" | "sample";
 export type PortfolioQuote = { price: number; change: number };
@@ -211,7 +212,7 @@ export function allocationGap(state: DemoState, feed: PortfolioFeed) {
   const value = portfolioMetrics(state, feed).value;
   const core = Object.entries(state.holdings).reduce((sum, [code, shares]) => {
     const instrument = INSTRUMENTS.find((item) => item.code === code);
-    return sum + (instrument?.etf ? shares * (feed.quotes[code]?.price ?? 0) : 0);
+    return sum + (instrument && isCoreEtf(code) ? shares * (feed.quotes[code]?.price ?? 0) : 0);
   }, 0);
   const percent = value > 0 ? (core / value) * 100 : 0;
   return { core, percent, target: value * 0.4, gap: Math.max(0, value * 0.4 - core) };

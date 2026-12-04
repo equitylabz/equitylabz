@@ -1,11 +1,12 @@
 import { useDemo } from "@/components/app/DemoProvider";
 import { tutorReply } from "@/lib/simulation-coach";
-import { coachContext, workshopThesis } from "@/lib/equity-coach";
+import { coachContext, workshopThesis, type CoachObservationOverride } from "@/lib/equity-coach";
 import type { DemoState } from "@/lib/demo-engine";
 
 export function useEquityCoach(
   stateOverride?: DemoState,
   priceOverrides: Record<string, number> = {},
+  observationOverride?: CoachObservationOverride,
 ) {
   const demo = useDemo();
   const activeState = stateOverride ?? demo.state;
@@ -21,7 +22,7 @@ export function useEquityCoach(
       workshopThesis(demo.coachWorkspace.draft) || activeState.orders.at(-1)?.thesis || "";
     const data = {
       prompt: question.trim().slice(0, 1000),
-      ...coachContext(activeState, code, module, thesis, demo.coachIdentity.tone, priceOverrides),
+      ...coachContext(activeState, code, module, thesis, demo.coachIdentity.tone, priceOverrides, observationOverride),
     };
     // Deliberately local and deterministic: student text never leaves the browser.
     const reply = { text: tutorReply(data), source: "Rule-based classroom coach" };

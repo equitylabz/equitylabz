@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CoachAvatar } from "./CoachAvatar";
 import type { DemoState } from "@/lib/demo-engine";
+import type { CoachObservationOverride } from "@/lib/equity-coach";
 
 type RecognitionEvent = {
   results: {
@@ -31,13 +32,15 @@ export function CoachConversation({
   compact = false,
   stateOverride,
   priceOverrides = {},
+  observationOverride,
 }: {
   initialPrompt?: string;
   compact?: boolean;
   stateOverride?: DemoState;
   priceOverrides?: Record<string, number>;
+  observationOverride?: CoachObservationOverride;
 }) {
-  const { state, coachIdentity, coachWorkspace, coachMessages, setCoachMessages, coachBusy, submit, activeModule } = useEquityCoach(stateOverride, priceOverrides);
+  const { state, coachIdentity, coachWorkspace, coachMessages, setCoachMessages, coachBusy, submit, activeModule } = useEquityCoach(stateOverride, priceOverrides, observationOverride);
   const [prompt, setPrompt] = useState(initialPrompt);
   const [listening, setListening] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);

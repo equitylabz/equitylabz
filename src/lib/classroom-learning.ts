@@ -1,5 +1,6 @@
 import { type DemoState } from "./demo-engine";
 import { INSTRUMENTS, quote } from "./demo-market";
+import { isCoreEtf } from "./watchlist-data";
 
 export const INTERACTIVE_MODULES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export function diversificationBreakdown(state: DemoState, prices: Record<string, number> = {}) {
@@ -9,6 +10,7 @@ export function diversificationBreakdown(state: DemoState, prices: Record<string
     .map(([code, shares]) => ({
       code,
       etf: INSTRUMENTS.find((item) => item.code === code)?.etf ?? false,
+      core: isCoreEtf(code),
       value: shares * priceFor(code),
     }));
   const invested = positions.reduce((sum, position) => sum + position.value, 0);
@@ -24,7 +26,7 @@ export function diversificationBreakdown(state: DemoState, prices: Record<string
       maxCompanyPercent: 0,
     };
   const core = positions
-    .filter((position) => position.etf)
+    .filter((position) => position.core)
     .reduce((sum, position) => sum + position.value, 0);
   const companies = positions.filter((position) => !position.etf);
   const maxCompanyPercent = Math.max(

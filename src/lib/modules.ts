@@ -2,7 +2,7 @@ export type Module = { n: number; title: string; mission: string };
 
 /** The 10 EquityED modules, final titles as set by the course author. */
 export const MODULES: Module[] = [
-  { n: 1, title: "How the ASX & Capital Markets Work", mission: "Add 3 ASX 100 stocks to your Watchlist" },
+  { n: 1, title: "How the ASX & Capital Markets Work", mission: "Add 3 ASX companies to your Watchlist" },
   { n: 2, title: "Core-Satellite Investing & Index ETFs", mission: "Hold at least $4,000 in Core ETFs" },
   { n: 3, title: "Financial Health, Valuation & Franking Credits", mission: "Compare P/E and dividend yield" },
   { n: 4, title: "Macroeconomic Drivers & Sector Rotation", mission: "Inspect Sector View and add 1 sector leader" },

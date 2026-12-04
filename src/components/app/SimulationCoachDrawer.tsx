@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { isPortfolioFeed, samplePortfolioFeed } from "@/lib/portfolio";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 
 export function CoachButton() {
   const { requestCoach, coachIdentity } = useDemo();
@@ -27,10 +28,14 @@ export function FloatingCoachButton() {
 }
 
 export function SimulationCoachDrawer() {
-  const { state, coachIdentity, coachOpen, setCoachOpen, coachPrompt, activeModule } = useDemo();
+  const { state, coachIdentity, coachOpen, setCoachOpen, coachPrompt, activeModule, coachWorkspace } = useDemo();
   const pathname = useLocation({ select: (location) => location.pathname });
   const isPortfolio = pathname === "/portfolio";
+  const isWatchlist = pathname === "/watchlist";
   const feed = useMarketFeed("portfolio", samplePortfolioFeed(state.day), isPortfolioFeed);
+  const watchlistFeed = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
+  const watchlistQuote = isWatchlist ? watchlistFeed.data.items[coachWorkspace.draft.code] : undefined;
+  const observationOverride = watchlistQuote ? { code: coachWorkspace.draft.code, price: watchlistQuote.price, change: watchlistQuote.change, volume: watchlistQuote.relativeVolume, label: watchlistFeed.data.closeDate } : undefined;
   return (
     <Sheet open={coachOpen} onOpenChange={setCoachOpen}>
       <SheetContent side="right" className="flex h-dvh w-full flex-col gap-4 p-4 sm:max-w-xl">
@@ -39,7 +44,7 @@ export function SimulationCoachDrawer() {
         <Button asChild variant="outline" className="shrink-0"><DemoLink to="/coach" onClick={() => setCoachOpen(false)}>Briefing, questions & thesis workshop<ArrowUpRight /></DemoLink></Button>
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           {isPortfolio ? <PortfolioCoachingNotes state={state} feed={feed.data} source={feed.source} /> : null}
-          <CoachConversation key={`${coachOpen}-${coachPrompt}-${activeModule}`} initialPrompt={coachPrompt} compact />
+          <CoachConversation key={`${coachOpen}-${coachPrompt}-${activeModule}-${coachWorkspace.draft.code}`} initialPrompt={coachPrompt} compact priceOverrides={isWatchlist ? Object.fromEntries(Object.entries(watchlistFeed.data.items).map(([code, item]) => [code, item.price])) : {}} {...(observationOverride ? { observationOverride } : {})} />
         </div>
       </SheetContent>
     </Sheet>

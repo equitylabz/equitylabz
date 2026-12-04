@@ -18,6 +18,7 @@ export const coachInput = z.object({
       volume: z.number().finite().nonnegative(),
       quadrant: z.enum(QUADRANTS),
       day: z.number().int().nonnegative(),
+      label: z.string().max(80).optional(),
     })
     .optional(),
 });
@@ -70,7 +71,7 @@ export function tutorReply(data: CoachInput) {
   if (intent === "observation") {
     const o = data.observation;
     return o
-      ? `At sample close ${o.day + 1}, the selected instrument closed at $${o.price.toFixed(2)}, changed ${o.change.toFixed(2)}%, and had relative volume ${o.volume.toFixed(2)}×: ${o.quadrant}. Relative volume compares trading activity with its sample baseline, not investor sentiment. A quadrant describes price and activity together; it does not explain why or predict the next close. What other evidence would you need to test an explanation?`
+      ? `At ${o.label ?? `sample close ${o.day + 1}`}, the selected instrument closed at $${o.price.toFixed(2)}, changed ${o.change.toFixed(2)}%, and had relative volume ${o.volume.toFixed(2)}×: ${o.quadrant}. Relative volume compares trading activity with its baseline, not investor sentiment. A quadrant describes price and activity together; it does not explain why or predict the next close. What other evidence would you need to test an explanation?`
       : "Choose a simulation instrument to examine its sample price and relative volume. What does activity tell you, and what does it leave unknown?";
   }
   if (intent === "cash")

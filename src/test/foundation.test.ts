@@ -70,10 +70,10 @@ describe("Foundation simulation calculations", () => {
     expect(slices[0]?.percent).toBeGreaterThan(40);
     expect(slices[1]?.percent).toBe(0);
   });
-  it("uses a 20% company cap and exempts the seven eligible ETFs", () => {
+  it("uses a 20% company cap and exempts ETFs in the 96-item universe", () => {
     expect(capStatus(initialDemo(), "BHP", 34, "buy").warning).toBe(false);
     expect(capStatus(initialDemo(), "BHP", 35, "buy").warning).toBe(true);
-    for (const code of ["VAS", "A200", "IOZ", "IVV", "NDQ", "VGS", "ETHI"])
+    for (const code of ["VAS", "A200", "IOZ", "IVV", "NDQ", "VGS", "STW"])
       expect(capStatus(initialDemo(), code, 100, "buy").exempt).toBe(true);
     expect(capStatus(initialDemo(), "BHP", 1.2, "buy").valid).toBe(false);
   });

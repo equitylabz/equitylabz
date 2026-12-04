@@ -52,7 +52,7 @@ export function DemoNotice() {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-xs text-muted-foreground">
       <span>
-        <span className="font-semibold text-primary">Classroom demo</span> · Illustrative data ·{" "}
+        <span className="font-semibold text-primary">Classroom demo</span> · Practice session{" "}
         {sessionLabel(state.day)} · Progress saved on this device only
       </span>
       <Dialog>

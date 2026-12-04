@@ -107,6 +107,7 @@ export function workshopReady(workshop: Workshop) {
 export function etfReminder(percent: number) {
   return { target: 40, percent, met: percent >= 40, blocking: false as const };
 }
+export type CoachObservationOverride = { code: string; price: number; change: number; volume: number; label: string };
 export function coachContext(
   state: DemoState,
   code: string,
@@ -114,6 +115,7 @@ export function coachContext(
   thesis: string,
   tone: CoachIdentity["tone"],
   prices: Record<string, number> = {},
+  observationOverride?: CoachObservationOverride,
 ) {
   const instrument = quote(code, state.day);
   const health = diversificationBreakdown(state, prices);
@@ -132,17 +134,11 @@ export function coachContext(
     thesis: thesis.slice(0, 1000),
     tone,
     cashPercent: equity > 0 ? (100 * state.cash) / equity : 0,
-    ...(instrument
-      ? {
-          observation: {
-            price: instrument.price,
-            change: instrument.change,
-            volume: instrument.volume,
-            quadrant: quadrant(instrument.change, instrument.volume),
-            day: state.day,
-          },
-        }
-      : {}),
+    ...(observationOverride?.code === code
+      ? { observation: { price: observationOverride.price, change: observationOverride.change, volume: observationOverride.volume, quadrant: quadrant(observationOverride.change, observationOverride.volume), day: state.day, label: observationOverride.label } }
+      : instrument
+        ? { observation: { price: instrument.price, change: instrument.change, volume: instrument.volume, quadrant: quadrant(instrument.change, instrument.volume), day: state.day } }
+        : {}),
   };
 }
 export function contextualQuestions(state: DemoState, code: string, goal: CoachIdentity["goal"]) {
