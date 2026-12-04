@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/equitylabz-logo.jpg.asset.json";
+import logoAsset from "@/assets/equitylabz-logo-radar.png.asset.json";
 
 export function BrandMark({ size = 64 }: { size?: number }) {
   return (
@@ -7,7 +7,7 @@ export function BrandMark({ size = 64 }: { size?: number }) {
       alt="Equitylabz logo"
       width={size}
       height={size}
-      className="shrink-0 rounded-md object-contain"
+      className="shrink-0 rounded-full object-contain"
     />
   );
 }

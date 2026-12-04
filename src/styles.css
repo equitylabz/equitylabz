@@ -283,6 +283,22 @@
   --color-tone-violet-soft: var(--tone-violet-soft);
   --color-tone-slate: var(--tone-slate);
   --color-tone-slate-soft: var(--tone-slate-soft);
+  --color-home-navy: var(--home-navy);
+  --color-home-navy-2: var(--home-navy-2);
+  --color-home-on-navy: var(--home-on-navy);
+  --color-home-on-navy-muted: var(--home-on-navy-muted);
+  --color-home-up: var(--home-up);
+  --color-home-down: var(--home-down);
+  --color-home-teal: var(--home-teal);
+  --color-home-teal-soft: var(--home-teal-soft);
+  --color-home-amber: var(--home-amber);
+  --color-home-amber-soft: var(--home-amber-soft);
+  --color-home-amber-ink: var(--home-amber-ink);
+  --color-home-coral: var(--home-coral);
+  --color-home-coral-soft: var(--home-coral-soft);
+  --color-home-violet: var(--home-violet);
+  --color-home-violet-soft: var(--home-violet-soft);
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 :root {
   --tone-emerald: oklch(0.508 0.118 165.6);
@@ -303,3 +319,34 @@
 @layer base {
   body { font-feature-settings: "tnum" 1; }
 }
+
+:root {
+  --home-navy: oklch(0.25 0.05 250);
+  --home-navy-2: oklch(0.31 0.055 250);
+  --home-on-navy: oklch(0.98 0.005 250);
+  --home-on-navy-muted: oklch(0.82 0.03 250);
+  --home-up: oklch(0.82 0.16 158);
+  --home-down: oklch(0.78 0.13 25);
+  --home-teal: oklch(0.5 0.1 175);
+  --home-teal-soft: oklch(0.96 0.03 175);
+  --home-amber: oklch(0.77 0.15 75);
+  --home-amber-soft: oklch(0.97 0.05 85);
+  --home-amber-ink: oklch(0.45 0.11 60);
+  --home-coral: oklch(0.55 0.17 35);
+  --home-coral-soft: oklch(0.96 0.03 35);
+  --home-violet: oklch(0.5 0.2 300);
+  --home-violet-soft: oklch(0.96 0.03 300);
+  --gradient-home-hero: linear-gradient(135deg, var(--home-navy), var(--home-navy-2));
+}
+@keyframes home-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes home-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@utility home-ticker-track {
+  animation: home-ticker 60s linear infinite;
+  &:hover { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility home-fade-in {
+  animation: home-fade 0.5s ease-out both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility bg-home-hero { background-image: var(--gradient-home-hero); }

@@ -90,13 +90,13 @@ function ModuleBadge({ n }: { n: number }) {
   );
 }
 
-export function ModuleList() {
+export function ModuleList({ initialOpen }: { initialOpen?: number }) {
   const { state } = useDemo();
   return (
     <ol className="space-y-3">
       {MODULES.map((m) => (
         <li key={m.n}>
-          <Dialog>
+          <Dialog defaultOpen={initialOpen === m.n}>
             <DialogTrigger asChild>
               <Button
                 variant="outline"
