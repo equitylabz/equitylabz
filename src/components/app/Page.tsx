@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, intro }: { title: string; intro: string }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-3xl font-bold text-foreground">{title}</h1>
-      <p className="mt-1 max-w-2xl text-muted-foreground">{intro}</p>
+    <div className="mb-6 rounded-2xl bg-home-hero px-5 py-5 text-home-on-navy shadow-home-glow sm:px-7">
+      <h1 className="text-3xl font-bold">{title}</h1>
+      <span aria-hidden className="mt-2 block h-1 w-14 rounded-full bg-home-up shadow-home-glow" />
+      <p className="mt-3 max-w-2xl text-home-on-navy-muted">{intro}</p>
     </div>
   );
 }
