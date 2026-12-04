@@ -3,9 +3,9 @@ import type { DemoState } from "./demo-engine";
 /** Fixed XP amounts; the database claim_xp function enforces the same values and caps. */
 export const XP_RULES = {
   lesson: 100,
-  thesis: 20,
+  thesis: 10,
   thesisCap: 10,
-  balanced: 50,
+  balanced: 25,
   balancedCap: 10,
   balancedMinScore: 70,
 } as const;
