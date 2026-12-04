@@ -252,7 +252,7 @@ export function watchlistAmountError(item: WatchlistItem, amount: number, cash: 
   return null;
 }
 
-export function watchlistCoachTip(item: WatchlistItem, quote: WatchlistQuote) {
+export function watchlistLearningTip(item: WatchlistItem, quote: WatchlistQuote) {
   const position = rangePosition(quote.price, item.low52, item.high52);
   const activity = quote.relativeVolume >= 1.2 ? "above its sample activity baseline" : "not unusually active against its sample baseline";
   const specifics = item.etf

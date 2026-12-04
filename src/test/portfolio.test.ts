@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialDemo, orderError, type Order } from "@/lib/demo-engine";
 import {
-  COACH_AVATARS,
-  COACH_PERSONALITIES,
-  DEFAULT_COACH,
-  coachIdentitySchema,
-} from "@/lib/equity-coach";
-import {
   allocationGap,
   holdingRows,
   portfolioHistory,
@@ -105,31 +99,5 @@ describe("Portfolio redesign calculations", () => {
     expect(order?.status).toBe("rejected");
     expect(order?.reason).toContain("95%");
     expect(order?.reason).toContain("20% cap");
-  });
-});
-
-describe("Shared coach identity", () => {
-  it("provides six gender-filterable characters and three personalities", () => {
-    expect(COACH_AVATARS).toHaveLength(6);
-    expect(new Set(COACH_AVATARS.map((avatar) => avatar.gender))).toEqual(
-      new Set(["female", "male", "neutral"]),
-    );
-    expect(COACH_PERSONALITIES.map((personality) => personality.value)).toEqual([
-      "encourager",
-      "challenger",
-      "analyst",
-    ]);
-  });
-  it("saves the same avatar, name and personality and safely defaults old profiles", () => {
-    const identity = {
-      ...DEFAULT_COACH,
-      avatar: "sam" as const,
-      nickname: "Evidence Sam",
-      personality: "analyst" as const,
-    };
-    expect(coachIdentitySchema.parse(identity)).toEqual(identity);
-    expect(
-      coachIdentitySchema.parse({ nickname: "Scout", tone: "encouraging", goal: "evidence" }),
-    ).toMatchObject({ avatar: "ava", personality: "encourager" });
   });
 });

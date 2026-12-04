@@ -91,7 +91,7 @@ function useCountUp(target: number, run: boolean) {
 
 function Home() {
   const account = useAccount();
-  const { state, setState, ready, setActiveModule, requestCoach } = useDemo();
+  const { state, setState, ready, setActiveModule } = useDemo();
   const navigate = useNavigate();
   const [today, setToday] = useState("");
   const [hour, setHour] = useState(9);
@@ -175,9 +175,9 @@ function Home() {
             tone="coral"
             icon={MessageCircleQuestion}
             title="Reflect"
-            onClick={() => requestCoach("Review latest simulation decision", 5)}
-            cta="Open the Equity Coach →"
-            body="After each decision, check in with the Equity Coach and compare what you expected, what the sample market did, and what you would do differently next time. Your theses, reflections and mastery checks are kept as evidence of learning, so your progress is measured by your reasoning and not just your return. It matters because investors improve by reviewing their decisions — reflection is where a lucky trade becomes a real lesson."
+            onClick={() => void navigate({ to: "/portfolio" })}
+            cta="Review your activity →"
+            body="After each decision, compare what you expected, what the sample market did, and what you would do differently next time. Your theses, reflections and mastery checks are kept as evidence of learning, so your progress is measured by your reasoning and not just your return. It matters because investors improve by reviewing their decisions — reflection is where a lucky trade becomes a real lesson."
           />
           <WayIn
             n={4}

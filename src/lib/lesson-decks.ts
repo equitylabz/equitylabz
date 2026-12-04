@@ -6,13 +6,12 @@ export type DeckSlide = {
   points: string[];
   visual?: "exchange" | "ownership" | "risk";
   question?: Question;
-  kind?: "coach" | "mastery" | "mission";
+  kind?: "reflect" | "mastery" | "mission";
 };
 export type LessonDeck = {
   full: boolean;
   slides: DeckSlide[];
   mastery: Question[];
-  coachPrompt: string;
 };
 export const DECK_ACTS = [
   "I · Hook & relevance",
@@ -116,12 +115,12 @@ const foundationSlides: DeckSlide[] = [
     visual: "risk",
   },
   {
-    title: "Ask the Simulation Coach",
+    title: "Pause and reflect",
     points: [
-      "Ask the tutor to help distinguish primary and secondary markets using the café example.",
+      "With a partner, distinguish primary and secondary markets using the café example.",
       "Challenge your reasoning: who receives the money, who bears risk, and what evidence is missing?",
     ],
-    kind: "coach",
+    kind: "reflect",
   },
   {
     title: "Your three-line market cheat sheet",
@@ -168,7 +167,6 @@ export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
     const quick = kit.assessment[0];
     if (!quick) throw new Error("Missing quick check");
     const mastery = LESSONS[module.n]?.questions ?? kit.assessment.slice(1, 4);
-    const coachPrompt = `Explain this classroom scenario: Module ${module.n} — ${module.title}. ${kit.objectives[0] ?? ""}. Ask me to justify my evidence in the virtual sandbox.`;
     if (module.n === 1)
       return [
         module.n,
@@ -178,7 +176,6 @@ export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
             i === 6 ? { ...s, question: quick } : i === 9 ? { ...s, question: dilemma } : s,
           ),
           mastery,
-          coachPrompt,
         },
       ];
     const base = kit.slides;
@@ -237,9 +234,9 @@ export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
         ],
       },
       {
-        title: "Ask the Simulation Coach",
+        title: "Pause and reflect",
         points: [kit.objectives[0] ?? "", "Explain your evidence and identify uncertainty."],
-        kind: "coach",
+        kind: "reflect",
       },
       { title: "Revision cheat sheet", points: kit.objectives },
       {
@@ -259,6 +256,6 @@ export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
         kind: "mission",
       },
     ];
-    return [module.n, { full: false, slides, mastery, coachPrompt }];
+    return [module.n, { full: false, slides, mastery }];
   }),
 );

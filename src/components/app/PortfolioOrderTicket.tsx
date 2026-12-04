@@ -36,7 +36,7 @@ export function PortfolioOrderTicket({
   source: FeedSource;
   onQueued: () => void;
 }) {
-  const { state, setState, ready, tradeCode, setTradeCode, coachTradeThesis, setCoachTradeThesis } =
+  const { state, setState, ready, tradeCode, setTradeCode } =
     useDemo();
   const [code, setCode] = useState(tradeCode ?? "VAS");
   const [side, setSide] = useState<"buy" | "sell">("buy");
@@ -53,11 +53,6 @@ export function PortfolioOrderTicket({
     setTradeCode(null);
     document.getElementById("order-ticket")?.scrollIntoView({ block: "start" });
   }, [tradeCode, setTradeCode]);
-  useEffect(() => {
-    if (!coachTradeThesis) return;
-    setThesis(coachTradeThesis);
-    setCoachTradeThesis("");
-  }, [coachTradeThesis, setCoachTradeThesis]);
   const instrument = INSTRUMENTS.find((item) => item.code === code);
   const sampleQuote = quote(code, state.day);
   const currentPrice = feed.quotes[code]?.price ?? sampleQuote?.price ?? 0;

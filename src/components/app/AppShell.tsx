@@ -24,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { DemoProvider, useDemo } from "./DemoProvider";
 import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
 import { demoXp } from "@/lib/demo-engine";
-import { FloatingCoachButton, SimulationCoachDrawer } from "./SimulationCoachDrawer";
 
 function ProfileHub() {
   const account = useAccount();
@@ -183,8 +182,6 @@ function AppShellContent({ children }: { children: ReactNode }) {
           {view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}
         </main>
       </div>
-      {view === "student" ? <FloatingCoachButton /> : null}
-      <SimulationCoachDrawer />
     </div>
   );
 }

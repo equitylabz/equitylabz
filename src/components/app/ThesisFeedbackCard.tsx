@@ -6,7 +6,7 @@ export function ThesisFeedbackCard({ thesis }: { thesis: string }) {
   return (
     <div className="rounded-xl border border-primary/20 bg-tone-emerald-soft p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold">Coach reasoning check</p>
+        <p className="text-sm font-bold">Reasoning check</p>
         <span className="rounded-full bg-card px-3 py-1 text-xs font-bold text-tone-emerald">{feedback.score}/3</span>
       </div>
       <ul className="mt-3 space-y-2">

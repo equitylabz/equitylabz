@@ -381,7 +381,7 @@ function Holdings({
 }
 
 export function PortfolioDemo() {
-  const { state, setState, ready, requestCoach } = useDemo();
+  const { state, setState, ready } = useDemo();
   const [mode, setMode] = useState<"mine" | "sample">("mine");
   const sampleFeed = samplePortfolioFeed(state.day);
   const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
@@ -591,15 +591,6 @@ export function PortfolioDemo() {
                 <ArrowRight />
               </Button>
             ) : null}
-            <div className="mt-4 border-t border-tone-violet/20 pt-4">
-              <p className="text-xs leading-relaxed">
-                Your Equity Coach is already set up and synced across every page.
-              </p>
-              <Button variant="outline" className="mt-3" onClick={() => requestCoach()}>
-                Open your Equity Coach
-                <ArrowRight />
-              </Button>
-            </div>
           </section>
           <section className="rounded-2xl border bg-card p-5 shadow-card">
             <h2 className="flex items-center gap-2 text-lg font-bold">

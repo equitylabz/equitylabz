@@ -16,7 +16,6 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ForgotUsernameRouteImport } from './routes/forgot-username'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
 import { Route as AuthenticatedCompetitionRouteImport } from './routes/_authenticated/competition'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEquityedRouteImport } from './routes/_authenticated/equityed'
@@ -24,7 +23,6 @@ import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authentica
 import { Route as AuthenticatedRadarRouteImport } from './routes/_authenticated/radar'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
-import { Route as AuthenticatedCoachSetupRouteImport } from './routes/_authenticated/coach_.setup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,11 +57,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedCoachRoute = AuthenticatedCoachRouteImport.update({
-  id: '/coach',
-  path: '/coach',
-  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCompetitionRoute =
   AuthenticatedCompetitionRouteImport.update({
@@ -101,11 +94,6 @@ const AuthenticatedWatchlistRoute = AuthenticatedWatchlistRouteImport.update({
   path: '/watchlist',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedCoachSetupRoute = AuthenticatedCoachSetupRouteImport.update({
-  id: '/coach_/setup',
-  path: '/coach/setup',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -114,7 +102,6 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/coach': typeof AuthenticatedCoachRoute
   '/competition': typeof AuthenticatedCompetitionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/equityed': typeof AuthenticatedEquityedRoute
@@ -122,7 +109,6 @@ export interface FileRoutesByFullPath {
   '/radar': typeof AuthenticatedRadarRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
-  '/coach/setup': typeof AuthenticatedCoachSetupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -131,7 +117,6 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/coach': typeof AuthenticatedCoachRoute
   '/competition': typeof AuthenticatedCompetitionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/equityed': typeof AuthenticatedEquityedRoute
@@ -139,7 +124,6 @@ export interface FileRoutesByTo {
   '/radar': typeof AuthenticatedRadarRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
-  '/coach/setup': typeof AuthenticatedCoachSetupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -150,7 +134,6 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/coach': typeof AuthenticatedCoachRoute
   '/_authenticated/competition': typeof AuthenticatedCompetitionRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/equityed': typeof AuthenticatedEquityedRoute
@@ -158,7 +141,6 @@ export interface FileRoutesById {
   '/_authenticated/radar': typeof AuthenticatedRadarRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
-  '/_authenticated/coach_/setup': typeof AuthenticatedCoachSetupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,7 +151,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/forgot-username'
     | '/reset-password'
-    | '/coach'
     | '/competition'
     | '/dashboard'
     | '/equityed'
@@ -177,7 +158,6 @@ export interface FileRouteTypes {
     | '/radar'
     | '/settings'
     | '/watchlist'
-    | '/coach/setup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,7 +166,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/forgot-username'
     | '/reset-password'
-    | '/coach'
     | '/competition'
     | '/dashboard'
     | '/equityed'
@@ -194,7 +173,6 @@ export interface FileRouteTypes {
     | '/radar'
     | '/settings'
     | '/watchlist'
-    | '/coach/setup'
   id:
     | '__root__'
     | '/'
@@ -204,7 +182,6 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/forgot-username'
     | '/reset-password'
-    | '/_authenticated/coach'
     | '/_authenticated/competition'
     | '/_authenticated/dashboard'
     | '/_authenticated/equityed'
@@ -212,7 +189,6 @@ export interface FileRouteTypes {
     | '/_authenticated/radar'
     | '/_authenticated/settings'
     | '/_authenticated/watchlist'
-    | '/_authenticated/coach_/setup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -276,13 +252,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/coach': {
-      id: '/_authenticated/coach'
-      path: '/coach'
-      fullPath: '/coach'
-      preLoaderRoute: typeof AuthenticatedCoachRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/competition': {
       id: '/_authenticated/competition'
       path: '/competition'
@@ -332,18 +301,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWatchlistRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/coach_/setup': {
-      id: '/_authenticated/coach_/setup'
-      path: '/coach/setup'
-      fullPath: '/coach/setup'
-      preLoaderRoute: typeof AuthenticatedCoachSetupRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
   AuthenticatedCompetitionRoute: typeof AuthenticatedCompetitionRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEquityedRoute: typeof AuthenticatedEquityedRoute
@@ -351,11 +312,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRadarRoute: typeof AuthenticatedRadarRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWatchlistRoute: typeof AuthenticatedWatchlistRoute
-  AuthenticatedCoachSetupRoute: typeof AuthenticatedCoachSetupRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedCoachRoute: AuthenticatedCoachRoute,
   AuthenticatedCompetitionRoute: AuthenticatedCompetitionRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEquityedRoute: AuthenticatedEquityedRoute,
@@ -363,7 +322,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRadarRoute: AuthenticatedRadarRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWatchlistRoute: AuthenticatedWatchlistRoute,
-  AuthenticatedCoachSetupRoute: AuthenticatedCoachSetupRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

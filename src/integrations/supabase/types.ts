@@ -42,45 +42,6 @@ export type Database = {
         }
         Relationships: []
       }
-      coach_preferences: {
-        Row: {
-          avatar: string
-          goal: string
-          nickname: string
-          personality: string
-          tone: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          avatar?: string
-          goal?: string
-          nickname?: string
-          personality?: string
-          tone?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          avatar?: string
-          goal?: string
-          nickname?: string
-          personality?: string
-          tone?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "coach_preferences_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       profiles: {
         Row: {
           class_id: string | null

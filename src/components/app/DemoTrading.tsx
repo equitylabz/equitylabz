@@ -21,7 +21,7 @@ import { THESIS_STARTERS, thesisPhrase, appendThesis, capStatus } from "@/lib/fo
 
 export { WatchlistDemo } from "./WatchlistDemo";
 export function PortfolioDemo() {
-  const { state, setState, ready, tradeCode, setTradeCode, coachTradeThesis, setCoachTradeThesis, requestCoach } = useDemo();
+  const { state, setState, ready, tradeCode, setTradeCode } = useDemo();
   const [code, setCode] = useState(tradeCode ?? "VAS");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [quantity, setQuantity] = useState("39");
@@ -36,11 +36,6 @@ export function PortfolioDemo() {
     setTradeCode(null);
     document.getElementById("order-ticket")?.scrollIntoView({ block: "start" });
   }, [tradeCode, setTradeCode]);
-  useEffect(() => {
-    if (!coachTradeThesis) return;
-    setThesis(coachTradeThesis);
-    setCoachTradeThesis("");
-  }, [coachTradeThesis, setCoachTradeThesis]);
   useEffect(() => {
     const current = quote(code, state.day);
     setQuadrant(current ? quadrant(current.change, current.volume) : "");
@@ -360,7 +355,6 @@ export function PortfolioDemo() {
                   onChange={(e) => setThesis(e.target.value)}
                   placeholder="State an observation, acknowledge uncertainty and explain what you will review."
                 />
-                <Button type="button" variant="ghost" className="mt-2 h-auto whitespace-normal text-tone-teal" onClick={() => requestCoach("Check My $10k Sandbox Diversification", 2, code)}>Ask Equity Coach about portfolio balance<ArrowRight className="size-4" /></Button>
               </div>
               {formError ? (
                 <p role="alert" className="text-sm font-semibold text-destructive">

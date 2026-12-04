@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  MessageCircleQuestion,
   ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -54,7 +53,7 @@ function DeckDiagram({ kind }: { kind: string }) {
   );
 }
 export function LessonDeck({ n }: { n: number }) {
-  const { state, setState, ready, setActiveModule, requestCoach } = useDemo();
+  const { state, setState, ready, setActiveModule } = useDemo();
   const [slide, setSlide] = useState(0);
   const [checks, setChecks] = useState<Record<number, number>>({});
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -165,15 +164,6 @@ export function LessonDeck({ n }: { n: number }) {
               </p>
             ) : null}
           </fieldset>
-        ) : null}
-        {current.kind === "coach" ? (
-          <Button
-            className="mt-5 h-auto min-h-10 whitespace-normal"
-            onClick={() => requestCoach(deck.coachPrompt, n)}
-          >
-            <MessageCircleQuestion />
-            Ask the Equity Coach
-          </Button>
         ) : null}
         {current.kind === "mastery" ? (
           <div className="mt-5 space-y-4">

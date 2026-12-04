@@ -17,7 +17,7 @@ import {
   WATCHLIST_ITEMS,
   matchesWatchlist,
   rangePosition,
-  watchlistCoachTip,
+  watchlistLearningTip,
   type WatchlistFilters,
   type WatchlistItem,
 } from "@/lib/watchlist-data";
@@ -25,7 +25,6 @@ import { money } from "@/lib/demo-market";
 import { sourceLabel, type FeedSource } from "@/lib/portfolio";
 import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
 import { WatchlistChart } from "./WatchlistChart";
-import { WatchlistCoachPanel } from "./WatchlistCoachPanel";
 import { WatchlistOrderDialog } from "./WatchlistOrderDialog";
 
 const FILTER_OPTIONS: { key: keyof WatchlistFilters; label: string }[] = [
@@ -106,7 +105,6 @@ export function WatchlistDemo() {
       {active ? <Button type="button" variant="ghost" onClick={clearAll} className="min-h-11"><X />Clear</Button> : null}
     </div>
 
-    <WatchlistCoachPanel item={selected} quote={getQuote(selected)} />
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-y py-3"><p className="text-sm"><strong className="text-primary">Module 1 mission · {Math.min(3, companyWatchlist)}/3 companies</strong><br /><span className="text-muted-foreground">Add three companies—not ETFs—to complete the mission.</span></p><Button asChild variant="outline"><DemoLink to="/equityed">Return to lesson<ArrowRight /></DemoLink></Button></div>
 
     {visible.length === 0 ? <section className="rounded-2xl border-2 border-dashed bg-card p-8 text-center"><Search className="mx-auto size-8 text-muted-foreground" /><h2 className="mt-3 text-xl font-bold">No matching discoveries</h2><p className="mt-2 text-sm text-muted-foreground">Try a different keyword or clear the filters. Waiting and investigating are valid choices.</p><Button className="mt-4" onClick={clearAll}>Clear search and filters</Button></section> : null}
@@ -140,7 +138,7 @@ function WatchlistCard({ item, quote, source, saved, held, pending, ready, onSel
     <div className="mt-4"><div className="flex justify-between text-xs text-muted-foreground"><span>52-week low {money(item.low52)}</span><span>High {money(item.high52)}</span></div><div className="relative mt-2 h-2 rounded-full bg-muted" role="img" aria-label={`${item.code} price is ${position.toFixed(0)} percent of the way from its 52-week low to high`}><span className="absolute left-0 top-0 h-2 rounded-full bg-primary" style={{ width: `${position}%` }} /><span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary-deep" style={{ left: `${position}%` }} /></div></div>
     <div className="mt-4 border-l-2 border-primary pl-3 text-xs leading-relaxed"><strong>Why it matters / what to watch:</strong> {item.etf ? item.goodFor : `Watch whether new company evidence confirms or challenges your explanation. Compare ${item.code} with its ${item.sector} peers and check concentration before any practice order.`}</div>
     <div className="mt-4 rounded-xl bg-tone-violet-soft p-3"><p className="text-[10px] font-bold uppercase text-tone-violet">{source === "sample" ? "Sample news scenario" : "Dated news"} · {quote.news.date}</p><p className="mt-1 text-sm font-semibold">{quote.news.headline}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{quote.news.why}</p></div>
-    <div className="mt-3 rounded-xl bg-tone-emerald-soft p-3 text-xs leading-relaxed"><strong>Coach tip:</strong> {watchlistCoachTip(item, quote)}</div>
+    <div className="mt-3 rounded-xl bg-tone-emerald-soft p-3 text-xs leading-relaxed"><strong>Learning tip:</strong> {watchlistLearningTip(item, quote)}</div>
     <div className="mt-4 grid gap-2 sm:grid-cols-2"><Button type="button" variant={saved ? "secondary" : "outline"} aria-pressed={saved} disabled={!ready} onClick={onToggle} className="min-h-11">{saved ? <Check /> : <Bookmark />}{saved ? "On Watchlist" : "Add to Watchlist"}</Button><Button type="button" variant={held || pending ? "secondary" : "default"} aria-pressed={held || pending} disabled={!ready} onClick={onPortfolio} className="min-h-11">{held ? <Check /> : null}{held ? "In Portfolio" : pending ? "Order pending" : "Add to Portfolio"}</Button></div>
     <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Add to Portfolio opens the thesis ticket. Orders fill at the next simulated close; pending orders are not holdings yet.</p>
   </article>;
