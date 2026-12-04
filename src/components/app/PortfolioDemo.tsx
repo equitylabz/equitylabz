@@ -11,7 +11,6 @@ import {
 import { useDemo } from "./DemoProvider";
 import { PortfolioChart } from "./PortfolioChart";
 import { PortfolioOrderTicket } from "./PortfolioOrderTicket";
-import { PortfolioCoach } from "./PortfolioCoach";
 import { ThesisJournal } from "./ThesisJournal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -382,9 +381,8 @@ function Holdings({
 }
 
 export function PortfolioDemo() {
-  const { state, setState, ready } = useDemo();
+  const { state, setState, ready, requestCoach } = useDemo();
   const [mode, setMode] = useState<"mine" | "sample">("mine");
-  const [coachOpen, setCoachOpen] = useState(false);
   const sampleFeed = samplePortfolioFeed(state.day);
   const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
   const displayState = mode === "sample" ? samplePortfolioState() : state;
@@ -597,7 +595,7 @@ export function PortfolioDemo() {
               <p className="text-xs leading-relaxed">
                 Your Equity Coach is already set up and synced across every page.
               </p>
-              <Button variant="outline" className="mt-3" onClick={() => setCoachOpen(true)}>
+              <Button variant="outline" className="mt-3" onClick={() => requestCoach()}>
                 Open your Equity Coach
                 <ArrowRight />
               </Button>
@@ -631,12 +629,6 @@ export function PortfolioDemo() {
           </div>
         </details>
       ) : null}
-      <PortfolioCoach
-        state={displayState}
-        feed={feed}
-        open={coachOpen}
-        onOpenChange={setCoachOpen}
-      />
     </div>
   );
 }

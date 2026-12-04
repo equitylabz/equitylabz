@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { ChevronRight, LogOut, Menu } from "lucide-react";
@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { DemoProvider, useDemo } from "./DemoProvider";
 import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
 import { demoXp } from "@/lib/demo-engine";
-import { CoachButton, SimulationCoachDrawer } from "./SimulationCoachDrawer";
+import { FloatingCoachButton, SimulationCoachDrawer } from "./SimulationCoachDrawer";
 
 function ProfileHub() {
   const account = useAccount();
@@ -144,7 +144,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 function AppShellContent({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { view, setView } = useDemo();
-  const pathname = useLocation({ select: (location) => location.pathname });
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />
@@ -181,14 +180,10 @@ function AppShellContent({ children }: { children: ReactNode }) {
         </aside>
         <main className="min-w-0 max-w-[960px] flex-1">
           <DemoNotice />
-          {view === "student" && pathname !== "/portfolio" ? (
-            <div className="mb-4 flex justify-end">
-              <CoachButton />
-            </div>
-          ) : null}
           {view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}
         </main>
       </div>
+      {view === "student" ? <FloatingCoachButton /> : null}
       <SimulationCoachDrawer />
     </div>
   );

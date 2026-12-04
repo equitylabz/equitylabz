@@ -18,7 +18,7 @@ export const NAV: NavItem[] = [
   { to: "/watchlist", label: "Watchlist", hint: "ASX 100 & core ETFs you're tracking", icon: Eye, tone: "sky" },
   { to: "/portfolio", label: "Portfolio", hint: "Your $10,000 practice portfolio", icon: PieChart, tone: "navy" },
   { to: "/radar", label: "ASX Radar", hint: "Price vs. volume quadrants & sectors", icon: RadarQuadrantIcon, tone: "emerald" },
-  { to: "/coach", label: "Equity Coach", hint: "Questions, reasoning & your coach setup", icon: MessageCircleQuestion, tone: "teal" },
   { to: "/competition", label: "Competition", hint: "Balanced Mastery leaderboard", icon: Trophy, tone: "amber" },
+  { to: "/coach", label: "Equity Coach", hint: "Questions, reasoning & your coach setup", icon: MessageCircleQuestion, tone: "teal" },
   { to: "/settings", label: "Settings", hint: "Account, privacy & consent", icon: SlidersHorizontal, tone: "slate" },
 ];

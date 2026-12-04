@@ -84,6 +84,22 @@ describe("Portfolio redesign calculations", () => {
     expect(feedback.score).toBe(3);
     expect(feedback.question).toContain("change your interpretation");
   });
+  it("requires business reasoning rather than a price-only statement", () => {
+    expect(thesisFeedback("The price rose 3%. ").checks.find((check) => check.key === "business")?.present).toBe(false);
+    expect(thesisFeedback("BHP is a mining business because it produces iron ore, but commodity risk matters.").checks.find((check) => check.key === "business")?.present).toBe(true);
+  });
+  it("requires a specific risk and gives one risk follow-up", () => {
+    const feedback = thesisFeedback("BHP is a mining business because it produces iron ore.");
+    expect(feedback.checks.find((check) => check.key === "risk")?.present).toBe(false);
+    expect(feedback.question).toBe("What is one specific risk that could weaken your reasoning?");
+    expect(feedback.question.split("?")).toHaveLength(2);
+  });
+  it("requires a reason or evidence and gives one evidence follow-up", () => {
+    const feedback = thesisFeedback("BHP is a mining company. Commodity risk matters.");
+    expect(feedback.checks.find((check) => check.key === "evidence")?.present).toBe(false);
+    expect(feedback.question).toBe("What evidence supports your explanation?");
+    expect(feedback.question.split("?")).toHaveLength(2);
+  });
   it("includes the rejected 60-share CBA lesson in sample activity", () => {
     const order = samplePortfolioState().orders.find((item) => item.id === "sample-rejected-cba");
     expect(order?.status).toBe("rejected");
@@ -96,7 +112,7 @@ describe("Shared coach identity", () => {
   it("provides six gender-filterable characters and three personalities", () => {
     expect(COACH_AVATARS).toHaveLength(6);
     expect(new Set(COACH_AVATARS.map((avatar) => avatar.gender))).toEqual(
-      new Set(["female", "male", "non-binary"]),
+      new Set(["female", "male", "neutral"]),
     );
     expect(COACH_PERSONALITIES.map((personality) => personality.value)).toEqual([
       "encourager",

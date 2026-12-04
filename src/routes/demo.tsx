@@ -11,8 +11,9 @@ import { RadarDemo } from "@/components/app/DemoRadar";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
-import { CoachButton, SimulationCoachDrawer } from "@/components/app/SimulationCoachDrawer";
+import { FloatingCoachButton, SimulationCoachDrawer } from "@/components/app/SimulationCoachDrawer";
 import { EquityCoachPage } from "@/components/app/EquityCoachPage";
+import { CoachSetupPage } from "@/components/app/CoachSetupPage";
 
 const searchSchema = z.object({
   cohort: z
@@ -21,7 +22,7 @@ const searchSchema = z.object({
     .optional()
     .catch(undefined),
   panel: z
-    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "coach"])
+    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "coach", "coach-setup"])
     .catch("student"),
 });
 export const Route = createFileRoute("/demo")({
@@ -88,7 +89,6 @@ function GuestWorkspace() {
               {label}
             </Button>
           ))}
-          {panel === "portfolio" ? null : <CoachButton />}
         </nav>
         {cohort ? (
           <p className="border-y bg-tone-sky-soft px-3 py-3 text-sm text-tone-sky">
@@ -108,6 +108,8 @@ function GuestWorkspace() {
           <RadarDemo />
         ) : panel === "coach" ? (
           <EquityCoachPage />
+        ) : panel === "coach-setup" ? (
+          <CoachSetupPage />
         ) : (
           <>
             <CertificateBanner />
@@ -115,6 +117,7 @@ function GuestWorkspace() {
           </>
         )}
       </main>
+      {role === "student" ? <FloatingCoachButton /> : null}
       <SimulationCoachDrawer />
     </div>
   );

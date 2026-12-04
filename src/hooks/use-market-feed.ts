@@ -41,9 +41,9 @@ export function useMarketFeed<T>(endpoint: string, sample: T, valid: (v: unknown
     retry: 1,
     staleTime: 5 * 60_000,
   });
-  if (q.data !== undefined && valid(q.data)) return { data: q.data, source: "live" as const };
+  if (q.data !== undefined && valid(q.data)) return { data: q.data, source: "live" as const, loading: false };
   const last = cached(endpoint);
   if (valid(last) && (!FEED_BASE_URL || q.isError || q.data !== undefined))
-    return { data: last, source: "cached" as const };
-  return { data: sample, source: "sample" as const };
+    return { data: last, source: "cached" as const, loading: false };
+  return { data: sample, source: "sample" as const, loading: Boolean(FEED_BASE_URL && q.isPending) };
 }

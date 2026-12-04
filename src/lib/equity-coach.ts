@@ -23,23 +23,23 @@ export const COACH_AVATARS = [
   { id: "mia", label: "Mia", gender: "female", detail: "Bright and curious" },
   { id: "noah", label: "Noah", gender: "male", detail: "Calm and practical" },
   { id: "leo", label: "Leo", gender: "male", detail: "Direct and thoughtful" },
-  { id: "ari", label: "Ari", gender: "non-binary", detail: "Creative and reflective" },
-  { id: "sam", label: "Sam", gender: "non-binary", detail: "Clear and analytical" },
+  { id: "ari", label: "Ari", gender: "neutral", detail: "Creative and reflective" },
+  { id: "sam", label: "Sam", gender: "neutral", detail: "Clear and analytical" },
 ] as const;
 export const COACH_PERSONALITIES = [
   {
     value: "encourager",
     label: "Encourager",
     tone: "encouraging",
-    detail: "Build confidence with supportive next steps.",
+    detail: "Cheers you on, celebrates good process, and helps you take the next small step.",
   },
   {
     value: "challenger",
     label: "Challenger",
     tone: "curious",
-    detail: "Question assumptions and look for counter-evidence.",
+    detail: "Asks tough follow-up questions and stress-tests your reasoning before you act.",
   },
-  { value: "analyst", label: "Analyst", tone: "concise", detail: "Compare evidence line by line." },
+  { value: "analyst", label: "Analyst", tone: "concise", detail: "Focuses on numbers, comparisons and evidence, explained in plain language." },
 ] as const;
 export const COACH_TONES = [
   { value: "encouraging", label: "Encouraging", detail: "Small steps, supportive questions" },

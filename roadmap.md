@@ -1,17 +1,19 @@
 # Roadmap
+- [x] Updated Equity Coach brief: separate three-step setup, persistent shared access, rule-only replies, dated briefing, complete voice controls and three-point thesis feedback
+- [x] Verify menu order, setup persistence, guardrails, voice fallbacks, feed labels and mobile layouts; 96 tests plus signed-in/guest browser flows passed
 - [x] Portfolio redesign: honest feed states, empty/sample views, responsive analytics and enforced order ticket
 - [x] Shared six-character Equity Coach with saved personality, portfolio context, thesis feedback and voice controls
 - [x] Verify Portfolio calculations, order guardrails, coach synchronisation and signed-in/mobile flows; 91 tests passed, next-close fill and clean 390px layout verified
 - [x] Shared Equity Coach: private cross-device setup, contextual questions, shared conversation and local thesis workshop
-- [x] Verify coach setup, Radar/portfolio context, thesis handoff, gentle ETF reminder and guest/signed-in layouts; 82 tests passed, signed-in AI response and guest next-close fill verified
+- [x] Verify coach setup, Radar/portfolio context, thesis handoff, gentle ETF reminder and guest/signed-in layouts; 82 tests passed, signed-in rule-based response and guest next-close fill verified
 - [x] Education ecosystem: fictional school/cohort selectors, cohort creation, sortable roster, structured feedback and CSV
 - [x] Shared sample guardian acknowledgements with timestamp history; accurate sign-up/settings privacy language
 - [x] Learning-pathway criteria, sample certificate and non-issued verification view; no university/bank endorsement
 - [x] Verify classroom, parent and certificate flows: 75 tests, guest and signed-in read-back/persistence, tablet/phone layouts
 - [x] Foundation upgrade: equity/fictional benchmark curve, allocation donut, recorded pulse streak and guided thesis cap indicator
 - [x] 15-slide teaching decks: full Module 1, expansion drafts for Modules 2–10, quick checks, mastery and simulator actions; retained teaching guides and five-question assessments
-- [x] Simulation-only coach: deterministic guest tutoring and protected AI tutoring with advice refusals; no raw student text sent to AI
-- [x] Verify foundation flows: 68 tests, signed-in AI response/refusal, passing mastery and once-only XP, watchlist mission, next-close order and saved reflection, phone/tablet layouts
+- [x] Simulation-only coach: deterministic rule-based tutoring with advice refusals; no student text sent to AI
+- [x] Verify foundation flows: 68 tests, signed-in rule-based response/refusal, passing mastery and once-only XP, watchlist mission, next-close order and saved reflection, phone/tablet layouts
 - [x] Shared collapsible sample Morning Pulse with personal impact and discussion
 - [x] Interactive lessons 8/10, 40-year scenario mission and five-lesson mastery
 - [x] Diversification health meter and Portfolio Thesis Journal tab
@@ -33,6 +35,7 @@
 - Verified end-of-day feed and observed Radar history; sample pulse and replay are complete
 - Remaining full lessons and reviewed curriculum alignment (course author / educator input)
 - Real class and state leaderboard scoring; sample leaderboard, thesis log and CSV export are complete
+- Real class-level Coach themes require account-backed class data and a privacy-approved sharing design; current session chats are not shared
 - Handle + PIN sign-in and valid guardian consent; signed-out fictional guest preview is complete
 - Admin teacher approval screen
 - Confirmed university / bank partnerships and credential pathways (external confirmation required)

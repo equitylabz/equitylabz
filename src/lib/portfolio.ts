@@ -220,26 +220,34 @@ export function allocationGap(state: DemoState, feed: PortfolioFeed) {
 export function thesisFeedback(thesis: string) {
   const checks = [
     {
-      label: "an observation",
-      present: /price|%|quadrant|expansion|drift|consolidation|pressure|volume/i.test(thesis),
+      key: "business",
+      label: "About the company or business, not just its price",
+      present: /company|business|products?|services?|customers?|revenue|earnings|profit|cash flow|sector|etf|fund|diversif/i.test(thesis),
     },
     {
-      label: "supporting evidence",
-      present: /because|evidence|relative volume|rvol|sector|peer|diversif/i.test(thesis),
+      key: "risk",
+      label: "Names a specific risk",
+      present: /risk|uncertain|unknown|could fall|might|challenge|debt|competition|regulat|commodity|concentration/i.test(thesis),
     },
     {
-      label: "uncertainty or a review plan",
-      present: /uncertain|risk|review|revisit|check|could|might|unknown/i.test(thesis),
+      key: "evidence",
+      label: "Gives a reason or evidence",
+      present: /because|evidence|since|due to|relative volume|rvol|volume|sector|peer|earnings|revenue|diversif/i.test(thesis),
     },
   ];
   const score = checks.filter((check) => check.present).length;
+  const missing = checks.find((check) => !check.present)?.key;
   return {
     score,
     checks,
     question:
       score === 3
         ? "What new evidence would change your interpretation?"
-        : `What could you add to show ${checks.find((check) => !check.present)?.label ?? "your reasoning"}?`,
+        : missing === "business"
+          ? "What does the company or fund do, and why does that matter to your idea?"
+          : missing === "risk"
+            ? "What is one specific risk that could weaken your reasoning?"
+            : "What evidence supports your explanation?",
   };
 }
 

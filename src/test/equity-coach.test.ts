@@ -13,8 +13,16 @@ import {
   workshopThesis,
 } from "@/lib/equity-coach";
 import { coachInput, coachIntent, tutorReply, REFUSAL } from "@/lib/simulation-coach";
+import { NAV } from "@/lib/nav";
+import { COACH_LAST_CLOSE } from "@/components/app/CoachBriefing";
 
 describe("Equity Coach", () => {
+  it("places Equity Coach between Competition and Settings", () => {
+    expect(NAV.map((item) => item.label).slice(-3)).toEqual(["Competition", "Equity Coach", "Settings"]);
+  });
+  it("uses the requested dated last-close fallback", () => {
+    expect(COACH_LAST_CLOSE).toEqual({ date: "Thu 3 Dec 2026", level: 9121.6, change: 0.61 });
+  });
   it("keeps the concrete 40% ETF target non-blocking below and at the target", () => {
     expect(etfReminder(0)).toEqual({ target: 40, percent: 0, met: false, blocking: false });
     expect(etfReminder(39.9).met).toBe(false);

@@ -14,7 +14,9 @@ export function DemoLink(props: ComponentProps<typeof Link>) {
           ? "radar"
           : props.to === "/coach"
             ? "coach"
-            : "lessons";
+            : props.to === "/coach/setup"
+              ? "coach-setup"
+              : "lessons";
   return (
     <Link
       to="/demo"
