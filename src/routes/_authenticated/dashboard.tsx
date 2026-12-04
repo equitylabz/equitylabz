@@ -481,13 +481,13 @@ function ChallengeCard({ state, onStart }: { state: DemoState; onStart: (n: numb
   const c = challengeFor(state);
   const passed = (state.scores[String(c.module)] ?? 0) >= 2;
   return (
-    <section className="home-fade-in rounded-2xl border-2 border-home-amber bg-home-amber-soft p-5 shadow-card">
-      <p className="text-xs font-bold uppercase tracking-wide text-home-amber-ink">
+    <section className="home-fade-in flex flex-col rounded-2xl border-2 border-primary bg-card p-5 shadow-card">
+      <p className="text-xs font-bold uppercase tracking-wide text-primary">
         Today's challenge · 5 minutes · {passed ? "mastery already banked" : "+100 XP on passing"}
       </p>
       <h2 className="mt-2 text-lg font-bold">{c.headline}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{c.support}</p>
-      <Button className="mt-4 min-h-12 bg-home-coral text-home-on-navy hover:bg-home-coral/90" onClick={() => onStart(c.module)}>
+      <Button className="mt-4 min-h-12 self-start bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => onStart(c.module)}>
         <Play className="size-4" /> Start today's challenge
       </Button>
     </section>
