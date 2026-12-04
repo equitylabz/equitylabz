@@ -18,7 +18,7 @@ import { useMarketFeed, FEED_BASE_URL } from "@/hooks/use-market-feed";
 import { pageHead } from "@/lib/head";
 import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
 import { INSTRUMENTS, money, quadrant, quote } from "@/lib/demo-market";
-import { coreValue, demoXp, totalValue, type DemoState } from "@/lib/demo-engine";
+import { coreValue, totalValue, type DemoState } from "@/lib/demo-engine";
 import { aestDate, pulseStreak, recordPulse } from "@/lib/foundation";
 import { tierFor, TIERS } from "@/lib/tiers";
 import { MODULES } from "@/lib/modules";
@@ -317,7 +317,7 @@ function Ticker({ day, watch, live, ready }: { day: number; watch: string[]; liv
 }
 
 function XpLine({ state, today }: { state: DemoState; today: string }) {
-  const xp = demoXp(state);
+  const xp = useAccount().xp;
   const { current, next, progress } = tierFor(xp);
   const level = TIERS.indexOf(current) + 1;
   const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;

@@ -210,7 +210,7 @@ export function LessonDeck({ n }: { n: number }) {
             {result !== null ? (
               <p role="status" className="font-semibold">
                 {result}/3 ·{" "}
-                {result >= 2 ? "Passed · best score saved · 100 demo XP once" : "Review and retry"}
+                {result >= 2 ? "Passed · best score saved · 100 XP once" : "Review and retry"}
               </p>
             ) : null}
           </div>

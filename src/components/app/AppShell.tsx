@@ -23,13 +23,11 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Button } from "@/components/ui/button";
 import { DemoProvider, useDemo } from "./DemoProvider";
 import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
-import { demoXp } from "@/lib/demo-engine";
+import { useXpSync } from "@/hooks/use-xp-sync";
 
 function ProfileHub() {
   const account = useAccount();
-  const { state } = useDemo();
-  const earned = demoXp(state);
-  const xp = account.xp + earned;
+  const xp = account.xp;
   const { current, next, progress } = tierFor(xp);
   const tierIndex = TIERS.indexOf(current);
   const isTeacher = account.roles.includes("teacher");
@@ -76,7 +74,7 @@ function ProfileHub() {
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />
           <p className="mt-2 text-[11px] text-muted-foreground">
-            Includes {earned} demo XP · not credited to your account
+            Saved to your account · lessons, theses and balanced closes
           </p>
         </div>
       ) : null}
@@ -143,6 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 function AppShellContent({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { view, setView } = useDemo();
+  useXpSync();
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />

@@ -134,7 +134,7 @@ const foundationSlides: DeckSlide[] = [
   {
     title: "Mastery check: explain, don’t guess",
     points: [
-      "Three questions · pass with at least 2/3 · +100 demo XP once for this module.",
+      "Three questions · pass with at least 2/3 · +100 XP once for this module.",
       "Best attempts update your Equitylabz learning record; this is not an issued university credential.",
     ],
     kind: "mastery",
@@ -242,7 +242,7 @@ export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
       {
         title: "Three-question mastery check",
         points: [
-          "Pass at 2/3 · +100 demo XP once per module · best attempts count.",
+          "Pass at 2/3 · +100 XP once per module · best attempts count.",
           "Learning record only—not an issued credential.",
         ],
         kind: "mastery",

@@ -100,11 +100,42 @@ export type Database = {
         }
         Relationships: []
       }
+      xp_awards: {
+        Row: {
+          amount: number
+          award_key: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          award_key: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          award_key?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "xp_awards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      claim_xp: { Args: { _keys: string[] }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
