@@ -307,7 +307,7 @@ function Ticker({ day, watch, live, ready }: { day: number; watch: string[]; liv
   if (!ready) return <Skeleton className="h-10 rounded-xl" />;
   const row = items.join("  ·  ");
   return (
-    <div aria-hidden className="overflow-hidden rounded-xl bg-home-navy py-2.5 text-sm text-home-on-navy">
+    <div aria-hidden className="overflow-hidden rounded-xl bg-home-navy py-2.5 text-sm text-home-on-navy shadow-home-glow">
       <div className="home-ticker-track flex w-max whitespace-pre font-mono">
         <span className="px-4">{row}  ·  </span>
         <span className="px-4">{row}  ·  </span>
@@ -367,7 +367,7 @@ function Hero({ feed, live, weekday }: { feed: ReturnType<typeof sampleIndex>; l
   const up = feed.change >= 0;
   const context = feed.streak > 1 ? `${feed.streak} sessions in a row ${up ? "up" : "down"}` : up ? "Up on the session" : "Down on the session";
   return (
-    <section aria-labelledby="hero" className="home-fade-in rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-card sm:p-7">
+    <section aria-labelledby="hero" className="home-fade-in rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="hero" className="text-sm font-semibold uppercase tracking-wide text-home-on-navy-muted">
           ASX 200 · {weekday} close {live ? "" : "· sample"}
@@ -376,7 +376,7 @@ function Hero({ feed, live, weekday }: { feed: ReturnType<typeof sampleIndex>; l
       </div>
       <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
-          <p className="font-mono text-5xl font-bold sm:text-6xl">
+          <p className="font-mono text-5xl font-bold text-home-up sm:text-6xl">
             {level.toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
           </p>
           <p className={`mt-2 font-mono text-lg font-bold ${up ? "text-home-up" : "text-home-down"}`}>
@@ -551,7 +551,7 @@ function SectorRows({ label, lines }: { label: string; lines: { name: string; ch
 function PulsePanel({ pulse, live, label, read, onRead }: { pulse: ReturnType<typeof samplePulse>; live: boolean; label: string; read: boolean; onRead: () => void }) {
   const box = "rounded-xl bg-home-navy-2 p-4";
   return (
-    <section aria-labelledby="pulse-title" className="home-fade-in rounded-2xl bg-home-navy p-5 text-home-on-navy shadow-card sm:p-7">
+    <section aria-labelledby="pulse-title" className="home-fade-in rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="pulse-title" className="text-xl font-bold">Equity Market Pulse — {label} close</h2>
         <span className="flex gap-2">
