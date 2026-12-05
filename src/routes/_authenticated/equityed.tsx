@@ -8,16 +8,16 @@ export const Route = createFileRoute("/_authenticated/equityed")({
     const n = Number(search["open"]);
     return Number.isInteger(n) && n >= 1 && n <= 10 ? { open: n } : {};
   },
-  head: () => pageHead("Equitylabz", "The 10-module financial literacy micro-course."),
-  component: Equitylabz,
+  head: () => pageHead("Equity Literacy", "Explore Equity Literacy: ten financial literacy modules with learning activities, mastery checks and teaching kits."),
+  component: EquityLiteracy,
 });
 
-function Equitylabz() {
+function EquityLiteracy() {
   const { open } = Route.useSearch();
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Equitylabz"
+        title="Equity Literacy"
         intro="Financial literacy, learned by doing · 15-slide decks and teaching kits for all ten modules · Module 1 complete; other decks are expansion drafts"
       />
       <CertificateBanner />

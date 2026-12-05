@@ -40,7 +40,7 @@ function Competition() {
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="space-y-6">
-      <PageHeader title="Competition" intro="Ranked by Balanced Mastery: 50% risk-adjusted return, 30% diversification and 20% Equitylabz mastery. Only handles are shown." />
+      <PageHeader title="Competition" intro="Ranked by Balanced Mastery: 50% risk-adjusted return, 30% diversification and 20% Equity Literacy mastery. Only handles are shown." />
       {isTeacher ? <Teacherboard /> : null}
       {!isTeacher && account.requestedRole === "teacher" ? (
         <Panel className="bg-gold-soft">

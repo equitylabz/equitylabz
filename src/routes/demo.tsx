@@ -67,7 +67,7 @@ function GuestWorkspace() {
         <nav className="flex flex-wrap gap-2" aria-label="Guest classroom menu">
           {(
             [
-              ["lessons", "Learn"],
+              ["lessons", "Equity Literacy"],
               ["portfolio", "Portfolio"],
               ["watchlist", "Watchlist"],
               ["radar", "ASX Radar"],
