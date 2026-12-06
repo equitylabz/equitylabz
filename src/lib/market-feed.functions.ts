@@ -5,7 +5,7 @@ import { z } from "zod";
 export const readMarketFeed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ endpoint: z.enum(["index", "sectors", "pulse", "watchlist", "portfolio"]) }))
-  .handler(async ({ data }): Promise<unknown> => {
+  .handler(async ({ data }): Promise<string> => {
     const key = process.env["N8N_API_KEY"];
     const lovableKey = process.env["LOVABLE_API_KEY"];
     if (!key || !lovableKey) throw new Error("The market feed connection is unavailable.");
@@ -18,5 +18,5 @@ export const readMarketFeed = createServerFn({ method: "POST" })
       console.error(`Market feed failed [${response.status}]: ${body}`);
       throw new Error(`Market feed failed [${response.status}]: ${body}`);
     }
-    return response.json();
+    return response.text();
   });

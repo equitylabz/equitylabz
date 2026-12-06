@@ -5,9 +5,15 @@ import { useDemo } from "./DemoProvider";
 import { quadrant, quote, sessionLabel } from "@/lib/demo-market";
 import { aestDate, recordPulse } from "@/lib/foundation";
 import { termForDate } from "@/lib/economic-terms";
+import { useMarketFeed } from "@/hooks/use-market-feed";
+import { isPulseFeed, samplePulse } from "@/lib/market-feed";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { sourceLabel } from "@/lib/portfolio";
 
 export function MorningPulse() {
   const { state, setState, ready } = useDemo();
+  const pulse = useMarketFeed("pulse", samplePulse(state.day), isPulseFeed);
+  const watchlist = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const [today, setToday] = useState("");
   useEffect(() => {
     setToday(aestDate(new Date()));
@@ -20,8 +26,8 @@ export function MorningPulse() {
     .map(([code]) => code);
   const movers = [...new Set([...held, ...state.watchlist])]
     .flatMap((code) => {
-      const p = quote(code, state.day);
-      return p ? [p] : [];
+      const p = watchlist.data.items[code];
+      return p ? [{ code, ...p, volume: p.relativeVolume }] : [];
     })
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
   const mover = movers[0];
@@ -38,7 +44,7 @@ export function MorningPulse() {
           <span>
             <span className="block font-bold">Classroom Morning Market Pulse</span>
             <span className="block text-xs font-normal text-muted-foreground">
-              Wed 2 Dec 2026 · 7:30am AEST · Sample briefing
+              {pulse.data.closeDate ?? watchlist.data.closeDate} · {sourceLabel(pulse.source)} briefing
             </span>
           </span>
         </span>
@@ -47,14 +53,13 @@ export function MorningPulse() {
       {open ? (
         <div className="mt-4 space-y-4">
           <p className="text-xs text-muted-foreground">
-            Fictional briefing figures—not verified observations. Personal impact uses your selected
-            portfolio session: {sessionLabel(state.day)}.
+            {pulse.source === "sample" ? "Fictional classroom briefing." : "Connected end-of-day briefing; observations do not prove causes."} Personal impact uses covered tickers at {watchlist.data.closeDate} ({sourceLabel(watchlist.source)}).
           </p>
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {[
-              ["S&P/ASX 200 sample close", "8,763.8 (+0.86%)"],
-              ["Leading sample sectors", "Info Tech +2.73% · Materials +1.45%"],
-              ["Macro snapshot · USD", "Gold $3,593/oz · Brent $96.12 · AUD/USD $0.6637"],
+              ["Market close", pulse.data.close],
+              ["Sector rotation", pulse.data.rotation],
+              ["Wider markets", pulse.data.wider],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-xs text-muted-foreground">{label}</dt>

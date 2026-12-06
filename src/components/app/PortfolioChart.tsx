@@ -17,6 +17,7 @@ import {
   portfolioHistory,
   portfolioMetrics,
   sourceLabel,
+  portfolioQuoteSource,
   type FeedSource,
   type PortfolioFeed,
   type PortfolioRange,
@@ -54,7 +55,7 @@ export function PortfolioChart({
             <h2 id="portfolio-chart-title" className="text-lg font-bold">
               Stock portfolio
             </h2>
-            <Badge variant="outline">{sourceLabel(source)}</Badge>
+            <Badge variant="outline">{liveHistory ? sourceLabel(source) : "SAMPLE HISTORY"}</Badge>
           </div>
           <p className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{money(last)}</p>
           <p
@@ -175,6 +176,7 @@ export function PortfolioChart({
                 <div>
                   <p className="font-bold">
                     {row.code}{" "}
+                    <Badge variant="outline">{sourceLabel(portfolioQuoteSource(feed, row.code, source))}</Badge>{" "}
                     <span className="text-xs font-normal text-muted-foreground">
                       {row.shares} shares
                     </span>

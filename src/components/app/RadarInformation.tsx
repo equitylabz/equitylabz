@@ -21,6 +21,10 @@ import {
 import { money, sessionLabel } from "@/lib/demo-market";
 import { quadrantIndex, QUADRANT_STYLE, viewHistory } from "@/lib/radar-view-data";
 import type { RadarPoint } from "@/lib/demo-radar";
+import type { WatchlistFeedItem } from "@/lib/watchlist-feed";
+import type { FeedSource } from "@/lib/portfolio";
+import { CompanyEvidence } from "./CompanyEvidence";
+import { WatchlistChart } from "./WatchlistChart";
 
 type Props = {
   point: RadarPoint | undefined;
@@ -31,6 +35,9 @@ type Props = {
   tradable: boolean;
   ready: boolean;
   currentSession: boolean;
+  source: FeedSource;
+  closeDate: string;
+  quote?: WatchlistFeedItem | undefined;
   sinceBuy: number | undefined;
   onWatchlist: () => void;
   onTrade: () => void;
@@ -72,7 +79,7 @@ export function RadarInformation(props: Props) {
             {String(index + 1).padStart(2, "0")} · {q.name}
           </p>
           <p className="text-xs text-muted-foreground">
-            Fictional close · {sessionLabel(p.day)} · not live market data
+            {props.source === "sample" ? "Fictional close" : `${props.source.toUpperCase()} end-of-day close`} · {props.closeDate}
           </p>
         </DialogHeader>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 sm:grid-cols-4">
@@ -96,11 +103,11 @@ export function RadarInformation(props: Props) {
             {q.description}.
           </p>
           <p className="text-sm text-muted-foreground">
-            Usual volume: {p.averageShares.toLocaleString("en-AU")} shares, averaged over the prior
-            20 sample closes. Above 1× is busier than usual; below 1× is quieter.
+            Usual volume: {Math.round(p.averageShares).toLocaleString("en-AU")} shares{props.source !== "sample" && !props.quote?.averageVolumeShares ? " (estimated from supplied relative volume)" : ""}, averaged over the prior
+            20 {props.source === "sample" ? "sample " : ""}closes. Above 1× is busier than usual; below 1× is quieter.
           </p>
         </section>
-        {p.price > 0 ? <StockPriceChart key={p.code} point={p} /> : null}
+        {p.price > 0 ? props.source !== "sample" && props.quote ? <section className="border-y py-4"><h3 className="mb-3 font-bold">Connected closing-price history</h3><WatchlistChart code={p.code} item={props.quote} /><p className="mt-2 text-xs text-muted-foreground">Daily share-volume history was not supplied; no sample volume bars are substituted.</p></section> : props.source === "sample" ? <StockPriceChart key={p.code} point={p} /> : null : null}
         <section className="radar-learning-note border-l-2 p-3">
           <h3 className="quadrant-ink font-bold">Pause & investigate</h3>
           <p className="mt-1 text-sm">{q.question}</p>
@@ -160,7 +167,7 @@ export function RadarInformation(props: Props) {
             </Button>
           </div>
         </div>
-        <section className="space-y-3 border-t pt-4">
+        {props.source !== "sample" ? <CompanyEvidence code={p.code} quote={props.quote} source={props.source} /> : <section className="space-y-3 border-t pt-4">
           <h3 className="flex items-center gap-2 font-bold">
             <Newspaper className="size-4 quadrant-ink" />
             News & company disclosures
@@ -195,7 +202,7 @@ export function RadarInformation(props: Props) {
             Check the publication date, source and company identity. A headline is not a reason to
             trade.
           </p>
-        </section>
+        </section>}
       </DialogContent>
     </Dialog>
   );

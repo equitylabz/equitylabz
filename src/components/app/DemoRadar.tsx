@@ -47,6 +47,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { useMarketFeed } from "@/hooks/use-market-feed";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { feedRadarPoints, aggregateFeedRadar } from "@/lib/feed-radar";
+import { sourceLabel, averageBuyPrice } from "@/lib/portfolio";
 
 type Mode = "top40" | "holdings" | "active" | "search" | "sectors" | "compare";
 const sectorLabel = (sector: string) =>
@@ -69,25 +73,28 @@ export function RadarDemo() {
   const [sector, setSector] = useState<string>("Financials");
   const [moving, setMoving] = useState(true);
   const day = replay ?? state.day;
+  const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
+  const connected = replay === null && market.source !== "sample";
+  const liveUniverse = feedRadarPoints(market.data, day, Object.keys(market.data.items));
   const held = Object.entries(state.holdings)
     .filter(([, qty]) => qty > 0)
     .map(([c]) => c);
   const codes = [...new Set([...state.watchlist, ...held])];
-  const active = topActive(day);
-  const sectors = sectorPoints(day);
+  const active = connected ? [...liveUniverse].sort((a,b) => b.tradedValue - a.tradedValue).slice(0,40) : topActive(day);
+  const sectors = connected ? [...new Set(liveUniverse.map(p => p.sector))].map(sector => aggregateFeedRadar(liveUniverse.filter(p => p.sector === sector), sector, sector, day)) : sectorPoints(day);
   const personal = codes.flatMap((code) => {
-    const q = radarQuote(code, day);
+    const q = connected ? liveUniverse.find(p => p.code === code) : radarQuote(code, day);
     return q ? [q] : [];
   });
-  const capRanked = viewTop40(day);
-  const searchMatches = viewUniverse(day).filter((p) =>
+  const capRanked = connected ? feedRadarPoints(market.data, day, viewTop40(day).map(p => p.code)) : viewTop40(day);
+  const searchMatches = (connected ? liveUniverse : viewUniverse(day)).filter((p) =>
     `${p.code} ${p.name} ${p.sector}`.toLowerCase().includes(search.toLowerCase()),
   );
   const points =
     mode === "sectors"
-      ? viewSector(sector, day)
+      ? connected ? feedRadarPoints(market.data, day, viewSector(sector, day).map(p => p.code)) : viewSector(sector, day)
       : mode === "compare"
-        ? comparisonPoints(compare, day)
+        ? connected ? [liveUniverse.find(p => p.code === compare), sectors.find(p => p.sector === liveUniverse.find(c => c.code === compare)?.sector), aggregateFeedRadar(liveUniverse, "MARKET", "Covered company basket", day)].filter((p): p is NonNullable<typeof p> => p !== undefined) : comparisonPoints(compare, day)
         : mode === "active"
           ? active
           : mode === "search"
@@ -97,14 +104,14 @@ export function RadarDemo() {
               : personal;
   const chosen = points.find((p) => p.code === selected) ?? points[0];
   const isInstrument = chosen ? radarQuote(chosen.code, day) !== undefined : false;
-  const breadth = companyPoints(day);
+  const breadth = connected ? liveUniverse : companyPoints(day);
   const rising = breadth.filter((p) => p.change > 0).length;
   const falling = breadth.filter((p) => p.change < 0).length;
   const leading = [...sectors].sort((a, b) => b.change - a.change)[0];
   const lagging = [...sectors].sort((a, b) => a.change - b.change)[0];
   const saved = chosen ? state.watchlist.includes(chosen.code) : false;
   const sinceBuy =
-    chosen && held.includes(chosen.code) ? holdingChange(state, chosen.code) : undefined;
+    chosen && held.includes(chosen.code) ? connected ? (() => { const price = averageBuyPrice(state, chosen.code); return price ? (chosen.price / price - 1) * 100 : undefined; })() : holdingChange(state, chosen.code) : undefined;
   function inspect(code: string) {
     setSelected(code);
     setInformationOpen(true);
@@ -131,20 +138,18 @@ export function RadarDemo() {
       />
       <div className="border-y py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold">Illustrative close · {sessionLabel(day)}</p>
+          <p className="text-sm font-semibold">{connected ? `Connected close · ${market.data.closeDate}` : `Illustrative close · ${sessionLabel(day)}`}</p>
           <span className="text-xs font-semibold text-gold-foreground">
-            FICTIONAL DATA · NOT AN ASX FEED
+            {connected ? `${sourceLabel(market.source)} · COVERED TICKERS ONLY` : "FICTIONAL DATA · NOT AN ASX FEED"}
           </span>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Classroom sample only—not the actual ASX Top 40. Market caps, prices, volume and history
-          are fictional. Eight teaching groups include Mining separately from Materials; these are
-          not official index classifications.
+          {connected ? "Price and volume use the connected close. Missing tickers are omitted, not filled with sample prices. The Top 40 and sector baskets remain classroom selections, not verified market-cap rankings." : "Classroom sample only—not the actual ASX Top 40. Market caps, prices, volume and history are fictional."} Eight teaching groups include Mining separately from Materials; these are not official index classifications.
         </p>
       </div>
       <dl className="grid grid-cols-2 gap-4 border-b pb-4 sm:grid-cols-4">
         <div>
-          <dt className="text-xs text-muted-foreground">Sample breadth</dt>
+          <dt className="text-xs text-muted-foreground">{connected ? "Covered-ticker breadth" : "Sample breadth"}</dt>
           <dd className="mt-1 text-sm font-semibold">
             <span className="text-primary">{rising} up</span> /{" "}
             <span className="text-destructive">{falling} down</span> /{" "}
@@ -152,8 +157,8 @@ export function RadarDemo() {
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Sample basket</dt>
-          <dd className="mt-1 text-sm font-semibold">{percent(marketPoint(day).change)}</dd>
+          <dt className="text-xs text-muted-foreground">{connected ? "Covered basket · equal weight" : "Sample basket"}</dt>
+          <dd className="mt-1 text-sm font-semibold">{percent(connected ? aggregateFeedRadar(liveUniverse, "MARKET", "Covered basket", day).change : marketPoint(day).change)}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Leading sector</dt>
@@ -188,7 +193,7 @@ export function RadarDemo() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            <DropdownMenuLabel>Company universe · sample</DropdownMenuLabel>
+            <DropdownMenuLabel>Company universe · {connected ? "covered" : "sample"}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => switchMode("top40")}>ASX Top 40</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => switchMode("holdings")}>My stocks</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => switchMode("active")}>Most active</DropdownMenuItem>
@@ -251,7 +256,7 @@ export function RadarDemo() {
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            {searchMatches.length} matching sample companies
+            {searchMatches.length} matching {connected ? "covered" : "sample"} companies
             {searchMatches.length > 40 ? " · showing first 40" : ""}
           </p>
         </div>
@@ -262,14 +267,13 @@ export function RadarDemo() {
             {mode === "sectors" ? `${sectorLabel(sector)} · Top 20` : "ASX Top 40"}
           </h2>
           <span className="text-xs text-muted-foreground">
-            Fictional market-cap ranking · not verified
+            {connected ? `${points.length} covered tickers · classroom basket, not market-cap ranking` : "Fictional market-cap ranking · not verified"}
           </span>
         </div>
       ) : null}
       {mode === "active" ? (
         <p className="text-xs text-muted-foreground">
-          Most active · 40 original classroom companies ranked by sample traded value (price ×
-          shares traded). Attention is not a reason to buy.
+          Most active · covered classroom companies ranked by {connected ? "connected" : "sample"} traded value (price × shares traded). Attention is not a reason to buy.
         </p>
       ) : null}
       {mode === "compare" ? (
@@ -294,8 +298,8 @@ export function RadarDemo() {
       ) : null}
       {mode === "compare" ? (
         <p className="text-xs text-muted-foreground">
-          Sector and basket price moves are equal-weight averages of these sample companies—not
-          official indices. Relative volume = total sample shares / their combined prior 20-close
+          Sector and basket price moves are equal-weight averages of these {connected ? "covered" : "sample"} companies—not
+          official indices. Relative volume = total shares / their combined prior 20-close
           average. Sector membership is illustrative; ETF volumes are excluded.
         </p>
       ) : null}
@@ -364,6 +368,9 @@ export function RadarDemo() {
         tradable={isInstrument}
         ready={ready}
         currentSession={day === state.day}
+        source={connected ? market.source : "sample"}
+        closeDate={connected ? market.data.closeDate : sessionLabel(day)}
+        quote={connected && chosen ? market.data.items[chosen.code] : undefined}
         sinceBuy={sinceBuy}
         onWatchlist={toggleWatchlist}
         onTrade={() => {
@@ -382,7 +389,7 @@ export function RadarDemo() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="mb-3 text-left font-semibold">
-              {mode === "active"
+              {connected ? `${points.length} covered observations · ${market.data.closeDate}` : mode === "active"
                 ? `${points.length} of 40 sample companies · traded-value ranking`
                 : mode === "sectors"
                   ? `${sectorLabel(sector)} · 20 companies by fictional market cap`
@@ -402,7 +409,7 @@ export function RadarDemo() {
                 <th className="p-2">Volume</th>
                 {mode === "active" ? <th className="p-2">Traded value</th> : null}
                 {mode === "top40" || mode === "sectors" ? (
-                  <th className="p-2">Sample cap</th>
+                  <th className="p-2">{connected ? "Market cap" : "Sample cap"}</th>
                 ) : null}
                 <th className="p-2">Inspect</th>
               </tr>
@@ -439,7 +446,7 @@ export function RadarDemo() {
                   ) : null}
                   {mode === "top40" || mode === "sectors" ? (
                     <td className="whitespace-nowrap p-2">
-                      ${viewQuote(p.code, day)?.sampleCapBn.toFixed(2)}bn
+                      {connected ? market.data.items[p.code]?.financials?.marketCap == null ? "Not supplied" : money(market.data.items[p.code]?.financials?.marketCap ?? 0) : `$${viewQuote(p.code, day)?.sampleCapBn.toFixed(2)}bn`}
                     </td>
                   ) : null}
                   <td className="p-2">

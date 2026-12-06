@@ -35,9 +35,12 @@ import {
   sampleSectors,
   signed,
   SAMPLE_MACRO,
+  feedMoverQuotes,
 } from "@/lib/market-feed";
 import { useDemo } from "@/components/app/DemoProvider";
 import { Button } from "@/components/ui/button";
+import { allocationGap, completePortfolioFeed, holdingRows, isPortfolioFeed, portfolioMetrics, portfolioQuoteSource, samplePortfolioFeed, sourceLabel, type PortfolioFeed, type FeedSource } from "@/lib/portfolio";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
@@ -104,14 +107,19 @@ function Home() {
   const index = useMarketFeed("index", sampleIndex(day), isIndexFeed);
   const sectors = useMarketFeed("sectors", sampleSectors(day), isSectorFeed);
   const pulse = useMarketFeed("pulse", samplePulse(day), isPulseFeed);
+  const market = useMarketFeed("portfolio", samplePortfolioFeed(day), isPortfolioFeed);
+  const evidence = useMarketFeed("watchlist", sampleWatchlistFeed(day), isWatchlistFeed);
+  const portfolioFeed = completePortfolioFeed(market.data, day);
   const live = index.source === "live";
-  const { weekday, label } = closeLabel(day);
-  const closeLine = live ? "Live end-of-day feed" : `Showing ${weekday}'s close (${label}) — sample data`;
+  const sampleClose = closeLabel(day);
+  const label = index.data.closeDate ?? (index.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label);
+  const weekday = label.split(" ")[0] ?? "Last";
+  const closeLine = `${sourceLabel(index.source)} end-of-day close · ${label}`;
 
   const firstName = account.handle.split(/[\s_.]/)[0] || account.handle;
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const watch = [...new Set([...state.watchlist, ...Object.keys(state.holdings).filter((c) => (state.holdings[c] ?? 0) > 0)])];
-  const watchMovers = moverQuotes(watch, day);
+  const watchMovers = feedMoverQuotes(watch, day, market.data.quotes, market.source);
   const [pulseOpen, setPulseOpen] = useState(true);
   const pulseRef = useRef<HTMLDivElement>(null);
 
@@ -122,12 +130,12 @@ function Home() {
 
   return (
     <div className="-mt-2 space-y-6">
-      <Ticker day={day} watch={watch} live={live} ready={ready} />
+      <Ticker day={day} watch={watch} index={index.data} indexSource={index.source} feed={market.data} source={market.source} ready={ready} />
 
       <header className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="inline-flex items-center gap-2 rounded-full bg-home-teal-soft px-3 py-1 font-semibold text-home-teal">
           {live ? <Radio className="size-4" /> : <Clock className="size-4" />}
-          {live ? "Live feed connected" : "Last close · sample data"}
+          {index.source === "sample" ? "Last close · sample data" : `${sourceLabel(index.source)} end-of-day feed`}
         </span>
         <span className="text-muted-foreground">{closeLine}</span>
       </header>
@@ -137,7 +145,7 @@ function Home() {
           {greeting}, {firstName}. <span className="text-home-teal">Here's the market in 30 seconds.</span>
         </h1>
         <p className="text-base text-muted-foreground">
-          Based on {weekday}'s close — the last trading day in the simulation. One read, one decision, then class.
+          Based on the displayed close · {label}. One read, one decision, then class.
         </p>
         {ready ? <XpLine state={state} today={today} /> : <Skeleton className="h-6 w-80" />}
       </section>
@@ -145,8 +153,8 @@ function Home() {
       {ready ? <Hero feed={index.data} live={live} weekday={weekday} /> : <Skeleton className="h-64" />}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {ready ? <PortfolioCard state={state} marketChange={index.data.change} /> : <Skeleton className="h-64" />}
-        {ready ? <ChallengeCard state={state} onStart={openModule} /> : <Skeleton className="h-64" />}
+        {ready ? <PortfolioCard state={state} marketChange={index.data.change} feed={portfolioFeed} source={market.source} /> : <Skeleton className="h-64" />}
+        {ready ? <ChallengeCard state={state} onStart={openModule} quotes={market.data.quotes} source={market.source} observations={evidence.data.items} /> : <Skeleton className="h-64" />}
       </div>
 
       <section aria-labelledby="ways-in">
@@ -202,7 +210,7 @@ function Home() {
           <PulsePanel
             pulse={pulse.data}
             live={pulse.source === "live"}
-            label={label}
+            label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
             read={(state.pulseDays ?? []).includes(today)}
             onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))}
           />
@@ -217,14 +225,14 @@ function Home() {
             <SectorRows label="Leading" lines={sectors.data.leading} />
             <SectorRows label="Cooling" lines={sectors.data.cooling} />
             <p className="mt-3 text-sm text-muted-foreground">
-              {sectors.data.rising} of {sectors.data.total} sample sectors rose. Which one would your thesis depend on?
+              {sectors.data.rising} of {sectors.data.total} {sectors.source === "sample" ? "sample " : ""}sectors rose. Which one would your thesis depend on?
             </p>
           </Card>
         ) : (
           <Skeleton className="h-56" />
         )}
         {ready ? (
-          <Card title="On your watchlist" tag="Same data as ASX Radar">
+          <Card title="On your watchlist" tag={`${sourceLabel(market.source)} · ${market.data.closeDate}`}>
             {watchMovers.length ? (
               <ul className="divide-y">
                 {watchMovers.slice(0, 5).map((m) => (
@@ -235,6 +243,7 @@ function Home() {
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="font-mono text-sm">{money(m.price)}</span>{" "}
+                      <span className="text-[10px] text-muted-foreground">{sourceLabel(m.source)}</span>{" "}
                       <Move n={m.change} digits={2} className={m.change >= 0 ? "text-home-teal" : "text-home-coral"} />
                     </span>
                   </li>
@@ -295,14 +304,12 @@ function Home() {
   );
 }
 
-function Ticker({ day, watch, live, ready }: { day: number; watch: string[]; live: boolean; ready: boolean }) {
-  const idx = sampleIndex(day);
+function Ticker({ day, watch, index: idx, indexSource, feed, source, ready }: { day: number; watch: string[]; index: ReturnType<typeof sampleIndex>; indexSource: FeedSource; feed: PortfolioFeed; source: FeedSource; ready: boolean }) {
   const codes = watch.length ? watch : companyMovers(day).slice(0, 8).map((m) => m.code);
   const items = [
-    `ASX 200 ${idx.level.toLocaleString("en-AU")} ${arrow(idx.change)} ${signed(idx.change, 2)}%`,
-    ...moverQuotes(codes, day).map((m) => `${m.code} ${m.price.toFixed(2)} ${arrow(m.change)} ${signed(m.change, 2)}%`),
-    `AUD/USD ${SAMPLE_MACRO.audusd}`,
-    live ? "Live end-of-day feed" : "Sample close",
+    `ASX 200 ${idx.level.toLocaleString("en-AU")} ${arrow(idx.change)} ${signed(idx.change, 2)}% · ${sourceLabel(indexSource)}`,
+    ...feedMoverQuotes(codes, day, feed.quotes, source).map((m) => `${m.code} ${m.price.toFixed(2)} ${arrow(m.change)} ${signed(m.change, 2)}% · ${sourceLabel(m.source)}`),
+    `Close ${feed.closeDate}`,
   ];
   if (!ready) return <Skeleton className="h-10 rounded-xl" />;
   const row = items.join("  ·  ");
@@ -411,26 +418,25 @@ function prevValue(state: DemoState) {
   );
 }
 
-function PortfolioCard({ state, marketChange }: { state: DemoState; marketChange: number }) {
-  const total = totalValue(state);
-  const before = prevValue(state);
+function PortfolioCard({ state, marketChange, feed, source }: { state: DemoState; marketChange: number; feed: PortfolioFeed; source: FeedSource }) {
+  const metrics = portfolioMetrics(state, feed);
+  const total = metrics.value;
+  const before = total - metrics.dayChange;
   const change = before ? ((total - before) / before) * 100 : 0;
   const invested = total - state.cash;
   const biggest = Object.entries(state.holdings)
     .filter(([c, q]) => q > 0 && !INSTRUMENTS.find((i) => i.code === c)?.etf)
-    .map(([c, q]) => ({ code: c, value: q * (quote(c, state.day)?.price ?? 0) }))
+    .map(([c, q]) => ({ code: c, value: q * (feed.quotes[c]?.price ?? 0) }))
     .sort((a, b) => b.value - a.value)[0];
   const biggestPct = biggest && total ? (biggest.value / total) * 100 : 0;
-  const corePct = total ? (coreValue(state) / total) * 100 : 0;
+  const corePct = allocationGap(state, feed).percent;
   const cashPct = total ? (state.cash / total) * 100 : 100;
   const comparison =
     invested < 1
       ? "Nothing is invested yet, so your value didn't move. Holding cash is safe — and it's also a decision."
-      : `You ${change >= marketChange ? "rose more than" : change >= 0 ? "rose less than" : "fell further than"} the sample market (${signed(marketChange, 2)}%)${
-          cashPct > 50 ? ` because ${Math.round(cashPct)}% of your money is still in cash` : ""
-        }. What explains the gap?`;
+      : `Portfolio day change ${signed(change, 2)}%; index ${signed(marketChange, 2)}%. Cash is ${Math.round(cashPct)}%. Compare holdings and concentration before explaining the gap.`;
   return (
-    <Card title="Your portfolio today" tag="Practice money">
+    <Card title="Your portfolio today" tag={`${holdingRows(state, feed).some(r => portfolioQuoteSource(feed, r.code, source) === "sample") ? "Includes SAMPLE" : sourceLabel(source)} · practice money`}>
       <p className="font-mono text-3xl font-bold">{money(total)}</p>
       <p className="mt-1 text-sm">
         {invested < 1 ? "$10,000 virtual cash — not yet invested" : <>Today <Move n={change} digits={2} className={change >= 0 ? "text-home-teal" : "text-home-coral"} /></>}
@@ -457,7 +463,7 @@ function Guard({ ok, text, status }: { ok: boolean; text: string; status: string
   );
 }
 
-function challengeFor(state: DemoState) {
+function challengeFor(state: DemoState, quotes: PortfolioFeed["quotes"], source: FeedSource, observations: ReturnType<typeof sampleWatchlistFeed>["items"]) {
   const saved = [...new Set([...state.watchlist, ...Object.keys(state.holdings)])];
   if (!saved.length && !state.orders.length)
     return {
@@ -465,20 +471,21 @@ function challengeFor(state: DemoState) {
       headline: "New here? Find out what actually happens when you buy a share on the ASX.",
       support: "Read slides 1–5 of Module 1, then pass its mastery check. Passing counts toward Module 1 mastery.",
     };
-  const mover = moverQuotes(saved.length ? saved : companyMovers(state.day).map((m) => m.code), state.day)[0];
+  const mover = feedMoverQuotes(saved.length ? saved : companyMovers(state.day).map((m) => m.code), state.day, quotes, source)[0];
   if (!mover) return { module: 1, headline: "Start with Module 1.", support: "" };
   const q = quote(mover.code, state.day);
-  const quad = q ? quadrant(q.change, q.volume) : "";
+  const current = observations[mover.code];
+  const quad = current ? quadrant(current.change, current.relativeVolume) : q ? quadrant(q.change, q.volume) : "";
   const module = quad.includes("Selling") ? 6 : quad.includes("Consolidation") ? 4 : 5;
   return {
     module,
-    headline: `${mover.code} moved ${signed(mover.change, 2)}% at the last close — ${quad} on the Radar. Can you explain why, before you trade?`,
+    headline: `${mover.code} moved ${signed(mover.change, 2)}% at the displayed close (${sourceLabel(mover.source)}). What evidence could explain the move?`,
     support: `Read the lesson, then decide: hold your thesis, or change it — in writing. Passing the mastery check counts toward Module ${module} mastery.`,
   };
 }
 
-function ChallengeCard({ state, onStart }: { state: DemoState; onStart: (n: number) => void }) {
-  const c = challengeFor(state);
+function ChallengeCard({ state, onStart, quotes, source, observations }: { state: DemoState; onStart: (n: number) => void; quotes: PortfolioFeed["quotes"]; source: FeedSource; observations: ReturnType<typeof sampleWatchlistFeed>["items"] }) {
+  const c = challengeFor(state, quotes, source, observations);
   const passed = (state.scores[String(c.module)] ?? 0) >= 2;
   return (
     <section className="home-fade-in flex h-full flex-col rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-card">
@@ -564,7 +571,7 @@ function PulsePanel({ pulse, live, label, read, onRead }: { pulse: ReturnType<ty
         <div className={box}><h3 className="font-bold text-home-amber">1 · The Close</h3><p className="mt-1 text-sm">{pulse.close}</p></div>
         <div className={box}><h3 className="font-bold text-home-amber">2 · Sector Rotation</h3><p className="mt-1 text-sm">{pulse.rotation}</p></div>
         <div className={box}>
-          <h3 className="font-bold text-home-amber">3 · Why It Moved</h3>
+          <h3 className="font-bold text-home-amber">3 · Price & volume observations</h3>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{pulse.drivers.map((d) => <li key={d}>{d}</li>)}</ul>
         </div>
         <div className={box}><h3 className="font-bold text-home-amber">4 · The Wider Screen</h3><p className="mt-1 text-sm">{pulse.wider}</p></div>

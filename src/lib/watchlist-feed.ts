@@ -11,10 +11,12 @@ import {
 
 export type WatchlistNews = { date: string; headline: string; why: string; source?: string; url?: string };
 export type WatchlistFeedItem = {
+  name?: string;
   price: number;
   change: number;
   relativeVolume: number;
   volumeShares: number;
+  averageVolumeShares?: number;
   history: Record<WatchlistRange, { label: string; price: number }[]>;
   news?: WatchlistNews | null;
   financials?: MarketFinancials | null;

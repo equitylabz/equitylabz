@@ -3,9 +3,13 @@ import { TradeReview } from "./TradeReview";
 import { money, quadrant, quote, sessionLabel } from "@/lib/demo-market";
 import { remainingBuyLots } from "@/lib/classroom-learning";
 import { Textarea } from "@/components/ui/textarea";
+import { useMarketFeed } from "@/hooks/use-market-feed";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { sourceLabel } from "@/lib/portfolio";
 
 export function ThesisJournal() {
   const { state, setState, ready } = useDemo();
+  const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const lots = remainingBuyLots(state);
   return (
     <div className="space-y-5">
@@ -28,7 +32,10 @@ export function ThesisJournal() {
               </thead>
               <tbody>
                 {[...state.orders].reverse().map((o) => {
-                  const current = quote(o.code, state.day);
+                  const real = market.data.items[o.code];
+                  const sample = quote(o.code, state.day);
+                  const current = real ? { ...real, volume: real.relativeVolume } : sample;
+                  const source = real ? market.source : "sample";
                   const remaining = lots[o.id] ?? 0;
                   const pnl =
                     current && o.fillPrice !== undefined && remaining > 0
@@ -85,9 +92,11 @@ export function ThesisJournal() {
                       </td>
                       <td className="min-w-40 p-2 text-xs">
                         {current ? quadrant(current.change, current.volume) : "Unavailable"}
+                        <p className="mt-1 text-[10px] text-muted-foreground">{sourceLabel(source)} · {real ? market.data.closeDate : sessionLabel(state.day)}</p>
                       </td>
                       <td className="whitespace-nowrap p-2 font-semibold">
                         {pnl === undefined ? "—" : money(pnl)}
+                        <p className="text-[10px] font-normal text-muted-foreground">{sourceLabel(source)} valuation · simulated fill cost</p>
                         {remaining > 0 ? (
                           <p className="text-xs font-normal text-muted-foreground">
                             {remaining} shares still held

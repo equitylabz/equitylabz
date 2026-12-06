@@ -26,7 +26,7 @@ export function useMarketFeed<T>(endpoint: "index" | "sectors" | "pulse" | "watc
   const q = useQuery({
     queryKey: ["market-feed", endpoint],
     queryFn: async () => {
-      const body = await read({ data: { endpoint } });
+      const body: unknown = JSON.parse(await read({ data: { endpoint } }));
       if (!valid(body)) throw new Error(`Invalid ${endpoint} market payload`);
       try { localStorage.setItem(`equitylabz-feed-${endpoint}`, JSON.stringify(body)); } catch { /* blocked storage */ }
       return body;

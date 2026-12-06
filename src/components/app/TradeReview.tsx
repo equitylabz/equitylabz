@@ -119,8 +119,8 @@ export function TradeReview() {
     <section className="border-t pt-5">
       <h2 className="text-xl font-bold">Decision review · then versus now</h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Review evidence, uncertainty and portfolio fit—not just profit. Demo reflections stay on
-        this device.
+        Review evidence, uncertainty and portfolio fit—not just profit. This then/now replay uses
+        fictional simulation prices and volumes, not the connected market close. Reflections stay on this device.
       </p>
       {orders.length ? (
         <div className="mt-4 space-y-4">

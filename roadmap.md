@@ -1,7 +1,8 @@
 # Roadmap
-- [ ] Audit and repair all five n8n feeds: full simulation universe, valid closes, prices, volume and financial fields
-- [ ] Connect company-card financials, attributable news and announcements; unavailable data must stay honest
-- [ ] Verify feed-to-page readback and practice order flow; preserve simulated next-close execution
+- [x] Show only financial figures, news and public announcements actually supplied by Yahoo; no additional provider
+- [ ] Apply prepared full-universe Nightly Close repair in n8n — blocked: available connector editing method returns 405; inactive import draft delivered
+- [x] Connect all five app feed paths and company-card financial/news/announcement fields; missing data stays honest
+- [x] Verify feed-to-page readback and practice order flow; 98 tests and signed-in phone/tablet checks passed, simulated next-close execution unchanged
 - [x] Accept Watchlist prices without news; 11 tests passed, signed-in NST real close and uncovered ticker sample labels verified
 - [x] Provide n8n prompt for verified dated headlines without fabricated news
 - [x] Watchlist discovery redesign: 64 companies + 32 ETFs, combined search/filters, accessible charts and category folders

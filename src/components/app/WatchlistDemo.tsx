@@ -26,6 +26,7 @@ import { sourceLabel, type FeedSource } from "@/lib/portfolio";
 import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
 import { WatchlistChart } from "./WatchlistChart";
 import { WatchlistOrderDialog } from "./WatchlistOrderDialog";
+import { CompanyEvidence } from "./CompanyEvidence";
 
 const FILTER_OPTIONS: { key: keyof WatchlistFilters; label: string }[] = [
   { key: "movers", label: "Biggest movers" },
@@ -48,7 +49,11 @@ export function WatchlistDemo() {
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(["Materials"]));
   const [selectedCode, setSelectedCode] = useState("BHP");
   const [orderItem, setOrderItem] = useState<WatchlistItem | null>(null);
-  const getQuote = (item: WatchlistItem) => feed.data.items[item.code] ?? sample.items[item.code]!;
+  const getQuote = (item: WatchlistItem) => {
+    const quote = feed.data.items[item.code] ?? sample.items[item.code];
+    if (!quote) throw new Error(`Missing classroom quote for ${item.code}`);
+    return quote;
+  };
   const getSource = (item: WatchlistItem): FeedSource => feed.data.items[item.code] ? feed.source : "sample";
   const visible = WATCHLIST_ITEMS.filter((item) => matchesWatchlist(item, getQuote(item), search, filters, state.watchlist));
   const active = Boolean(search.trim()) || Object.values(filters).some(Boolean);
@@ -84,7 +89,7 @@ export function WatchlistDemo() {
     </section>;
   }
   return <div className="space-y-5 pb-20">
-    <div className="sticky top-0 z-20 rounded-2xl border bg-card/95 p-3 shadow-card backdrop-blur" aria-label="Your simulation summary">
+    <div className="rounded-2xl border bg-card/95 p-3 shadow-card" aria-label="Your simulation summary">
       <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
         {[["Watchlist", state.watchlist.length, "saved"], ["Portfolio", portfolioCodes.size, "held + pending"], ["Virtual cash", money(state.cash), "available"]].map(([label, value, note]) => <div key={label} className="rounded-xl bg-tone-emerald-soft px-2 py-2"><p className="text-[10px] font-bold uppercase text-muted-foreground sm:text-xs">{label}</p><p className="mt-1 truncate text-sm font-bold sm:text-xl">{value}</p><p className="hidden text-[10px] text-muted-foreground sm:block">{note}</p></div>)}
       </div>
@@ -92,6 +97,7 @@ export function WatchlistDemo() {
 
     <section className="rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
       <div className="flex flex-wrap items-center gap-2"><DataBadge source={feed.source} /><span className="text-xs text-home-on-navy-muted">{feed.data.closeDate}</span></div>
+      {feed.source !== "sample" ? <p className="mt-2 text-xs text-home-on-navy-muted">{WATCHLIST_ITEMS.filter(i => feed.data.items[i.code]).length} of 96 instruments supplied · other cards are labelled SAMPLE.</p> : null}
       <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Discover. Question. Build your Watchlist.</h1>
       <span aria-hidden className="mt-3 block h-1 w-20 rounded-full bg-home-up shadow-home-glow" />
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-home-on-navy-muted">Search 64 companies and 32 ETFs across 16 learning categories. Compare evidence, write a thesis and practise without real money.</p>
@@ -122,7 +128,12 @@ function WatchlistCard({ item, quote, source, saved, held, pending, ready, onSel
   item: WatchlistItem; quote: WatchlistFeedItem; source: FeedSource; saved: boolean; held: boolean; pending: boolean; ready: boolean;
   onSelect: () => void; onToggle: () => void; onPortfolio: () => void;
 }) {
-  const position = rangePosition(quote.price, item.low52, item.high52);
+  const financials = source === "sample" ? null : quote.financials;
+  const low = source === "sample" ? item.low52 : financials?.fiftyTwoWeekLow;
+  const high = source === "sample" ? item.high52 : financials?.fiftyTwoWeekHigh;
+  const position = typeof low === "number" && typeof high === "number" ? rangePosition(quote.price, low, high) : null;
+  const amount = (n: number | null | undefined) => n == null ? "Not supplied" : money(n);
+  const percent = (n: number | null | undefined) => n == null ? "Not supplied" : `${n.toFixed(2)}%`;
   return <article aria-labelledby={`instrument-${item.code}`} onFocusCapture={onSelect} onClick={onSelect} className="min-w-0 rounded-2xl border bg-card p-4 shadow-card transition-colors focus-within:border-primary hover:border-primary/50 motion-reduce:transition-none">
     <div className="flex items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h3 id={`instrument-${item.code}`} className="text-xl font-bold">{item.code}</h3><Badge variant={item.core ? "default" : "outline"}>{item.etf ? item.core ? "Broad core ETF" : "Focused satellite" : "Company"}</Badge><DataBadge source={source} /></div><p className="mt-1 text-sm font-semibold">{item.name}</p></div><div className="shrink-0 text-right"><p className="text-lg font-bold">{money(quote.price)}</p><p className={`text-sm font-bold ${quote.change >= 0 ? "text-primary" : "text-destructive"}`}>{quote.change >= 0 ? "+" : ""}{quote.change.toFixed(2)}%</p></div></div>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
@@ -130,15 +141,16 @@ function WatchlistCard({ item, quote, source, saved, held, pending, ready, onSel
     <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
       <Metric label="Trade volume" value={quote.volumeShares.toLocaleString("en-AU")} />
       <Metric label="Relative volume" value={`${quote.relativeVolume.toFixed(2)}×`} />
-      {item.etf ? <Metric label="Funds under management" value={item.fum ?? "FUM not shown"} /> : <Metric label="Market cap · sample" value={`$${item.marketCapBn?.toFixed(1)}B`} />}
-      {item.etf ? <Metric label="MER / fee" value={item.fee ?? "fee not shown"} /> : <Metric label="Dividend yield · sample" value={item.dividendYield === null ? "—" : `${item.dividendYield.toFixed(1)}%`} />}
-      {!item.etf ? <Metric label="P/E · sample" value={item.pe === null ? "—" : item.pe.toFixed(1)} /> : null}
+      {source === "sample" || (item.etf ? financials?.totalAssets != null : financials?.marketCap != null) ? item.etf ? <Metric label={`Fund assets${source === "sample" ? " · sample" : ""}`} value={source === "sample" ? item.fum ?? "Not supplied" : amount(financials?.totalAssets)} /> : <Metric label={`Market cap${source === "sample" ? " · sample" : ""}`} value={source === "sample" ? `$${item.marketCapBn?.toFixed(1)}B` : amount(financials?.marketCap)} /> : null}
+      {source === "sample" || (item.etf ? financials?.expenseRatio != null : financials?.dividendYield != null) ? item.etf ? <Metric label={`MER / fee${source === "sample" ? " · sample" : ""}`} value={source === "sample" ? item.fee ?? "Not supplied" : percent(financials?.expenseRatio)} /> : <Metric label={`Dividend yield${source === "sample" ? " · sample" : ""}`} value={source === "sample" ? percent(item.dividendYield) : percent(financials?.dividendYield)} /> : null}
+      {!item.etf && (source === "sample" || financials?.trailingPE != null) ? <Metric label={`P/E${source === "sample" ? " · sample" : ""}`} value={source === "sample" ? item.pe?.toFixed(1) ?? "—" : financials?.trailingPE?.toFixed(1)} /> : null}
     </dl>
-    {item.etf ? <div className="mt-4 rounded-xl bg-tone-sky-soft p-3 text-xs leading-relaxed"><strong>Top holdings / exposure:</strong> {item.topHoldings}.<br /><strong>What it is good for:</strong> {item.goodFor}</div> : null}
-    <div className="mt-4"><div className="flex justify-between text-xs text-muted-foreground"><span>52-week low {money(item.low52)}</span><span>High {money(item.high52)}</span></div><div className="relative mt-2 h-2 rounded-full bg-muted" role="img" aria-label={`${item.code} price is ${position.toFixed(0)} percent of the way from its 52-week low to high`}><span className="absolute left-0 top-0 h-2 rounded-full bg-primary" style={{ width: `${position}%` }} /><span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary-deep" style={{ left: `${position}%` }} /></div></div>
+    {financials ? <p className="mt-2 text-[11px] text-muted-foreground">Financial snapshot · {financials.source} · {financials.asOf}</p> : null}
+    {item.etf ? <div className="mt-4 rounded-xl bg-tone-sky-soft p-3 text-xs leading-relaxed">{source === "sample" ? <><strong>Sample holdings / exposure:</strong> {item.topHoldings}.<br /></> : null}<strong>Learning focus:</strong> {item.goodFor}</div> : null}
+    {position === null ? null : <div className="mt-4"><div className="flex justify-between text-xs text-muted-foreground"><span>52-week low{source === "sample" ? " · sample" : ""} {amount(low)}</span><span>High {amount(high)}</span></div><div className="relative mt-2 h-2 rounded-full bg-muted" role="img" aria-label={`${item.code} price is ${position.toFixed(0)} percent of the way from its 52-week low to high`}><span className="absolute left-0 top-0 h-2 rounded-full bg-primary" style={{ width: `${position}%` }} /><span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-primary-deep" style={{ left: `${position}%` }} /></div></div>}
     <div className="mt-4 border-l-2 border-primary pl-3 text-xs leading-relaxed"><strong>Why it matters / what to watch:</strong> {item.etf ? item.goodFor : `Watch whether new company evidence confirms or challenges your explanation. Compare ${item.code} with its ${item.sector} peers and check concentration before any practice order.`}</div>
-    <div className="mt-4 rounded-xl bg-tone-violet-soft p-3">{quote.news ? <><p className="text-[10px] font-bold uppercase text-tone-violet">{source === "sample" ? "Sample news scenario" : "Dated news"} · {quote.news.date}</p><p className="mt-1 text-sm font-semibold">{quote.news.headline}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{quote.news.why}</p></> : <><p className="text-[10px] font-bold uppercase text-tone-violet">News unavailable</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">No verified headline was supplied for {item.code}. Price and volume alone do not explain why it moved.</p></>}</div>
-    <div className="mt-3 rounded-xl bg-tone-emerald-soft p-3 text-xs leading-relaxed"><strong>Learning tip:</strong> {watchlistLearningTip(item, quote)}</div>
+    <div className="mt-4"><CompanyEvidence code={item.code} quote={quote} source={source} /></div>
+    <div className="mt-3 rounded-xl bg-tone-emerald-soft p-3 text-xs leading-relaxed"><strong>Learning tip:</strong> {source === "sample" ? watchlistLearningTip(item, quote) : `${item.code} moved ${quote.change >= 0 ? "+" : ""}${quote.change.toFixed(2)}% on ${quote.relativeVolume.toFixed(2)}× its prior 20-close average volume. What evidence supports your explanation, and what risk might challenge it?`}</div>
     <div className="mt-4 grid gap-2 sm:grid-cols-2"><Button type="button" variant={saved ? "secondary" : "outline"} aria-pressed={saved} disabled={!ready} onClick={onToggle} className="min-h-11">{saved ? <Check /> : <Bookmark />}{saved ? "On Watchlist" : "Add to Watchlist"}</Button><Button type="button" variant={held || pending ? "secondary" : "default"} aria-pressed={held || pending} disabled={!ready} onClick={onPortfolio} className="min-h-11">{held ? <Check /> : null}{held ? "In Portfolio" : pending ? "Order pending" : "Add to Portfolio"}</Button></div>
     <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Add to Portfolio opens the thesis ticket. Orders fill at the next simulated close; pending orders are not holdings yet.</p>
   </article>;

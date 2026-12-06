@@ -15,6 +15,8 @@ import { ThesisJournal } from "./ThesisJournal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { CompanyEvidence } from "./CompanyEvidence";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { diversificationBreakdown } from "@/lib/classroom-learning";
 import {
@@ -27,6 +29,8 @@ import {
   samplePortfolioFeed,
   samplePortfolioState,
   sourceLabel,
+  completePortfolioFeed,
+  portfolioQuoteSource,
   type FeedSource,
 } from "@/lib/portfolio";
 
@@ -284,7 +288,7 @@ function Holdings({
                 <td className="p-3">{row.shares}</td>
                 <td className="p-3">
                   <div className="flex items-center gap-1 font-semibold">
-                    {money(row.price)} <DataBadge source={source} />
+                    {money(row.price)} <DataBadge source={portfolioQuoteSource(feed, row.code, source)} />
                   </div>
                   <p
                     className={
@@ -338,7 +342,7 @@ function Holdings({
                 <h3 className="font-bold">{row.code}</h3>
                 <p className="text-xs text-muted-foreground">{row.name}</p>
               </div>
-              <DataBadge source={source} />
+              <DataBadge source={portfolioQuoteSource(feed, row.code, source)} />
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               {[
@@ -385,14 +389,17 @@ export function PortfolioDemo() {
   const [mode, setMode] = useState<"mine" | "sample">("mine");
   const sampleFeed = samplePortfolioFeed(state.day);
   const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
+  const evidence = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const displayState = mode === "sample" ? samplePortfolioState() : state;
-  const feed =
+  const rawFeed =
     mode === "sample" && market.source === "sample"
       ? samplePortfolioFeed(displayState.day)
       : market.data;
+  const feed = completePortfolioFeed(rawFeed, displayState.day);
   const source: FeedSource =
     mode === "sample" && market.source === "sample" ? "sample" : market.source;
   const metrics = portfolioMetrics(displayState, feed);
+  const mixed = Object.entries(displayState.holdings).some(([code, shares]) => shares > 0 && portfolioQuoteSource(feed, code, source) === "sample") && source !== "sample";
   const empty = holdingRows(displayState, feed).length === 0;
   const activity = [...displayState.orders].reverse();
   if (!ready)
@@ -418,7 +425,7 @@ export function PortfolioDemo() {
               className="mt-2 block h-1 w-16 rounded-full bg-home-up shadow-home-glow"
             />
           </div>
-          <DataBadge source={source} />
+          <DataBadge source={mixed ? "sample" : source} />
         </div>
         <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
@@ -473,6 +480,7 @@ export function PortfolioDemo() {
         CACHED means the last valid saved feed response; SAMPLE means fictional classroom data.
         Fallback order: live feed → last saved close → labelled sample. Practice orders and fills
         remain simulated.
+        {mixed ? " Portfolio totals include sample prices for uncovered holdings; check each holding's price badge." : ""}
       </p>
       <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -495,6 +503,7 @@ export function PortfolioDemo() {
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} />
       <Holdings state={displayState} feed={feed} source={source} />
+      {Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).length ? <section className="space-y-4"><h2 className="text-xl font-bold">Evidence for your holdings</h2>{Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).map(([code]) => <CompanyEvidence key={code} code={code} quote={evidence.data.items[code]} source={evidence.data.items[code] ? evidence.source : "sample"} />)}</section> : null}
       {mode === "mine" ? (
         <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
       ) : (

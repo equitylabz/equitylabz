@@ -1,5 +1,6 @@
 import { INSTRUMENTS, quadrant, quote, sessionLabel } from "./demo-market";
 import { marketPoint } from "./demo-radar";
+import type { FeedSource, PortfolioQuote } from "./portfolio";
 
 /** Sample close used whenever the live feed is not connected or fails. */
 const BASE_LEVEL = 8763.8;
@@ -95,6 +96,12 @@ export function moverQuotes(codes: string[], day: number): Mover[] {
       return q ? [{ code: q.code, name: q.name, price: q.price, change: q.change }] : [];
     })
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+}
+export function feedMoverQuotes(codes: string[], day: number, quotes: Record<string, PortfolioQuote>, source: FeedSource) {
+  return moverQuotes(codes, day).map(sample => {
+    const current = quotes[sample.code];
+    return { ...sample, ...(current ?? {}), source: current ? source : "sample" as const };
+  }).sort((a,b) => Math.abs(b.change) - Math.abs(a.change));
 }
 /** Vibe 1–10 describes breadth and direction only; it never predicts. */
 export function vibeScore(change: number, rising: number, total: number) {

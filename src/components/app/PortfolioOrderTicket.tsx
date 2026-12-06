@@ -23,9 +23,12 @@ import {
   portfolioMetrics,
   readinessMessage,
   sourceLabel,
+  portfolioQuoteSource,
   type FeedSource,
   type PortfolioFeed,
 } from "@/lib/portfolio";
+import { useMarketFeed } from "@/hooks/use-market-feed";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 
 export function PortfolioOrderTicket({
   feed,
@@ -56,6 +59,9 @@ export function PortfolioOrderTicket({
   const instrument = INSTRUMENTS.find((item) => item.code === code);
   const sampleQuote = quote(code, state.day);
   const currentPrice = feed.quotes[code]?.price ?? sampleQuote?.price ?? 0;
+  const currentSource = portfolioQuoteSource(feed, code, source);
+  const marketEvidence = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
+  const realObservation = marketEvidence.source !== "sample" ? marketEvidence.data.items[code] : undefined;
   const quantityNumber = Number(quantity);
   const estimated = quantityNumber * currentPrice;
   const metrics = portfolioMetrics(state, feed);
@@ -76,7 +82,7 @@ export function PortfolioOrderTicket({
     metrics.value > 0 ? ((projectedShares * currentPrice) / metrics.value) * 100 : 0;
   const capBreach = !instrument?.etf && side === "buy" && projectedWeight > 20 + 0.000001;
   const cashAfter = side === "buy" ? state.cash - estimated : state.cash + estimated;
-  const observation = captureRadar(code, state.day, evidence);
+  const observation = currentSource === "sample" ? captureRadar(code, state.day, evidence) : undefined;
   function submit(event: FormEvent) {
     event.preventDefault();
     const error = orderError(state, draft, currentPrice, metrics.value);
@@ -128,8 +134,8 @@ export function PortfolioOrderTicket({
         </Button>
       </div>
       <p className="mt-3 rounded-lg bg-tone-sky-soft p-3 text-xs leading-relaxed text-tone-sky">
-        Orders queue now and fill at the next close (the end of the next trading day) at that day’s
-        closing price. Queued orders are checked again before filling.
+        Orders queue now. Advance to next close uses a fictional next-session fill, not Friday's
+        displayed price or an automatic Monday market fill. Queued orders are checked again before filling.
       </p>
       <form onSubmit={submit} className="mt-5 space-y-5">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -184,7 +190,7 @@ export function PortfolioOrderTicket({
         <div className="grid gap-3 rounded-xl bg-tone-emerald-soft p-4 text-sm sm:grid-cols-3">
           <div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              Price <Badge variant="outline">{sourceLabel(source)}</Badge>
+              Price <Badge variant="outline">{sourceLabel(currentSource)}</Badge>
             </div>
             <p className="mt-1 font-bold">{money(currentPrice)}</p>
           </div>
@@ -231,6 +237,7 @@ export function PortfolioOrderTicket({
             </li>
           </ul>
         </div>
+        {realObservation ? <div className="border-y py-3 text-sm"><p className="font-semibold">Connected Radar observation · {marketEvidence.data.closeDate}</p><p className="mt-1">{realObservation.change.toFixed(2)}% · {realObservation.relativeVolume.toFixed(2)}× prior 20-close average · {realObservation.volumeShares.toLocaleString("en-AU")} shares traded.</p></div> : null}
         {observation ? (
           <div className="border-y py-4">
             <h3 className="font-semibold">
@@ -299,8 +306,8 @@ export function PortfolioOrderTicket({
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            Current {code} sample observation:{" "}
-            {detectQuadrant(sampleQuote?.change ?? 0, sampleQuote?.volume ?? 1)}. Choose it
+            Current {code} {realObservation ? "connected" : "sample"} observation:{" "}
+            {detectQuadrant(realObservation?.change ?? sampleQuote?.change ?? 0, realObservation?.relativeVolume ?? sampleQuote?.volume ?? 1)}. Choose it
             yourself; this is a description, not a recommendation.
           </p>
         </div>
@@ -317,7 +324,7 @@ export function PortfolioOrderTicket({
                 size="sm"
                 className="h-auto min-h-9 whitespace-normal"
                 onClick={() =>
-                  setThesis((old) => appendThesis(old, thesisPhrase(code, state.day, item.key)))
+                  setThesis((old) => appendThesis(old, realObservation ? `${code} moved ${realObservation.change.toFixed(2)}% on ${realObservation.relativeVolume.toFixed(2)}× usual volume; I will investigate company evidence and concentration risk.` : thesisPhrase(code, state.day, item.key)))
                 }
               >
                 <Plus className="size-3" />

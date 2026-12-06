@@ -9,6 +9,7 @@ export type PortfolioFeed = {
   closeDate: string;
   index: { level: number; change: number; date: string };
   quotes: Record<string, PortfolioQuote>;
+  sampleCodes?: string[];
   history?: { date: string; equity: number }[];
 };
 
@@ -76,6 +77,14 @@ export function isPortfolioFeed(value: unknown): value is PortfolioFeed {
 
 export function sourceLabel(source: FeedSource) {
   return source === "live" ? "LIVE" : source === "cached" ? "CACHED" : "SAMPLE";
+}
+
+export function completePortfolioFeed(feed: PortfolioFeed, day: number): PortfolioFeed {
+  const sample = samplePortfolioFeed(day);
+  return { ...feed, quotes: { ...sample.quotes, ...feed.quotes }, sampleCodes: Object.keys(sample.quotes).filter(code => !feed.quotes[code]) };
+}
+export function portfolioQuoteSource(feed: PortfolioFeed, code: string, source: FeedSource): FeedSource {
+  return !feed.quotes[code] || feed.sampleCodes?.includes(code) ? "sample" : source;
 }
 
 export type HoldingRow = {
