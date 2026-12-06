@@ -14,7 +14,7 @@ import {
 } from "@/lib/watchlist-data";
 import { INSTRUMENTS } from "@/lib/demo-market";
 import { coreValue, initialDemo } from "@/lib/demo-engine";
-import { sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 
 const bhp = WATCHLIST_ITEMS.find((item) => item.code === "BHP")!;
 const vas = WATCHLIST_ITEMS.find((item) => item.code === "VAS")!;
@@ -76,8 +76,31 @@ describe("Watchlist practice-order and feed rules", () => {
   it("uses the agreed last-close fallback and dated sample learning scenarios", () => {
     const feed = sampleWatchlistFeed(0);
     expect(feed.index).toEqual({ level: 9121.6, change: 0.61, date: "Thu 3 Dec 2026" });
-    expect(feed.items["BHP"]?.news.date).toBe("Thu 3 Dec 2026");
-    expect(feed.items["BHP"]?.news.headline).toContain("Classroom scenario");
+    expect(feed.items["BHP"]?.news?.date).toBe("Thu 3 Dec 2026");
+    expect(feed.items["BHP"]?.news?.headline).toContain("Classroom scenario");
     expect(feed.items["VAS"]?.history.month).toHaveLength(30);
+  });
+});
+
+describe("Watchlist news-independent market data", () => {
+  it("accepts real quote data without news and preserves the supplied price", () => {
+    const sample = sampleWatchlistFeed(0);
+    const bhp = sample.items["BHP"];
+    if (!bhp) throw new Error("Missing BHP fixture");
+    const { news: _news, ...quote } = bhp;
+    const feed: unknown = { ...sample, closeDate: "Fri 4 Dec 2026", items: { BHP: { ...quote, price: 44.5 } } };
+    expect(isWatchlistFeed(feed)).toBe(true);
+    if (!isWatchlistFeed(feed)) throw new Error("Expected valid quote-only feed");
+    expect(feed.items["BHP"]?.price).toBe(44.5);
+    expect(feed.items["BHP"]?.news).toBeUndefined();
+  });
+  it("accepts explicit null news when no verified headline is available", () => {
+    const sample = sampleWatchlistFeed(0);
+    expect(isWatchlistFeed({ ...sample, items: { BHP: { ...sample.items["BHP"], news: null } } })).toBe(true);
+  });
+  it("still rejects invalid prices and malformed supplied news", () => {
+    const sample = sampleWatchlistFeed(0);
+    expect(isWatchlistFeed({ ...sample, items: { BHP: { ...sample.items["BHP"], price: "44.5", news: null } } })).toBe(false);
+    expect(isWatchlistFeed({ ...sample, items: { BHP: { ...sample.items["BHP"], news: { headline: "Undated" } } } })).toBe(false);
   });
 });

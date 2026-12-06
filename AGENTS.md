@@ -58,3 +58,4 @@ use the editor.
 - Watchlist discovery and its 96-item trading universe live in watchlist-data; Radar retains its separate 40-company presentation basket. Broad core ETFs are allowlisted; focused ETFs are satellites. Why: consistent counts and guardrails without changing Radar.
 - The Equity Coach is paused and fully removed (routes, UI, state, coach_preferences table); rebuild from scratch if revived. Why: focus is pedagogical content; nothing should reference a Coach that does not exist.
 - Account XP is server-authoritative: the client sends award keys from xp-awards to the claim_xp security-definer function, which validates fixed amounts/caps and pays each key once (xp_awards); profiles.xp is the sum. Why: XP follows students across devices and cannot be edited directly.
+- Watchlist news is optional in watchlist-feed; missing headlines render unavailable, not sample news. Why: valid EOD quotes must not depend on news coverage.

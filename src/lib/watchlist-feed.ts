@@ -15,7 +15,7 @@ export type WatchlistFeedItem = {
   relativeVolume: number;
   volumeShares: number;
   history: Record<WatchlistRange, { label: string; price: number }[]>;
-  news: WatchlistNews;
+  news?: WatchlistNews | null;
 };
 export type WatchlistFeed = {
   closeDate: string;
@@ -83,8 +83,8 @@ function isFeedItem(value: unknown): value is WatchlistFeedItem {
   return isNumber(item.price) && item.price >= 0 && isNumber(item.change) &&
     isNumber(item.relativeVolume) && item.relativeVolume >= 0 &&
     isNumber(item.volumeShares) && item.volumeShares >= 0 && isHistory(item.history) &&
-    !!item.news && typeof item.news.date === "string" && typeof item.news.headline === "string" &&
-    typeof item.news.why === "string";
+    (item.news == null || (typeof item.news.date === "string" && typeof item.news.headline === "string" &&
+    typeof item.news.why === "string"));
 }
 export function isWatchlistFeed(value: unknown): value is WatchlistFeed {
   if (!value || typeof value !== "object") return false;

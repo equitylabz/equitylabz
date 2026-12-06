@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Accept Watchlist prices without news; 11 tests passed, signed-in NST real close and uncovered ticker sample labels verified
+- [x] Provide n8n prompt for verified dated headlines without fabricated news
 - [x] Watchlist discovery redesign: 64 companies + 32 ETFs, combined search/filters, accessible charts and category folders
 - [x] Thesis-gated Watchlist orders, immediate counts, broad-core ETF classification and shared data-aware Coach
 - [x] Verify feed honesty, mobile layout, keyboard interactions and next-close order flow; 104 tests and signed-in browser flows passed
