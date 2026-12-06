@@ -11,6 +11,7 @@ import { RadarDemo } from "@/components/app/DemoRadar";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
+import { CompetitionViews } from "@/components/app/CompetitionViews";
 
 const searchSchema = z.object({
   cohort: z
@@ -19,7 +20,7 @@ const searchSchema = z.object({
     .optional()
     .catch(undefined),
   panel: z
-    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons"])
+    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "competition"])
     .catch("student"),
 });
 export const Route = createFileRoute("/demo")({
@@ -71,6 +72,7 @@ function GuestWorkspace() {
               ["portfolio", "Portfolio"],
               ["watchlist", "Watchlist"],
               ["radar", "ASX Radar"],
+              ["competition", "Competition"],
             ] as const
           ).map(([value, label]) => (
             <Button
@@ -100,6 +102,8 @@ function GuestWorkspace() {
           <PortfolioDemo />
         ) : panel === "watchlist" ? (
           <WatchlistDemo />
+        ) : panel === "competition" ? (
+          <CompetitionViews xp={demoXp(state)} />
         ) : panel === "radar" ? (
           <RadarDemo />
         ) : (

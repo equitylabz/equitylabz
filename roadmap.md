@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Objective 3: testable 50/30/20 Balanced Mastery scoring, proposed eligibility gates and class/school/state sample leaderboards
+- [x] Objective 3: locked account portfolio defense, once-only 150 XP reward, class-scoped educator review and separate sample submission state
+- [x] Objective 3: proposed pathways/bursaries and season timeline; no verified consent, official finals, funding or university recognition claims
+- [x] Verify Objective 3: 120 tests, signed-in trade-to-defense submission/readback, 150 XP stored once, educator endorsement persistence and phone/tablet layouts
 - [x] Show only financial figures, news and public announcements actually supplied by Yahoo; no additional provider
 - [x] Repair existing Nightly Close through n8n connection access; saved/active version verified, existing feed addresses/schedule/storage preserved; local payload checks and 10 project tests passed
 - [ ] Verify expanded Nightly Close end-to-end after the next completed weekday close — blocked until fresh market-close data is available; Friday rows left unchanged

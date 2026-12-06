@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-export function JcuCredentialModal() {
+export function JcuCredentialModal({ requireDefense = false, defenseSubmitted = false }: { requireDefense?: boolean; defenseSubmitted?: boolean }) {
   const { state, guest } = useDemo();
   const certificateRef = useRef<HTMLElement>(null);
   const [printError, setPrintError] = useState("");
@@ -34,7 +34,7 @@ export function JcuCredentialModal() {
   const [previewDate, setPreviewDate] = useState("");
   const progress = pathwayProgress(state);
   const shown = sample && guest ? { completed: 10, mastery: 90, theses: 3, diversification: 84, eligible: true } : progress;
-  const unlocked = shown.eligible;
+  const unlocked = shown.eligible && (!requireDefense || defenseSubmitted);
   return <Dialog onOpenChange={(open) => { if (open) setPreviewDate(new Date().toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", dateStyle: "long" })); else setSample(false); }}>
     <DialogTrigger asChild><Button variant="outline"><Award />Learning pathway & certificate</Button></DialogTrigger>
     <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto">
@@ -45,6 +45,7 @@ export function JcuCredentialModal() {
       <Tabs defaultValue="criteria"><TabsList className="grid w-full grid-cols-3"><TabsTrigger value="criteria">Requirements</TabsTrigger><TabsTrigger value="certificate">Certificate</TabsTrigger><TabsTrigger value="verification">Verification</TabsTrigger></TabsList>
         <TabsContent value="criteria" className="mt-4 space-y-4"><h3 className="flex items-center gap-2 font-bold"><GraduationCap className="size-5 text-tone-teal" />Proposed completion criteria</h3>
           {[{ label: "Pass all ten modules", value: `${shown.completed}/10 passed`, met: shown.completed === 10 }, { label: "At least 75% average mastery", value: `${Math.round(shown.mastery)}% across ten checks`, met: shown.mastery >= 75 }, { label: "At least three logged Radar theses", value: `${shown.theses} logged`, met: shown.theses >= 3 }, { label: "Diversification health at least 70", value: `${shown.diversification}/100`, met: shown.diversification >= 70 }].map((c) => <div key={c.label} className="flex items-center gap-3 border-b py-3"><span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${c.met ? "bg-tone-emerald-soft text-tone-emerald" : "bg-muted text-muted-foreground"}`}>{c.met ? <Check className="size-4" /> : <Circle className="size-4" />}</span><div className="min-w-0"><p className="text-sm font-semibold">{c.label}</p><p className="text-xs text-muted-foreground">{c.value} · {c.met ? "Met" : "Not yet met"}</p></div></div>)}
+          {requireDefense ? <div className="flex items-center gap-3 border-b py-3"><span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${defenseSubmitted ? "bg-tone-emerald-soft text-tone-emerald" : "bg-muted text-muted-foreground"}`}>{defenseSubmitted ? <Check className="size-4" /> : <Circle className="size-4" />}</span><div><p className="text-sm font-semibold">Portfolio defense submitted</p><p className="text-xs text-muted-foreground">{defenseSubmitted ? "Submitted" : "Not yet submitted"} · Proposed competition pathway requirement</p></div></div> : null}
           <p role="status" className="text-sm font-semibold text-tone-teal">{unlocked ? "Draft learning criteria met — sample certificate available." : "Keep learning and reflecting to meet the draft criteria."}</p>
           <p className="text-xs text-muted-foreground">Completion means passing a three-question mastery check at 2/3 or better. Mastery uses best attempts across all ten modules; unattempted checks count as zero. Five-question kit assessments are separate. No formal credit is awarded.</p>
           <div className="border-t pt-4"><h3 className="font-bold">University & bursary pathways</h3><p className="mt-2 text-sm text-muted-foreground">James Cook University recognition, early offers, QTAC adjustment points and partner-bank youth bursaries are unconfirmed. Equitylabz does not confer admission, adjustment points or bursary eligibility.</p></div>

@@ -43,6 +43,13 @@
       "when": 1796428593201,
       "tag": "0005_smaller_thesis_balance_xp",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796531073782,
+      "tag": "0006_portfolio_defense_submission",
+      "breakpoints": true
     }
   ]
 }

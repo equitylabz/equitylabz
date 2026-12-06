@@ -7,7 +7,8 @@ import { accountQuery, useAccount } from "@/hooks/use-account";
 import { makeClassCode } from "@/lib/class-code";
 import { pageHead } from "@/lib/head";
 import { PageHeader, Panel } from "@/components/app/Page";
-import { DemoLeaderboard } from "@/components/app/ClassroomViews";
+import { CompetitionViews } from "@/components/app/CompetitionViews";
+import { AccountDefenseReview } from "@/components/app/PortfolioDefenseReview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +28,7 @@ const myClassesQuery = (userId: string) =>
   });
 
 export const Route = createFileRoute("/_authenticated/competition")({
-  head: () => pageHead("Competition", "Balanced Mastery leaderboard and the Teacherboard."),
+  head: () => pageHead("Competition & Portfolio Defense", "Explore Balanced Mastery class challenges, submit a portfolio defense and track proposed Queensland learning pathways."),
   loader: async ({ context }) => {
     const account = await context.queryClient.ensureQueryData(accountQuery);
     await context.queryClient.ensureQueryData(myClassesQuery(account.userId));
@@ -40,7 +41,7 @@ function Competition() {
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="space-y-6">
-      <PageHeader title="Competition" intro="Ranked by Balanced Mastery: 50% risk-adjusted return, 30% diversification and 20% Equity Literacy mastery. Only handles are shown." />
+      <PageHeader title="Competition" intro="Balanced Mastery · Classroom evidence · Proposed Queensland pathways" />
       {isTeacher ? <Teacherboard /> : null}
       {!isTeacher && account.requestedRole === "teacher" ? (
         <Panel className="bg-gold-soft">
@@ -48,8 +49,7 @@ function Competition() {
           <p className="mt-1 text-sm text-foreground">Once approved, the Teacherboard unlocks here so you can create classes and view student theses.</p>
         </Panel>
       ) : null}
-      <DemoLeaderboard />
-      <p className="text-sm text-muted-foreground">Real class scoring and guardian-consented state leaderboards: coming soon. The top Demo View switch opens the fictional Teacherboard and its sample thesis rubric export.</p>
+      <CompetitionViews xp={account.xp} />
     </div>
   );
 }
@@ -113,6 +113,7 @@ function Teacherboard() {
           </li>
         ))}
       </ul>
+      <AccountDefenseReview />
     </Panel>
   );
 }

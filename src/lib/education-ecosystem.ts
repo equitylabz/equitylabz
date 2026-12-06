@@ -3,6 +3,7 @@ import type { DemoState } from "./demo-engine";
 import { diversificationHealth } from "./classroom-learning";
 import { MODULES } from "./modules";
 import { quote } from "./demo-market";
+import { sampleDefenseSchema } from "./competition-defense";
 
 export const RUBRIC_LEVELS = ["Emerging", "Developing", "Proficient", "Exemplary"] as const;
 export const CRITERIA = ["evidence", "uncertainty", "reflection"] as const;
@@ -21,6 +22,7 @@ export const educationSchema = z.object({
     evidence: z.enum(RUBRIC_LEVELS), uncertainty: z.enum(RUBRIC_LEVELS), reflection: z.enum(RUBRIC_LEVELS),
     note: z.string().max(1000), at: z.string().datetime(),
   })),
+  defenses: z.record(z.string(), sampleDefenseSchema).default({}),
 });
 export type EducationState = z.infer<typeof educationSchema>;
 export type Cohort = EducationState["cohorts"][number];
@@ -31,7 +33,7 @@ export const initialEducation = (): EducationState => ({
     { id: "coast-11", school: "Coral Coast demo school", name: "Year 11 Business B", code: "620115", track: "senior" },
     { id: "range-10", school: "Northern Range demo school", name: "Year 10 Economics", code: "720106", track: "foundation" },
   ],
-  selectedCohort: "coast-10", consentEvents: [], feedback: {},
+  selectedCohort: "coast-10", consentEvents: [], feedback: {}, defenses: {},
 });
 export function selectedCohort(education: EducationState) {
   return education.cohorts.find((c) => c.id === education.selectedCohort) ?? education.cohorts[0];

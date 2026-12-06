@@ -13,6 +13,7 @@ import { educationSchema, initialEducation, type EducationState } from "@/lib/ed
 
 export type DemoView = "student" | "teacher" | "parent";
 type DemoContextValue = {
+  workspaceId: string;
   state: DemoState;
   setState: Dispatch<SetStateAction<DemoState>>;
   education: EducationState;
@@ -125,6 +126,7 @@ export function DemoProvider({
   return (
     <DemoContext.Provider
       value={{
+        workspaceId: userId,
         state,
         setState,
         education,

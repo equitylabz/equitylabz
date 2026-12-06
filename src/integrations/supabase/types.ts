@@ -42,6 +42,55 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolio_defenses: {
+        Row: {
+          body: string
+          class_id: string | null
+          endorsed_at: string | null
+          endorsed_by: string | null
+          evidence: NonNullable<Json>
+          strategy: NonNullable<Json>
+          submitted_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          class_id?: string | null
+          endorsed_at?: string | null
+          endorsed_by?: string | null
+          evidence: NonNullable<Json>
+          strategy: NonNullable<Json>
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          class_id?: string | null
+          endorsed_at?: string | null
+          endorsed_by?: string | null
+          evidence?: NonNullable<Json>
+          strategy?: NonNullable<Json>
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_defenses_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portfolio_defenses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           class_id: string | null
@@ -136,6 +185,10 @@ export type Database = {
     }
     Functions: {
       claim_xp: { Args: { _keys: string[] }; Returns: number }
+      endorse_portfolio_defense: {
+        Args: { _endorsed: boolean; _student: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -145,6 +198,10 @@ export type Database = {
       }
       join_class: { Args: { _code: string }; Returns: string }
       my_class_id: { Args: Record<PropertyKey, never>; Returns: string }
+      submit_portfolio_defense: {
+        Args: { _body: string; _evidence: Json; _strategy: Json }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "teacher" | "student"

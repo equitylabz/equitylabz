@@ -16,6 +16,7 @@ import { acknowledge, assessmentCsv, cohortLearners, learnerKey, learnerMeetsCri
 import { money } from "@/lib/demo-market";
 import { JcuCredentialModal } from "./JcuCredentialModal";
 import { ACARA_V9 } from "@/lib/module-kits";
+import { EducationDefenseReview } from "./PortfolioDefenseReview";
 
 const criterionLabels = { evidence: "Evidence & comparison", uncertainty: "Risk & uncertainty", reflection: "Reflection & revision" };
 const rubricCodes = { evidence: "AC9HE9S02", uncertainty: "AC9HE9K05", reflection: "AC9HE10S04" };
@@ -118,6 +119,7 @@ export function EducationTeacherboard() {
       <div className="overflow-x-auto rounded-lg border"><table className="w-full text-left text-sm"><thead className="bg-muted text-xs text-muted-foreground"><tr>{["Learner handle", "Acknowledgement", "Modules", "Mastery", "Diversification", "Theses", "Feedback"].map((h) => <th key={h} className="whitespace-nowrap px-3 py-3">{h}</th>)}</tr></thead><tbody>{sorted.map((s) => <tr key={s.id} className="border-t"><td className="px-3 py-4 font-semibold">{s.handle}<span className="mt-1 block text-[10px] font-normal text-muted-foreground">{s.id === "simulation" ? "Current device progress" : "Fictional learner"}</span></td><td className="px-3 py-4"><ConsentBadge cohortId={cohort.id} learnerId={s.id} /></td><td className="px-3 py-4">{s.completed}/10</td><td className="px-3 py-4 font-semibold text-tone-teal">{Math.round(s.mastery)}%</td><td className="px-3 py-4">{s.diversification}/100</td><td className="px-3 py-4">{s.theses.length}</td><td className="px-3 py-4"><Button variant="outline" size="sm" onClick={() => setInspected(s.id)} aria-label={`Inspect & grade ${s.handle}`}><ClipboardCheck />Inspect & grade</Button>{education.feedback[learnerKey(cohort.id, s.id)] ? <span className="mt-1 block text-[10px] text-tone-teal">Feedback saved</span> : null}</td></tr>)}</tbody></table></div>
       <p className="text-xs text-muted-foreground">Acknowledgements are sample-only, not verified guardian consent. Meeting draft criteria does not establish JCU, QTAC or bursary eligibility. Handles are pseudonyms, not anonymous data.</p>
     </section>
+    <EducationDefenseReview />
     <Sheet open={Boolean(student)} onOpenChange={(open) => { if (!open) setInspected(null); }}><SheetContent className="w-full overflow-y-auto sm:max-w-xl">{student ? <LearnerGrading key={learnerKey(cohort.id, student.id)} cohort={cohort} learner={student} /> : <SheetTitle>Student reasoning</SheetTitle>}</SheetContent></Sheet>
   </div>;
 }
