@@ -318,7 +318,7 @@ function Ticker({ day, watch, index: idx, indexSource, feed, source, ready }: { 
     "text-radar-consolidation", "text-foreground",
   ];
   return (
-    <div aria-hidden className="overflow-hidden rounded-xl border bg-card py-2.5 text-sm shadow-card">
+    <div aria-hidden className="overflow-hidden rounded-xl border bg-tone-violet-soft py-2.5 text-sm shadow-card">
       <div className="home-ticker-track flex w-max whitespace-pre font-mono font-semibold">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0">
