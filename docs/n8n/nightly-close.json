@@ -1,0 +1,367 @@
+{
+  "name": "Equitylabz Nightly Close",
+  "nodes": [
+    {
+      "id": "ac5f32a6-a81a-4308-a7d3-5d4d8c2808e5",
+      "name": "Weekdays 5:30pm AEST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 30 17 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "57a8ffe5-6277-4b4d-8936-3d8789f5b220",
+      "name": "Symbols to fetch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Symbols fetched each night. Edit the lists to change the universe.\nconst TOP40 = ['BHP','CBA','CSL','NAB','WBC','ANZ','WES','MQG','GMG','FMG','RIO','WDS','TLS','WOW','TCL','ALL','RMD','STO','COL','QBE','BXB','SUN','REA','XRO','NST','CPU','SCG','ORG','IAG','WTC','PME','EVN','FPH','S32','QAN','ASX','COH','SHL','CAR','SOL'];\nconst UNIVERSE = [{\"code\": \"BHP\", \"name\": \"BHP Group\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"RIO\", \"name\": \"Rio Tinto\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"FMG\", \"name\": \"Fortescue\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"NST\", \"name\": \"Northern Star Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"S32\", \"name\": \"South32\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"MIN\", \"name\": \"Mineral Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"EVN\", \"name\": \"Evolution Mining\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"LYC\", \"name\": \"Lynas Rare Earths\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"CBA\", \"name\": \"Commonwealth Bank\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"NAB\", \"name\": \"National Australia Bank\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"WBC\", \"name\": \"Westpac\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"ANZ\", \"name\": \"ANZ Group\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"MQG\", \"name\": \"Macquarie Group\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"QBE\", \"name\": \"QBE Insurance\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"SUN\", \"name\": \"Suncorp\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"IAG\", \"name\": \"Insurance Australia Group\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"CSL\", \"name\": \"CSL Limited\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"COH\", \"name\": \"Cochlear\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"RMD\", \"name\": \"ResMed\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"SHL\", \"name\": \"Sonic Healthcare\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"RHC\", \"name\": \"Ramsay Health Care\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"PME\", \"name\": \"Pro Medicus\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"TLX\", \"name\": \"Telix Pharmaceuticals\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"NEU\", \"name\": \"Neuren Pharmaceuticals\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"WDS\", \"name\": \"Woodside Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"STO\", \"name\": \"Santos\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"WHC\", \"name\": \"Whitehaven Coal\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"YAL\", \"name\": \"Yancoal Australia\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"AMP\", \"name\": \"Ampol\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"VEA\", \"name\": \"Viva Energy Group\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"KAR\", \"name\": \"Karoon Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"BPT\", \"name\": \"Beach Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"XRO\", \"name\": \"Xero\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"WTC\", \"name\": \"WiseTech Global\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"CPU\", \"name\": \"Computershare\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"TNE\", \"name\": \"TechnologyOne\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"NXT\", \"name\": \"NEXTDC\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"CAR\", \"name\": \"CAR Group\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"MP1\", \"name\": \"Megaport\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"APX\", \"name\": \"Appen\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"WES\", \"name\": \"Wesfarmers\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"ALL\", \"name\": \"Aristocrat Leisure\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"JBH\", \"name\": \"JB Hi-Fi\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"HVN\", \"name\": \"Harvey Norman\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"ARB\", \"name\": \"ARB Corporation\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"BAP\", \"name\": \"Bapcor\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"DMP\", \"name\": \"Domino's Pizza Enterprises\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"PMV\", \"name\": \"Premier Investments\", \"kind\": \"stock\", \"sector\": \"Consumer Discretionary\"}, {\"code\": \"WOW\", \"name\": \"Woolworths\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"COL\", \"name\": \"Coles Group\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"TWE\", \"name\": \"Treasury Wine Estates\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"EDV\", \"name\": \"Endeavour Group\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"A2M\", \"name\": \"The a2 Milk Company\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"BGA\", \"name\": \"Bega Group\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"ING\", \"name\": \"Inghams Group\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"MTS\", \"name\": \"Metcash\", \"kind\": \"stock\", \"sector\": \"Consumer Staples\"}, {\"code\": \"TCL\", \"name\": \"Transurban\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"BXB\", \"name\": \"Brambles\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"QAN\", \"name\": \"Qantas Airways\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"ALQ\", \"name\": \"ALS Limited\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"AZJ\", \"name\": \"Aurizon\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"DOW\", \"name\": \"Downer EDI\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"RWC\", \"name\": \"Reliance Worldwide\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"MND\", \"name\": \"Monadelphous Group\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"VAS\", \"name\": \"Vanguard Australian Shares Index ETF\", \"kind\": \"etf\", \"sector\": \"Australian Equities\"}, {\"code\": \"A200\", \"name\": \"Betashares Australia 200 ETF\", \"kind\": \"etf\", \"sector\": \"Australian Equities\"}, {\"code\": \"IOZ\", \"name\": \"iShares Core S&P/ASX 200 ETF\", \"kind\": \"etf\", \"sector\": \"Australian Equities\"}, {\"code\": \"STW\", \"name\": \"State Street SPDR S&P/ASX 200 ETF\", \"kind\": \"etf\", \"sector\": \"Australian Equities\"}, {\"code\": \"VGS\", \"name\": \"Vanguard MSCI Index International Shares ETF\", \"kind\": \"etf\", \"sector\": \"Global Equities\"}, {\"code\": \"IVV\", \"name\": \"iShares S&P 500 ETF\", \"kind\": \"etf\", \"sector\": \"Global Equities\"}, {\"code\": \"QUAL\", \"name\": \"VanEck MSCI International Quality ETF\", \"kind\": \"etf\", \"sector\": \"Global Equities\"}, {\"code\": \"VGAD\", \"name\": \"Vanguard MSCI Index International Shares (Hedged) ETF\", \"kind\": \"etf\", \"sector\": \"Global Equities\"}, {\"code\": \"AAA\", \"name\": \"Betashares Australian High Interest Cash ETF\", \"kind\": \"etf\", \"sector\": \"Fixed Income, Bonds & Cash\"}, {\"code\": \"VBND\", \"name\": \"Vanguard Global Aggregate Bond Index (Hedged) ETF\", \"kind\": \"etf\", \"sector\": \"Fixed Income, Bonds & Cash\"}, {\"code\": \"SUBD\", \"name\": \"VanEck Australian Subordinated Debt ETF\", \"kind\": \"etf\", \"sector\": \"Fixed Income, Bonds & Cash\"}, {\"code\": \"VAF\", \"name\": \"Vanguard Australian Fixed Interest Index ETF\", \"kind\": \"etf\", \"sector\": \"Fixed Income, Bonds & Cash\"}, {\"code\": \"VAP\", \"name\": \"Vanguard Australian Property Securities Index ETF\", \"kind\": \"etf\", \"sector\": \"Property ETF\"}, {\"code\": \"RCAP\", \"name\": \"Resolution Capital Global Property Securities Fund (Active ETF)\", \"kind\": \"etf\", \"sector\": \"Property ETF\"}, {\"code\": \"MVA\", \"name\": \"VanEck Australian Property ETF\", \"kind\": \"etf\", \"sector\": \"Property ETF\"}, {\"code\": \"REIT\", \"name\": \"VanEck FTSE International Property (Hedged) ETF\", \"kind\": \"etf\", \"sector\": \"Property ETF\"}, {\"code\": \"IFRA\", \"name\": \"VanEck FTSE Global Infrastructure (Hedged) ETF\", \"kind\": \"etf\", \"sector\": \"Infrastructure\"}, {\"code\": \"GLIN\", \"name\": \"iShares Core FTSE Global Infrastructure (AUD Hedged) ETF\", \"kind\": \"etf\", \"sector\": \"Infrastructure\"}, {\"code\": \"MICH\", \"name\": \"Magellan Infrastructure Fund (Currency Hedged)\", \"kind\": \"etf\", \"sector\": \"Infrastructure\"}, {\"code\": \"VBLD\", \"name\": \"Vanguard Global Infrastructure Index ETF\", \"kind\": \"etf\", \"sector\": \"Infrastructure\"}, {\"code\": \"NDQ\", \"name\": \"Betashares Nasdaq 100 ETF\", \"kind\": \"etf\", \"sector\": \"Technology & Innovation\"}, {\"code\": \"HACK\", \"name\": \"Betashares Global Cybersecurity ETF\", \"kind\": \"etf\", \"sector\": \"Technology & Innovation\"}, {\"code\": \"ASIA\", \"name\": \"Betashares Asia Technology Tigers ETF\", \"kind\": \"etf\", \"sector\": \"Technology & Innovation\"}, {\"code\": \"ATEC\", \"name\": \"Betashares S&P/ASX Australian Technology ETF\", \"kind\": \"etf\", \"sector\": \"Technology & Innovation\"}, {\"code\": \"GOLD\", \"name\": \"Global X Physical Gold Structured\", \"kind\": \"etf\", \"sector\": \"Resources & Commodities\"}, {\"code\": \"QAU\", \"name\": \"Betashares Gold Bullion Currency Hedged ETF\", \"kind\": \"etf\", \"sector\": \"Resources & Commodities\"}, {\"code\": \"MVR\", \"name\": \"VanEck Australian Resources ETF\", \"kind\": \"etf\", \"sector\": \"Resources & Commodities\"}, {\"code\": \"QRE\", \"name\": \"Betashares Australian Resources Sector ETF\", \"kind\": \"etf\", \"sector\": \"Resources & Commodities\"}, {\"code\": \"IXJ\", \"name\": \"iShares Global Healthcare ETF\", \"kind\": \"etf\", \"sector\": \"Healthcare & Financials (Specialty)\"}, {\"code\": \"MVB\", \"name\": \"VanEck Australian Banks ETF\", \"kind\": \"etf\", \"sector\": \"Healthcare & Financials (Specialty)\"}, {\"code\": \"DRUG\", \"name\": \"Betashares Global Healthcare ETF (Currency Hedged)\", \"kind\": \"etf\", \"sector\": \"Healthcare & Financials (Specialty)\"}, {\"code\": \"QFN\", \"name\": \"Betashares Australian Financials Sector ETF\", \"kind\": \"etf\", \"sector\": \"Healthcare & Financials (Specialty)\"}, {\"code\": \"ASX\", \"name\": \"ASX Limited\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"HUB\", \"name\": \"HUB24\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"SOL\", \"name\": \"Washington H. Soul Pattinson\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"MFG\", \"name\": \"Magellan Financial Group\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"PNI\", \"name\": \"Pinnacle Investment Management\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"PPT\", \"name\": \"Perpetual\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"CGF\", \"name\": \"Challenger\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"BOQ\", \"name\": \"Bank of Queensland\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"BEN\", \"name\": \"Bendigo and Adelaide Bank\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"JDO\", \"name\": \"Judo Capital\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"NWL\", \"name\": \"Netwealth\", \"kind\": \"stock\", \"sector\": \"Financials\"}, {\"code\": \"NEM\", \"name\": \"Newmont\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"PLS\", \"name\": \"Pilbara Minerals\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"IGO\", \"name\": \"IGO Limited\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"ILU\", \"name\": \"Iluka Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"CIA\", \"name\": \"Champion Iron\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"CHN\", \"name\": \"Chalice Mining\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"SFR\", \"name\": \"Sandfire Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"RRL\", \"name\": \"Regis Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"PRU\", \"name\": \"Perseus Mining\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"WAF\", \"name\": \"West African Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"SPR\", \"name\": \"Spartan Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"RMS\", \"name\": \"Ramelius Resources\", \"kind\": \"stock\", \"sector\": \"Materials\"}, {\"code\": \"FPH\", \"name\": \"Fisher & Paykel Healthcare\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"EBO\", \"name\": \"EBOS Group\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"ANN\", \"name\": \"Ansell\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"SIG\", \"name\": \"Sigma Healthcare\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"CUV\", \"name\": \"Clinuvel Pharmaceuticals\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"NAN\", \"name\": \"Nanosonics\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"PNV\", \"name\": \"PolyNovo\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"BOT\", \"name\": \"Botanix Pharmaceuticals\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"IMU\", \"name\": \"Imugene\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"MSB\", \"name\": \"Mesoblast\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"HLS\", \"name\": \"Healius\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"ACL\", \"name\": \"Australian Clinical Labs\", \"kind\": \"stock\", \"sector\": \"Health Care\"}, {\"code\": \"360\", \"name\": \"Life360\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"DTL\", \"name\": \"Data#3\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"3DP\", \"name\": \"Pointerra\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"DDR\", \"name\": \"Dicker Data\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"SLC\", \"name\": \"Superloop\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"MAQ\", \"name\": \"Macquarie Technology\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"BRN\", \"name\": \"BrainChip\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"FCL\", \"name\": \"FINEOS\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"CAT\", \"name\": \"Catapult Group\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"WBT\", \"name\": \"Weebit Nano\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"BVS\", \"name\": \"Bravura Solutions\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"RUL\", \"name\": \"RPMGlobal\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"HSN\", \"name\": \"Hansen Technologies\", \"kind\": \"stock\", \"sector\": \"Information Technology\"}, {\"code\": \"NHC\", \"name\": \"New Hope Corporation\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"DYL\", \"name\": \"Deep Yellow\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"PDN\", \"name\": \"Paladin Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"BOE\", \"name\": \"Boss Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"EL8\", \"name\": \"Elevate Uranium\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"LOT\", \"name\": \"Lotus Resources\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"DUG\", \"name\": \"DUG Technology\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"AGE\", \"name\": \"Alligator Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"BMN\", \"name\": \"Bannerman Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"PEN\", \"name\": \"Peninsula Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"TOU\", \"name\": \"Tlou Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"COE\", \"name\": \"Cooper Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"HZN\", \"name\": \"Horizon Oil\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"STX\", \"name\": \"Strike Energy\", \"kind\": \"stock\", \"sector\": \"Energy\"}, {\"code\": \"AUC\", \"name\": \"Ausgold\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"BCN\", \"name\": \"Beacon Minerals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"BCI\", \"name\": \"BCI Minerals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"BGL\", \"name\": \"Bellevue Gold\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"CMM\", \"name\": \"Capricorn Metals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"DVP\", \"name\": \"Develop Global\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"EMR\", \"name\": \"Emerald Resources\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"GMD\", \"name\": \"Genesis Minerals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"MEK\", \"name\": \"Meeka Metals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"OBM\", \"name\": \"Ora Banda Mining\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"A1M\", \"name\": \"AIC Mines\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"AMI\", \"name\": \"Aurelia Metals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"VAU\", \"name\": \"Vault Minerals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"WGX\", \"name\": \"Westgold Resources\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"WC8\", \"name\": \"Wildcat Resources\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"LTR\", \"name\": \"Liontown Resources\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"CXO\", \"name\": \"Core Lithium\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"AVL\", \"name\": \"Australian Vanadium\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"PMT\", \"name\": \"Patriot Battery Metals\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"DRE\", \"name\": \"Dreadnought Resources\", \"kind\": \"stock\", \"sector\": \"Mining\"}, {\"code\": \"QUB\", \"name\": \"Qube Holdings\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"ALX\", \"name\": \"Atlas Arteria\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"AIA\", \"name\": \"Auckland Airport\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"WOR\", \"name\": \"Worley\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"SVW\", \"name\": \"Seven Group Holdings\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"ANG\", \"name\": \"Austin Engineering\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"ORI\", \"name\": \"Orica\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"REH\", \"name\": \"Reece\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"CWY\", \"name\": \"Cleanaway Waste Management\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"BKW\", \"name\": \"Brickworks\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"ASB\", \"name\": \"Austal\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"GWA\", \"name\": \"GWA Group\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"BSA\", \"name\": \"BSA Limited\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"NRW\", \"name\": \"NRW Holdings\", \"kind\": \"stock\", \"sector\": \"Industrials\"}, {\"code\": \"GMG\", \"name\": \"Goodman Group\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"SCG\", \"name\": \"Scentre Group\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"SGP\", \"name\": \"Stockland\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"DXS\", \"name\": \"Dexus\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"VCX\", \"name\": \"Vicinity Centres\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"MGR\", \"name\": \"Mirvac Group\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"GPT\", \"name\": \"GPT Group\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"CHC\", \"name\": \"Charter Hall Group\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"CLW\", \"name\": \"Charter Hall Long WALE\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"CQR\", \"name\": \"Charter Hall Retail\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"CIP\", \"name\": \"Centuria Industrial\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"CNI\", \"name\": \"Centuria Capital\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"GOZ\", \"name\": \"Growthpoint Properties\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"BWP\", \"name\": \"BWP Trust\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"NSR\", \"name\": \"National Storage REIT\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"HDN\", \"name\": \"HomeCo Daily Needs\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"HMC\", \"name\": \"HMC Capital\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"INA\", \"name\": \"Ingenia Communities\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"ARF\", \"name\": \"Arena REIT\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}, {\"code\": \"RFF\", \"name\": \"Rural Funds Group\", \"kind\": \"stock\", \"sector\": \"Real Estate\"}];\nconst SECTORS = [\n  ['^AXEJ', 'Energy'], ['^AXMJ', 'Materials'], ['^AXNJ', 'Industrials'], ['^AXDJ', 'Consumer Discretionary'],\n  ['^AXSJ', 'Consumer Staples'], ['^AXHJ', 'Health Care'], ['^AXFJ', 'Financials'], ['^AXIJ', 'Information Technology'],\n  ['^AXTJ', 'Communication Services'], ['^AXUJ', 'Utilities'], ['^AXPJ', 'Real Estate'],\n];\nconst out = [{ symbol: '^AXJO', code: 'XJO', name: 'S&P/ASX 200', kind: 'index', top40: false }];\nfor (const [symbol, name] of SECTORS) out.push({ symbol, code: symbol.slice(1), name, kind: 'sector', top40: false });\nfor (const item of UNIVERSE) out.push({ ...item, symbol: item.code + '.AX', top40: TOP40.includes(item.code) });\nfor (const code of TOP40.filter(code => !UNIVERSE.some(i => i.code === code))) out.push({ symbol: code + '.AX', code, name: code, kind: 'stock', top40: true });\nfor (const [symbol, name] of [['BZ=F', 'Brent crude'], ['GC=F', 'Gold'], ['AUDUSD=X', 'AUD/USD']]) out.push({ symbol, code: symbol, name, kind: 'macro', top40: false });\nreturn out.map(json => ({ json }));\n"
+      }
+    },
+    {
+      "id": "75ca3cf8-f5ce-4e2a-b61a-b509589d13a5",
+      "name": "Fetch EOD data (Yahoo Finance)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://query1.finance.yahoo.com/v8/finance/chart/{{ encodeURIComponent($json.symbol) }}",
+        "authentication": "none",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "range",
+              "value": "1y"
+            },
+            {
+              "name": "interval",
+              "value": "1d"
+            },
+            {
+              "name": "includePrePost",
+              "value": "false"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; Equitylabz/1.0)"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 500
+            }
+          },
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "4757c0aa-362e-4b85-821c-1ec098702617",
+      "name": "New close today?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "or",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "today",
+              "leftValue": "={{ $('Fetch EOD data (Yahoo Finance)').all().map(i => (i.json.chart && i.json.chart.result && i.json.chart.result[0]) ? i.json.chart.result[0].meta : null).filter(m => m && m.symbol === '^AXJO').map(m => DateTime.fromSeconds(m.regularMarketTime, { zone: 'Australia/Sydney' }).toFormat('yyyy-MM-dd'))[0] || 'missing' }}",
+              "rightValue": "={{ $now.setZone('Australia/Sydney').toFormat('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "missing",
+              "leftValue": "={{ $('Fetch EOD data (Yahoo Finance)').all().some(i => i.json.chart && i.json.chart.result && i.json.chart.result[0] && i.json.chart.result[0].meta && i.json.chart.result[0].meta.symbol === '^AXJO') ? 'found' : 'missing' }}",
+              "rightValue": "missing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true
+      }
+    },
+    {
+      "id": "e9028cb4-1a18-440a-8a86-1c805dfcf5b8",
+      "name": "Build payloads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Build the five Equitylabz payloads from Yahoo Finance daily bars.\n// Uses only the numbers fetched in this run. Descriptive, never advisory, never predictive.\nconst TZ = 'Australia/Sydney';\nconst MINUS = '\\u2212';\nconst symbols = $('Symbols to fetch').all().map(i => i.json);\nconst meta = {};\nfor (const s of symbols) meta[s.symbol] = s;\n\nconst r2 = n => Math.round(n * 100) / 100;\nconst r1 = n => Math.round(n * 10) / 10;\nconst rp = n => (Math.abs(n) < 1 ? Math.round(n * 1000) / 1000 : r2(n));\nconst sign = (n, d) => (n > 0 ? '+' : n < 0 ? MINUS : '') + Math.abs(n).toFixed(d);\nconst pct = (n, d) => sign(n, d) + '%';\nconst arrow = n => (n > 0 ? '\\u25B2' : n < 0 ? '\\u25BC' : '\\u25AC');\nconst num = (n, d) => n.toLocaleString('en-AU', { minimumFractionDigits: d, maximumFractionDigits: d });\n\n// 1) Turn every response into clean daily bars (one per Sydney date).\nconst series = {};\nfor (const item of $('Fetch EOD data (Yahoo Finance)').all()) {\n  const res = item.json && item.json.chart && item.json.chart.result && item.json.chart.result[0];\n  if (!res || !res.meta || !Array.isArray(res.timestamp)) continue;\n  const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};\n  const byDate = new Map();\n  res.timestamp.forEach((ts, i) => {\n    const c = q.close ? q.close[i] : null;\n    const v = q.volume ? q.volume[i] : null;\n    if (typeof c !== 'number' || !Number.isFinite(c) || c <= 0 || typeof v !== 'number' || !Number.isFinite(v) || v < 0) return;\n    const dt = DateTime.fromSeconds(ts, { zone: TZ });\n    byDate.set(dt.toFormat('yyyy-MM-dd'), { date: dt.toFormat('yyyy-MM-dd'), dt, close: c, volume: v });\n  });\n  let bars = Array.from(byDate.values()).sort((a, b) => (a.date < b.date ? -1 : 1));\n  const end = res.meta.currentTradingPeriod?.regular?.end;\n  if (end && Date.now() / 1000 < end) bars = bars.filter(b => b.date < DateTime.fromSeconds(res.meta.currentTradingPeriod.regular.start, { zone: TZ }).toFormat('yyyy-MM-dd'));\n  series[res.meta.symbol] = { meta: res.meta, bars };\n}\n\n// 2) The index decides the close date. No usable index bar for today means nothing is written.\nconst idx = series['^AXJO'];\nif (!idx || idx.bars.length < 21) {\n  throw new Error('ASX 200 (^AXJO) data missing or too short; nothing was written. The app keeps the last stored close.');\n}\nconst today = $now.setZone(TZ).toFormat('yyyy-MM-dd');\nconst lastIdx = idx.bars[idx.bars.length - 1];\nif (lastIdx.date !== today) {\n  throw new Error('ASX 200 last good close is ' + lastIdx.date + ', not today (' + today + '); nothing was written.');\n}\nconst closeDate = lastIdx.dt.toFormat('ccc d LLL yyyy');\n\nfunction stats(sym, needDate) {\n  const s = series[sym];\n  if (!s || s.bars.length < 21) return null;\n  const b = s.bars;\n  const last = b[b.length - 1];\n  if (needDate && last.date !== needDate) return null; // not priced for this close\n  const prev = b[b.length - 2];\n  const change = r2((last.close / prev.close - 1) * 100);\n  const prior20 = b.slice(-21, -1);\n  const avg = prior20.reduce((a, x) => a + x.volume, 0) / prior20.length;\n  const relativeVolume = avg > 0 ? r2(last.volume / avg) : null;\n  return { bars: b, last, prev, change, relativeVolume };\n}\n\n// 3) Index\nconst I = stats('^AXJO', today);\nconst level = r1(I.last.close);\nconst points = r1(I.last.close - I.prev.close);\nconst change = I.change;\nconst dir = Math.sign(I.last.close - I.prev.close);\nlet streak = 0;\nif (dir !== 0) {\n  for (let i = I.bars.length - 1; i > 0; i--) {\n    if (Math.sign(I.bars[i].close - I.bars[i - 1].close) === dir) streak++; else break;\n  }\n}\nconst seriesCloses = I.bars.slice(-6).map(x => r1(x.close));\n\n// 4) Sectors\nconst sectors = [];\nfor (const s of symbols.filter(x => x.kind === 'sector')) {\n  const st = stats(s.symbol, today);\n  if (st) sectors.push({ name: s.name, change: r1(st.change) });\n}\nconst sortedSec = sectors.slice().sort((a, b) => b.change - a.change);\nconst leading = sortedSec.slice(0, 3);\nconst cooling = sortedSec.slice(-3).reverse();\nconst rising = sectors.filter(x => x.change > 0).length;\nconst total = sectors.length;\n\n// 5) Stocks and ETFs\nconst quotes = {};\nconst items = {};\nconst movers = [];\nfor (const s of symbols.filter(x => x.kind === 'stock' || x.kind === 'etf')) {\n  const st = stats(s.symbol, today);\n  if (!st || st.relativeVolume === null) continue;\n  const price = rp(st.last.close);\n  quotes[s.code] = { price, change: st.change };\n  const hist = (n, fmt) => st.bars.slice(-n).map(x => ({ label: x.dt.toFormat(fmt), price: rp(x.close) }));\n  items[s.code] = {\n    price,\n    change: st.change,\n    relativeVolume: st.relativeVolume,\n    volumeShares: st.last.volume,\n    history: { week: hist(5, 'ccc d LLL'), month: hist(30, 'd LLL'), year: hist(252, 'd LLL yy') },\n    closeDate,\n    name: series[s.symbol].meta.longName || series[s.symbol].meta.shortName || s.name,\n    averageVolumeShares: st.bars.slice(-21,-1).reduce((sum,b) => sum + b.volume,0)/20,\n    financials: { asOf: closeDate, source: 'Yahoo Finance daily chart', fiftyTwoWeekLow: typeof series[s.symbol].meta.fiftyTwoWeekLow === 'number' ? series[s.symbol].meta.fiftyTwoWeekLow : null, fiftyTwoWeekHigh: typeof series[s.symbol].meta.fiftyTwoWeekHigh === 'number' ? series[s.symbol].meta.fiftyTwoWeekHigh : null },\n    news: null,\n    announcements: [],\n  };\n  if (s.top40) movers.push({ code: s.code, change: st.change, rv: st.relativeVolume });\n}\nmovers.sort((a, b) => Math.abs(b.change) - Math.abs(a.change));\nconst big = movers[0] || null;\nconst volWord = rv => (rv === null ? 'volume not available' : rv >= 1.2 ? 'higher volume than usual' : rv <= 0.8 ? 'lower volume than usual' : 'normal volume');\n\n// Optional news: exact ticker match, attributable source, publication before close; never inferred from price.\nconst newsResponses = $('Fetch attributable ticker news').all();\nconst chartResponses = $('Fetch EOD data (Yahoo Finance)').all();\nconst cutoff = lastIdx.dt.set({hour:16, minute:20, second:0}).toSeconds();\nconst safeLink = value => { try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password; } catch { return false; } };\nfor (let j = 0; j < chartResponses.length; j++) {\n  const symbol = chartResponses[j].json.chart?.result?.[0]?.meta?.symbol;\n  const code = meta[symbol]?.code;\n  if (!items[code]) continue;\n  const list = (newsResponses[j]?.json?.news || []).filter(n => typeof n.title === 'string' && typeof n.publisher === 'string' && typeof n.link === 'string' && safeLink(n.link) && Array.isArray(n.relatedTickers) && n.relatedTickers.includes(symbol) && typeof n.providerPublishTime === 'number' && n.providerPublishTime <= cutoff && n.providerPublishTime >= cutoff - 7 * 86400).sort((a,b) => b.providerPublishTime - a.providerPublishTime);\n  const n = list[0];\n  if (n) items[code].news = {date: DateTime.fromSeconds(n.providerPublishTime, {zone:TZ}).toFormat('yyyy-MM-dd'), headline:n.title, source:n.publisher, url:n.link, why:'Read the original report and compare it with company disclosures. This headline does not prove what caused the daily price move.'};\n}\n\n// 6) Wider markets (latest quoted price, as fetched)\nconst wp = sym => (series[sym] && typeof series[sym].meta.regularMarketPrice === 'number' ? series[sym].meta.regularMarketPrice : null);\nconst brent = wp('BZ=F'), gold = wp('GC=F'), aud = wp('AUDUSD=X');\nconst widerParts = [];\nif (brent !== null) widerParts.push('Brent crude US$' + num(brent, 2));\nif (gold !== null) widerParts.push('gold US$' + num(Math.round(gold), 0) + '/oz');\nif (aud !== null) widerParts.push('AUD/USD ' + aud.toFixed(4));\nconst wider = widerParts.length ? widerParts.join(' \\u00B7 ') + '.' : 'Wider-market prices were not available for this close.';\n\n// 7) Vibe (fixed formula)\nconst breadth = total ? rising / total : 0.5;\nconst vibe = Math.min(10, Math.max(1, Math.round(5 + change * 2 + (breadth - 0.5) * 4)));\n\n// 8) Words: describe only\nconst upDay = dir > 0, downDay = dir < 0;\nconst NUMS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];\nconst n2w = n => NUMS[n] || String(n);\nlet introStart;\nif (dir === 0) introStart = 'A flat session for the ASX 200';\nelse if (streak >= 2) introStart = n2w(streak) + ' sessions of ' + (upDay ? 'gains' : 'losses') + ' in a row';\nelse introStart = 'A session of ' + (upDay ? 'gains' : 'losses') + ' after a change of direction';\nconst bigStoryFlag = big && Math.abs(big.change) >= 2;\nconst intro = introStart + ', ' + rising + ' of ' + total + ' sectors rising' + (bigStoryFlag ? ', and one big stock story.' : '.');\n\nconst topUp = sortedSec.filter(x => x.change > 0).slice(0, 2);\nconst topDown = sortedSec.filter(x => x.change < 0).slice(-1);\nconst breadthWord = breadth >= 0.64 ? 'the move was broad' : breadth <= 0.36 ? 'most sectors fell' : 'the move was mixed';\nconst rotation = 'Leading: ' + (topUp.length ? topUp.map(x => x.name + ' ' + pct(x.change, 1)).join(' \\u00B7 ') : 'no sector rose') + '. ' +\n  'Cooling: ' + (topDown.length ? topDown.map(x => x.name + ' ' + pct(x.change, 1)).join(' \\u00B7 ') : 'no sector fell') + '. ' +\n  rising + ' of ' + total + ' sectors rose \\u2014 ' + breadthWord + '.';\n\nconst closeText = 'ASX 200 ' + num(level, 1) + ', ' + arrow(points) + ' ' + sign(points, 1) + ' (' + pct(change, 2) + '). A Vibe of ' + vibe + '/10 describes how broad and how strong the move was \\u2014 it says nothing about tomorrow.';\nconst drivers = movers.slice(0, 3).map(m => m.code + ' ' + arrow(m.change) + ' ' + pct(m.change, 2) + ' \\u2014 ' + volWord(m.rv) + '.');\nconst bigStory = big ? big.code + ' moved ' + pct(big.change, 2) + ' \\u2014 the single biggest mover among the top 40.' : 'No top-40 stock could be priced for this close.';\n\nconst leadSec = leading[0];\nconst coolSec = cooling[0];\nconst questions = [\n  'The index ' + (upDay ? 'rose' : downDay ? 'fell' : 'was flat') + ' and ' + rising + ' of ' + total + ' sectors went up \\u2014 what does that tell us?',\n  big ? 'Was ' + big.code + \"'s move a market story or a one-company story \\u2014 and how can you tell?\" : 'Did one company drive the index today, or was the move spread out \\u2014 and how can you tell?',\n  leadSec && leadSec.change > 0\n    ? leadSec.name + ' did well. If your portfolio held none of it, is that a mistake or a decision? Why?'\n    : (coolSec ? coolSec.name : 'The weakest sector') + ' fell the most. If your portfolio held a lot of it, what would you look at first to understand why?',\n];\nconst watch = 'Compare sector breadth, price changes and volume at the next completed close. Record what changed and what evidence is missing before making a practice decision.';\n\nconst story = (leadSec ? leadSec.name + (leadSec.change > 0 ? ' led the market' : ' held up best') : 'The market moved') +\n  (coolSec && coolSec !== leadSec ? ', while ' + coolSec.name + (coolSec.change < 0 ? ' cooled ' : ' lagged at ') + pct(coolSec.change, 1) : '') +\n  (big ? ' \\u2014 ' + big.code + ' was the biggest mover at ' + pct(big.change, 2) + '.' : '.');\n\nconst indexBlock = { level, change, date: closeDate };\nconst payloads = {\n  index: { closeDate, level, points, change, streak, series: seriesCloses, story },\n  sectors: { closeDate, leading, cooling, rising, total },\n  pulse: { closeDate, vibe, intro, close: closeText, rotation, drivers, wider, bigStory, questions, watch },\n  watchlist: { closeDate, index: indexBlock, items },\n  portfolio: { closeDate, index: indexBlock, quotes },\n};\nreturn Object.keys(payloads).map(endpoint => ({ json: { endpoint, payload: JSON.stringify(payloads[endpoint]), close_date: closeDate } }));\n"
+      }
+    },
+    {
+      "id": "ef70554c-6a14-49f0-b143-69d09f76fbd6",
+      "name": "Upsert equitylabz_feed",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "KNZYUywDuJ4xYjZc",
+          "cachedResultName": "equitylabz_feed"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "endpoint",
+              "condition": "eq",
+              "keyValue": "={{ $json.endpoint }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "endpoint": "={{ $json.endpoint }}",
+            "payload": "={{ $json.payload }}",
+            "close_date": "={{ $json.close_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "endpoint",
+              "displayName": "endpoint",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "close_date",
+              "displayName": "close_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "78c6740c-a728-49b1-a040-a06d4d79263c",
+      "name": "Fetch attributable ticker news",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        700,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "https://query1.finance.yahoo.com/v1/finance/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.chart?.result?.[0]?.meta?.symbol || '' }}"
+            },
+            {
+              "name": "quotesCount",
+              "value": "0"
+            },
+            {
+              "name": "newsCount",
+              "value": "8"
+            },
+            {
+              "name": "enableFuzzyQuery",
+              "value": "false"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; Equitylabz/1.0)"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000,
+          "batching": {
+            "batch": {
+              "batchSize": 3,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekdays 5:30pm AEST": {
+      "main": [
+        [
+          {
+            "node": "Symbols to fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Symbols to fetch": {
+      "main": [
+        [
+          {
+            "node": "Fetch EOD data (Yahoo Finance)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch EOD data (Yahoo Finance)": {
+      "main": [
+        [
+          {
+            "node": "Fetch attributable ticker news",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New close today?": {
+      "main": [
+        [
+          {
+            "node": "Build payloads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build payloads": {
+      "main": [
+        [
+          {
+            "node": "Upsert equitylabz_feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch attributable ticker news": {
+      "main": [
+        [
+          {
+            "node": "New close today?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Australia/Brisbane",
+    "errorWorkflow": "oSUMVm0Tueo1WE5i"
+  }
+}

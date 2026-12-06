@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Show only financial figures, news and public announcements actually supplied by Yahoo; no additional provider
-- [ ] Apply prepared full-universe Nightly Close repair in n8n — blocked: available connector editing method returns 405; inactive import draft delivered
+- [x] Repair existing Nightly Close through n8n connection access; saved/active version verified, existing feed addresses/schedule/storage preserved; local payload checks and 10 project tests passed
+- [ ] Verify expanded Nightly Close end-to-end after the next completed weekday close — blocked until fresh market-close data is available; Friday rows left unchanged
 - [x] Connect all five app feed paths and company-card financial/news/announcement fields; missing data stays honest
 - [x] Verify feed-to-page readback and practice order flow; 98 tests and signed-in phone/tablet checks passed, simulated next-close execution unchanged
 - [x] Accept Watchlist prices without news; 11 tests passed, signed-in NST real close and uncovered ticker sample labels verified
