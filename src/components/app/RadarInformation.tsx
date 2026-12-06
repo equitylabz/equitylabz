@@ -1,11 +1,9 @@
 import { useId, useState } from "react";
-import { DemoLink as Link } from "./DemoLink";
 import {
-  ArrowRight,
   BriefcaseBusiness,
+  Check,
   Eye,
   GitCompareArrows,
-  Minus,
   Plus,
   Newspaper,
   ExternalLink,
@@ -46,11 +44,14 @@ type Props = {
   sinceBuy: number | undefined;
   onWatchlist: () => void;
   onTrade: () => void;
-  onCompare: () => void;
+  comparisonPoints: RadarPoint[];
 };
 const percent = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
 
 export function RadarInformation(props: Props) {
+  const [comparing, setComparing] = useState(false);
+  const [comparisonCode, setComparisonCode] = useState("");
+  const comparisonId = useId();
   const { point: p } = props;
   if (!p) return null;
   const index = quadrantIndex(p);
@@ -66,6 +67,8 @@ export function RadarInformation(props: Props) {
     ? guardrailPreview(p.code, instrument?.etf ?? false, props.holdingValues, props.cash)
     : undefined;
   const newsQuery = encodeURIComponent(`"${p.name}" ASX ${p.code}`);
+  const alternatives = props.comparisonPoints.filter((point) => point.code !== p.code && point.price > 0);
+  const comparison = alternatives.find((point) => point.code === comparisonCode) ?? alternatives[0];
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
@@ -109,6 +112,87 @@ export function RadarInformation(props: Props) {
             · {props.closeDate}
           </p>
         </DialogHeader>
+        <div className="grid grid-cols-3 gap-2 border-y py-4" role="group" aria-label="Ticker actions">
+          <Button
+            variant="outline"
+            className="h-auto min-h-12 whitespace-normal px-2 text-xs"
+            disabled={!props.ready || !props.tradable}
+            onClick={props.onWatchlist}
+            title={props.saved ? "Remove from watchlist" : "Add to watchlist"}
+            aria-label={props.saved ? "In Watchlist — remove from watchlist" : "Add to Watchlist"}
+          >
+            {props.saved ? <Check className="shrink-0" /> : <Plus className="shrink-0" />}
+            {props.saved ? "In Watchlist" : "Add to Watchlist"}
+          </Button>
+          <Button
+            className="h-auto min-h-12 whitespace-normal px-2 text-xs"
+            disabled={!props.ready || !props.tradable || !props.currentSession}
+            onClick={props.onTrade}
+          >
+            <Plus className="shrink-0" />
+            Add to Portfolio
+          </Button>
+          <Button
+            variant="outline"
+            className="h-auto min-h-12 whitespace-normal px-2 text-xs"
+            disabled={p.price <= 0 || !comparison}
+            aria-pressed={comparing}
+            onClick={() => setComparing((value) => !value)}
+          >
+            <GitCompareArrows className="shrink-0" />
+            Compare
+          </Button>
+        </div>
+        {!props.tradable ? (
+          <p className="text-xs text-muted-foreground">
+            Observation-only example. This ticker is not available for practice orders or watchlist additions.
+          </p>
+        ) : !props.currentSession ? (
+          <p className="text-xs text-muted-foreground">
+            Return to the portfolio session to open a practice order; replay prices cannot be used.
+          </p>
+        ) : null}
+        {comparing && comparison ? (
+          <section className="space-y-3 border-b pb-4" aria-label="Ticker comparison">
+            <h3 className="font-bold">{p.code} vs {comparison.code}</h3>
+            <label htmlFor={comparisonId} className="block text-sm font-semibold">Compare with</label>
+            <select
+              id={comparisonId}
+              value={comparison.code}
+              onChange={(event) => setComparisonCode(event.target.value)}
+              className="h-10 w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm"
+            >
+              {alternatives.map((point) => (
+                <option key={point.code} value={point.code}>{point.code} · {point.name}</option>
+              ))}
+            </select>
+            <table className="w-full table-fixed text-left text-xs">
+              <caption className="mb-3 text-left text-muted-foreground">
+                {props.source === "sample" ? "Fictional" : props.source.toUpperCase()} end-of-day observations · {props.closeDate}
+              </caption>
+              <thead className="border-b">
+                <tr><th className="py-2">Measure</th><th className="p-2">{p.code}</th><th className="p-2">{comparison.code}</th></tr>
+              </thead>
+              <tbody>
+                {[
+                  ["Closing price", money(p.price), money(comparison.price)],
+                  ["Daily movement", percent(p.change), percent(comparison.change)],
+                  ["Shares traded", p.shares.toLocaleString("en-AU"), comparison.shares.toLocaleString("en-AU")],
+                  ["Relative volume", `${p.volume.toFixed(2)}×`, `${comparison.volume.toFixed(2)}×`],
+                  ["Sector", p.sector, comparison.sector],
+                  ["Momentum", q.name, QUADRANT_STYLE[quadrantIndex(comparison)]?.name ?? "Unavailable"],
+                ].map(([label, left, right]) => (
+                  <tr key={label} className="border-b align-top">
+                    <th className="break-words py-2 font-medium text-muted-foreground">{label}</th>
+                    <td className="break-words p-2 font-semibold">{left}</td>
+                    <td className="break-words p-2 font-semibold">{right}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-xs text-muted-foreground">Price and volume describe activity, not which company to buy.</p>
+          </section>
+        ) : null}
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 sm:grid-cols-4">
           {[
             ["Closing price", p.price > 0 ? money(p.price) : "Basket average"],
@@ -233,51 +317,6 @@ export function RadarInformation(props: Props) {
             session · excludes fees and realised returns
           </p>
         )}
-        <div className="flex flex-wrap gap-2 border-t pt-4">
-          {props.tradable ? (
-            <>
-              <Button variant="outline" disabled={!props.ready} onClick={props.onWatchlist}>
-                {props.saved ? <Minus /> : <Plus />}
-                {props.saved ? "Remove from watchlist" : "Add to watchlist"}
-              </Button>
-              <Button disabled={!props.ready || !props.currentSession} onClick={props.onTrade}>
-                Open simulated order ticket
-                <ArrowRight />
-              </Button>
-              {p.price > 0 ? (
-                <Button variant="ghost" onClick={props.onCompare}>
-                  <GitCompareArrows />
-                  Compare
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Observation-only example. This ticker is not available for practice orders or
-              watchlist additions.
-            </p>
-          )}
-          {!props.currentSession ? (
-            <p className="w-full text-xs text-muted-foreground">
-              Return to the portfolio session to open a practice order; replay prices cannot be
-              used.
-            </p>
-          ) : null}
-          <div className="flex w-full flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <Link to="/portfolio">
-                <BriefcaseBusiness />
-                Portfolio
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/watchlist">
-                <Eye />
-                Watchlist
-              </Link>
-            </Button>
-          </div>
-        </div>
         {props.source !== "sample" ? (
           <CompanyEvidence code={p.code} quote={props.quote} source={props.source} />
         ) : (

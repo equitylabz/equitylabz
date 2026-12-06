@@ -559,6 +559,7 @@ export function RadarDemo() {
       )}
       <MomentumDistribution points={points} selected={chosen?.code ?? ""} onSelect={inspect} />
       <RadarInformation
+        key={chosen?.code ?? "empty"}
         point={chosen}
         open={informationOpen}
         onOpenChange={setInformationOpen}
@@ -585,11 +586,7 @@ export function RadarDemo() {
             else navigate({ to: "/portfolio" });
           }
         }}
-        onCompare={() => {
-          if (!chosen) return;
-          setCompare(chosen.code);
-          switchMode("compare");
-        }}
+        comparisonPoints={connected ? liveUniverse : viewUniverse(day)}
       />
       <WatchlistOrderDialog
         item={selectedItem}

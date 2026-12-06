@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Simplify Radar ticker cards to Watchlist, Portfolio and Compare; signed-in saved-state readback, BHP/CSL comparison, guarded queued-order readback and phone layout verified; 34 tests passed
 - [x] Remove duplicate Radar momentum boxes under time controls and all bubble trails; absolute selected-window percentage sizing verified on signed-in Radar, ticker inspection and phone layout; 24 tests passed
 - [x] Conviction Radar: timeframe/size controls, drag-and-return bubbles, quadrant filters and review drawer; keep Top 40/eight teaching groups, add 11-sector lens and labelled ASX 100 study basket, no Coach
 - [x] Verify Conviction Radar: 127 tests passed; signed-in click/drag, watchlist readback, prefilled order, queued/fill persistence, owned rings and phone/tablet layouts; unavailable connected windows/volume/caps and unverified index membership stay labelled
