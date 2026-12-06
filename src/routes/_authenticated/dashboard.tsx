@@ -312,12 +312,23 @@ function Ticker({ day, watch, index: idx, indexSource, feed, source, ready }: { 
     `Close ${feed.closeDate}`,
   ];
   if (!ready) return <Skeleton className="h-10 rounded-xl" />;
-  const row = items.join("  ·  ");
+  const tickerColours = [
+    "text-tone-violet", "text-tone-emerald", "text-tone-sky", "text-home-coral",
+    "text-tone-amber", "text-primary-deep", "text-radar-pressure", "text-gold-foreground",
+    "text-radar-consolidation", "text-foreground",
+  ];
   return (
-    <div aria-hidden className="overflow-hidden rounded-xl bg-home-navy py-2.5 text-sm text-home-on-navy shadow-home-glow">
-      <div className="home-ticker-track flex w-max whitespace-pre font-mono">
-        <span className="px-4">{row}  ·  </span>
-        <span className="px-4">{row}  ·  </span>
+    <div aria-hidden className="overflow-hidden rounded-xl border bg-card py-2.5 text-sm shadow-card">
+      <div className="home-ticker-track flex w-max whitespace-pre font-mono font-semibold">
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0">
+            {items.map((item, index) => (
+              <span key={index} className={`px-4 ${tickerColours[index % tickerColours.length]}`}>
+                {item}<span className="pl-8 text-muted-foreground">·</span>
+              </span>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );

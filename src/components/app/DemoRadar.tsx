@@ -55,9 +55,7 @@ import {
   windowObservation,
   type RadarWindow,
 } from "@/lib/conviction-radar";
-import { WATCHLIST_ITEMS, isCoreEtf } from "@/lib/watchlist-data";
-import { quadrantIndex } from "@/lib/radar-view-data";
-import { WatchlistOrderDialog } from "./WatchlistOrderDialog";
+import { isCoreEtf } from "@/lib/watchlist-data";
 import { sourceLabel, averageBuyPrice } from "@/lib/portfolio";
 
 type Mode = "top40" | "holdings" | "active" | "search" | "sectors" | "compare" | "leaders" | "gics";
@@ -82,7 +80,6 @@ export function RadarDemo() {
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
   const [gicsSector, setGicsSector] = useState("");
-  const [orderOpen, setOrderOpen] = useState(false);
   const day = replay ?? state.day;
   const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const connected = replay === null && market.source !== "sample";
@@ -177,12 +174,6 @@ export function RadarDemo() {
     held.map((code) => [code, (holdingPrices[code] ?? 0) * (state.holdings[code] ?? 0)]),
   );
   const completeHoldings = held.every((code) => holdingPrices[code] !== undefined);
-  const selectedItem = WATCHLIST_ITEMS.find((p) => p.code === chosen?.code) ?? null;
-  const selectedQuote = chosen
-    ? connected
-      ? (market.data.items[chosen.code] ?? null)
-      : (sampleWatchlistFeed(day).items[chosen.code] ?? null)
-    : null;
   const breadth = connected ? liveUniverse : companyPoints(day);
   const rising = breadth.filter((p) => p.change > 0).length;
   const falling = breadth.filter((p) => p.change < 0).length;
@@ -577,26 +568,12 @@ export function RadarDemo() {
         onWatchlist={toggleWatchlist}
         onTrade={() => {
           if (!chosen || !isInstrument || !ready || replay !== null) return;
-          if (selectedItem && selectedQuote) {
-            setInformationOpen(false);
-            setOrderOpen(true);
-          } else {
-            setTradeCode(chosen.code);
-            if (guest) navigate({ to: "/demo", search: { panel: "portfolio" } });
-            else navigate({ to: "/portfolio" });
-          }
+          setTradeCode(chosen.code);
+          setInformationOpen(false);
+          if (guest) navigate({ to: "/demo", search: { panel: "portfolio" }, hash: "order-ticket" });
+          else navigate({ to: "/portfolio", hash: "order-ticket" });
         }}
         comparisonPoints={connected ? liveUniverse : viewUniverse(day)}
-      />
-      <WatchlistOrderDialog
-        item={selectedItem}
-        quote={selectedQuote}
-        prices={Object.fromEntries(
-          Object.entries(market.data.items).map(([code, q]) => [code, q.price]),
-        )}
-        open={orderOpen}
-        onOpenChange={setOrderOpen}
-        initialQuadrant={chosen ? QUADRANTS[quadrantIndex(chosen)] : undefined}
       />
       {points.length ? (
         <div className="overflow-x-auto">

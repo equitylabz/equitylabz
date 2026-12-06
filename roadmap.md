@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Route Radar Add to Portfolio directly to the selected ticker's Portfolio order ticket; signed-in BHP handoff, scroll target and safeguards verified; 23 tests passed
+- [x] Bright white Get Started running ticker strip with individually coloured tickers; white background and colours verified at 885px
 - [x] Simplify Radar ticker cards to Watchlist, Portfolio and Compare; signed-in saved-state readback, BHP/CSL comparison, guarded queued-order readback and phone layout verified; 34 tests passed
 - [x] Remove duplicate Radar momentum boxes under time controls and all bubble trails; absolute selected-window percentage sizing verified on signed-in Radar, ticker inspection and phone layout; 24 tests passed
 - [x] Conviction Radar: timeframe/size controls, drag-and-return bubbles, quadrant filters and review drawer; keep Top 40/eight teaching groups, add 11-sector lens and labelled ASX 100 study basket, no Coach
