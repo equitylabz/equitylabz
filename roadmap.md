@@ -1,4 +1,7 @@
 # Roadmap
+- [ ] Audit and repair all five n8n feeds: full simulation universe, valid closes, prices, volume and financial fields
+- [ ] Connect company-card financials, attributable news and announcements; unavailable data must stay honest
+- [ ] Verify feed-to-page readback and practice order flow; preserve simulated next-close execution
 - [x] Accept Watchlist prices without news; 11 tests passed, signed-in NST real close and uncovered ticker sample labels verified
 - [x] Provide n8n prompt for verified dated headlines without fabricated news
 - [x] Watchlist discovery redesign: 64 companies + 32 ETFs, combined search/filters, accessible charts and category folders
