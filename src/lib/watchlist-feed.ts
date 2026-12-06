@@ -1,5 +1,6 @@
 import { quote, sampleVolume } from "./demo-market";
 import { portfolioCloseLabel } from "./portfolio";
+import { isFinancials, isAnnouncement, type MarketFinancials, type CompanyAnnouncement } from "./market-evidence";
 import {
   WATCHLIST_CLOSE,
   WATCHLIST_ITEMS,
@@ -8,7 +9,7 @@ import {
   type WatchlistRange,
 } from "./watchlist-data";
 
-export type WatchlistNews = { date: string; headline: string; why: string };
+export type WatchlistNews = { date: string; headline: string; why: string; source?: string; url?: string };
 export type WatchlistFeedItem = {
   price: number;
   change: number;
@@ -16,6 +17,9 @@ export type WatchlistFeedItem = {
   volumeShares: number;
   history: Record<WatchlistRange, { label: string; price: number }[]>;
   news?: WatchlistNews | null;
+  financials?: MarketFinancials | null;
+  announcements?: CompanyAnnouncement[];
+  closeDate?: string;
 };
 export type WatchlistFeed = {
   closeDate: string;
@@ -84,7 +88,9 @@ function isFeedItem(value: unknown): value is WatchlistFeedItem {
     isNumber(item.relativeVolume) && item.relativeVolume >= 0 &&
     isNumber(item.volumeShares) && item.volumeShares >= 0 && isHistory(item.history) &&
     (item.news == null || (typeof item.news.date === "string" && typeof item.news.headline === "string" &&
-    typeof item.news.why === "string"));
+    typeof item.news.why === "string")) &&
+    (item.financials == null || isFinancials(item.financials)) &&
+    (item.announcements === undefined || (Array.isArray(item.announcements) && item.announcements.every(isAnnouncement)));
 }
 export function isWatchlistFeed(value: unknown): value is WatchlistFeed {
   if (!value || typeof value !== "object") return false;

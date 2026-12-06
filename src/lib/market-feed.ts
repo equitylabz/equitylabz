@@ -7,6 +7,7 @@ export const SAMPLE_MACRO = { brent: 96.12, gold: 3593, audusd: 0.6637 };
 
 export type Mover = { code: string; name: string; price: number; change: number };
 export type IndexFeed = {
+  closeDate?: string;
   level: number;
   points: number;
   change: number;
@@ -15,8 +16,9 @@ export type IndexFeed = {
   story: string;
 };
 export type SectorLine = { name: string; change: number };
-export type SectorFeed = { leading: SectorLine[]; cooling: SectorLine[]; rising: number; total: number };
+export type SectorFeed = { closeDate?: string; leading: SectorLine[]; cooling: SectorLine[]; rising: number; total: number };
 export type PulseFeed = {
+  closeDate?: string;
   vibe: number;
   intro: string;
   close: string;
@@ -135,13 +137,15 @@ export const closeLabel = (day: number) => {
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 export function isIndexFeed(v: unknown): v is IndexFeed {
   const o = v as IndexFeed;
-  return !!o && isNum(o.level) && isNum(o.points) && isNum(o.change) && Array.isArray(o.series) && typeof o.story === "string";
+  return !!o && isNum(o.level) && isNum(o.points) && isNum(o.change) && isNum(o.streak) && Array.isArray(o.series) && o.series.length >= 2 && o.series.every(isNum) && typeof o.story === "string";
 }
 export function isSectorFeed(v: unknown): v is SectorFeed {
   const o = v as SectorFeed;
-  return !!o && Array.isArray(o.leading) && Array.isArray(o.cooling);
+  const line = (v: unknown) => !!v && typeof v === "object" && typeof (v as SectorLine).name === "string" && isNum((v as SectorLine).change);
+  return !!o && Array.isArray(o.leading) && Array.isArray(o.cooling) && o.leading.every(line) && o.cooling.every(line) && isNum(o.rising) && isNum(o.total) && o.rising >= 0 && o.rising <= o.total;
 }
 export function isPulseFeed(v: unknown): v is PulseFeed {
   const o = v as PulseFeed;
-  return !!o && isNum(o.vibe) && Array.isArray(o.questions) && typeof o.watch === "string";
+  return !!o && isNum(o.vibe) && o.vibe >= 1 && o.vibe <= 10 && Array.isArray(o.questions) && o.questions.length === 3 && o.questions.every(q => typeof q === "string") &&
+    [o.intro, o.close, o.rotation, o.wider, o.bigStory, o.watch].every(v => typeof v === "string") && Array.isArray(o.drivers) && o.drivers.every(v => typeof v === "string");
 }
