@@ -12,17 +12,20 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+  Sheet as Dialog,
+  SheetContent as DialogContent,
+  SheetHeader as DialogHeader,
+  SheetTitle as DialogTitle,
+  SheetDescription as DialogDescription,
+} from "@/components/ui/sheet";
 import { money, sessionLabel } from "@/lib/demo-market";
 import { quadrantIndex, QUADRANT_STYLE, viewHistory } from "@/lib/radar-view-data";
 import type { RadarPoint } from "@/lib/demo-radar";
 import type { WatchlistFeedItem } from "@/lib/watchlist-feed";
 import type { FeedSource } from "@/lib/portfolio";
+import { radarNarrative, guardrailPreview } from "@/lib/conviction-radar";
+import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
+import { viewQuote } from "@/lib/radar-view-data";
 import { CompanyEvidence } from "./CompanyEvidence";
 import { WatchlistChart } from "./WatchlistChart";
 
@@ -38,6 +41,8 @@ type Props = {
   source: FeedSource;
   closeDate: string;
   quote?: WatchlistFeedItem | undefined;
+  holdingValues?: Record<string, number> | undefined;
+  cash: number;
   sinceBuy: number | undefined;
   onWatchlist: () => void;
   onTrade: () => void;
@@ -51,15 +56,34 @@ export function RadarInformation(props: Props) {
   const index = quadrantIndex(p);
   const q = QUADRANT_STYLE[index];
   if (!q) return null;
+  const instrument = WATCHLIST_ITEMS.find((item) => item.code === p.code);
+  const financials = props.quote?.financials;
+  const cap =
+    props.source === "sample"
+      ? (viewQuote(p.code, p.day)?.sampleCapBn ?? 0) * 1e9
+      : financials?.marketCap;
+  const preview = props.holdingValues
+    ? guardrailPreview(p.code, instrument?.etf ?? false, props.holdingValues, props.cash)
+    : undefined;
   const newsQuery = encodeURIComponent(`"${p.name}" ASX ${p.code}`);
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
-        className={`radar-${q.key} radar-information max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-lg p-5 sm:p-6`}
+        className={`radar-${q.key} radar-information flex h-dvh w-full flex-col gap-5 overflow-y-auto p-5 sm:w-[540px] sm:max-w-[540px] sm:p-6`}
       >
         <DialogHeader className="text-left pr-6">
-          <div className="flex items-center gap-3">
+          <p className="text-xs font-bold uppercase text-muted-foreground">
+            Pre-purchase review · virtual money only
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
             <DialogTitle className="text-3xl font-bold">{p.code}</DialogTitle>
+            <span className="rounded border px-2 py-1 text-xs font-semibold">
+              {instrument?.core
+                ? "CORE ETF"
+                : instrument?.etf
+                  ? "SATELLITE ETF"
+                  : "CLASSROOM COMPANY"}
+            </span>
             {props.held ? (
               <span className="flex items-center gap-1 text-xs text-primary">
                 <BriefcaseBusiness className="size-3" />
@@ -79,7 +103,10 @@ export function RadarInformation(props: Props) {
             {String(index + 1).padStart(2, "0")} · {q.name}
           </p>
           <p className="text-xs text-muted-foreground">
-            {props.source === "sample" ? "Fictional close" : `${props.source.toUpperCase()} end-of-day close`} · {props.closeDate}
+            {props.source === "sample"
+              ? "Fictional close"
+              : `${props.source.toUpperCase()} end-of-day close`}{" "}
+            · {props.closeDate}
           </p>
         </DialogHeader>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 sm:grid-cols-4">
@@ -96,18 +123,102 @@ export function RadarInformation(props: Props) {
           ))}
         </dl>
         <section className="space-y-2">
-          <h3 className="font-bold">Why this quadrant?</h3>
+          <h3 className="font-bold">Across the timeframes</h3>
+          <p className="text-sm leading-relaxed">
+            {radarNarrative(p, props.source !== "sample", props.quote)}
+          </p>
+          <h3 className="pt-2 font-bold">Why this quadrant?</h3>
           <p className="text-sm">
             {p.code} {p.change === 0 ? "was unchanged" : p.change > 0 ? "rose" : "fell"}{" "}
             {percent(p.change)} with {p.volume.toFixed(2)}× its usual trading volume.{" "}
             {q.description}.
           </p>
           <p className="text-sm text-muted-foreground">
-            Usual volume: {Math.round(p.averageShares).toLocaleString("en-AU")} shares{props.source !== "sample" && !props.quote?.averageVolumeShares ? " (estimated from supplied relative volume)" : ""}, averaged over the prior
-            20 {props.source === "sample" ? "sample " : ""}closes. Above 1× is busier than usual; below 1× is quieter.
+            Usual volume: {Math.round(p.averageShares).toLocaleString("en-AU")} shares
+            {props.source !== "sample" && !props.quote?.averageVolumeShares
+              ? " (estimated from supplied relative volume)"
+              : ""}
+            , averaged over the prior 20 {props.source === "sample" ? "sample " : ""}closes. Above
+            1× is busier than usual; below 1× is quieter.
           </p>
         </section>
-        {p.price > 0 ? props.source !== "sample" && props.quote ? <section className="border-y py-4"><h3 className="mb-3 font-bold">Connected closing-price history</h3><WatchlistChart code={p.code} item={props.quote} /><p className="mt-2 text-xs text-muted-foreground">Daily share-volume history was not supplied; no sample volume bars are substituted.</p></section> : props.source === "sample" ? <StockPriceChart key={p.code} point={p} /> : null : null}
+        <dl className="grid grid-cols-2 gap-4 border-y py-4 text-sm">
+          {[
+            ["Sector · classroom classification", p.sector],
+            [
+              props.source === "sample" ? "Fictional market cap" : "Market cap",
+              cap ? money(cap) : "Not supplied",
+            ],
+            [
+              props.source === "sample" ? "Sample P/E" : "P/E ratio",
+              props.source === "sample"
+                ? (instrument?.pe?.toFixed(1) ?? "Not supplied")
+                : (financials?.trailingPE?.toFixed(1) ?? "Not supplied"),
+            ],
+            [
+              props.source === "sample" ? "Sample dividend yield" : "Dividend yield",
+              props.source === "sample"
+                ? instrument?.dividendYield == null
+                  ? "Not supplied"
+                  : `${instrument.dividendYield.toFixed(2)}%`
+                : financials?.dividendYield == null
+                  ? "Not supplied"
+                  : `${financials.dividendYield.toFixed(2)}%`,
+            ],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-1 font-semibold">{value}</dd>
+            </div>
+          ))}
+          {financials && props.source !== "sample" ? (
+            <div className="col-span-2 text-xs text-muted-foreground">
+              {financials.source} · as of {financials.asOf}
+            </div>
+          ) : null}
+        </dl>
+        <section className="space-y-2 border-l-2 border-primary bg-secondary p-3">
+          <h3 className="font-bold">What if you added $1,000?</h3>
+          {preview ? (
+            <>
+              <p className={`text-sm ${preview.capMet ? "text-primary" : "text-destructive"}`}>
+                {instrument?.etf
+                  ? "ETF · single-company cap does not apply"
+                  : `${p.code}: ${preview.companyWeight.toFixed(1)}% after adding · ${preview.capMet ? "within" : "above"} 20% company cap`}
+              </p>
+              <p className="text-sm">
+                Broad Core ETFs: {preview.coreWeight.toFixed(1)}% ·{" "}
+                {preview.coreMet ? "40% target met" : "below gentle 40% target"}
+              </p>
+              <p
+                className={`text-xs ${preview.cashMet ? "text-muted-foreground" : "text-destructive"}`}
+              >
+                {preview.cashMet
+                  ? "Enough virtual cash for the hypothetical position."
+                  : "Not enough virtual cash for this hypothetical position."}{" "}
+                No order is placed; whole-unit pricing and queued orders are checked in the ticket.
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Some holding prices are unavailable. Portfolio exposure cannot be calculated without
+              substituting sample prices.
+            </p>
+          )}
+        </section>
+        {p.price > 0 ? (
+          props.source !== "sample" && props.quote ? (
+            <section className="border-y py-4">
+              <h3 className="mb-3 font-bold">Connected closing-price history</h3>
+              <WatchlistChart code={p.code} item={props.quote} />
+              <p className="mt-2 text-xs text-muted-foreground">
+                Daily share-volume history was not supplied; no sample volume bars are substituted.
+              </p>
+            </section>
+          ) : props.source === "sample" ? (
+            <StockPriceChart key={p.code} point={p} />
+          ) : null
+        ) : null}
         <section className="radar-learning-note border-l-2 p-3">
           <h3 className="quadrant-ink font-bold">Pause & investigate</h3>
           <p className="mt-1 text-sm">{q.question}</p>
@@ -130,7 +241,7 @@ export function RadarInformation(props: Props) {
                 {props.saved ? "Remove from watchlist" : "Add to watchlist"}
               </Button>
               <Button disabled={!props.ready || !props.currentSession} onClick={props.onTrade}>
-                Practice decision
+                Open simulated order ticket
                 <ArrowRight />
               </Button>
               {p.price > 0 ? (
@@ -167,42 +278,46 @@ export function RadarInformation(props: Props) {
             </Button>
           </div>
         </div>
-        {props.source !== "sample" ? <CompanyEvidence code={p.code} quote={props.quote} source={props.source} /> : <section className="space-y-3 border-t pt-4">
-          <h3 className="flex items-center gap-2 font-bold">
-            <Newspaper className="size-4 quadrant-ink" />
-            News & company disclosures
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            No news feed is connected. These links search real, current sources; they do not explain
-            or validate this fictional close.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline">
-              <a
-                href={`https://news.google.com/search?q=${newsQuery}&hl=en-AU&gl=AU&ceid=AU%3Aen`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {p.code} related news
-                <ExternalLink />
-              </a>
-            </Button>
-            <Button asChild variant="ghost">
-              <a
-                href={`https://www.google.com/search?q=${encodeURIComponent(`site:asx.com.au ${p.code} ${p.name} announcements`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ASX announcements
-                <ExternalLink />
-              </a>
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Check the publication date, source and company identity. A headline is not a reason to
-            trade.
-          </p>
-        </section>}
+        {props.source !== "sample" ? (
+          <CompanyEvidence code={p.code} quote={props.quote} source={props.source} />
+        ) : (
+          <section className="space-y-3 border-t pt-4">
+            <h3 className="flex items-center gap-2 font-bold">
+              <Newspaper className="size-4 quadrant-ink" />
+              News & company disclosures
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              No news feed is connected. These links search real, current sources; they do not
+              explain or validate this fictional close.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <a
+                  href={`https://news.google.com/search?q=${newsQuery}&hl=en-AU&gl=AU&ceid=AU%3Aen`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {p.code} related news
+                  <ExternalLink />
+                </a>
+              </Button>
+              <Button asChild variant="ghost">
+                <a
+                  href={`https://www.google.com/search?q=${encodeURIComponent(`site:asx.com.au ${p.code} ${p.name} announcements`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ASX announcements
+                  <ExternalLink />
+                </a>
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Check the publication date, source and company identity. A headline is not a reason to
+              trade.
+            </p>
+          </section>
+        )}
       </DialogContent>
     </Dialog>
   );

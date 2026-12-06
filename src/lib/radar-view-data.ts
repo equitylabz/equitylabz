@@ -1,4 +1,4 @@
-import { RADAR_INSTRUMENTS } from "./demo-market";
+import { RADAR_INSTRUMENTS, quote, sampleVolume } from "./demo-market";
 import { radarQuote, pointHistory, type RadarPoint } from "./demo-radar";
 
 // Presentation-only universe: these figures are fictional, not market-cap research.
@@ -55,7 +55,18 @@ export function viewQuote(code: string, day: number): ViewPoint | undefined {
   const item = catalog.find((p) => p.code === code);
   const original = radarQuote(code, day);
   if (original) return { ...original, sampleCapBn: item?.sampleCapBn ?? 0 };
-  if (!item) return undefined;
+  if (!item) {
+    const instrument = quote(code, day);
+    const volume = sampleVolume(code, day);
+    if (!instrument || !volume) return undefined;
+    return {
+      ...instrument,
+      ...volume,
+      day,
+      tradedValue: instrument.price * volume.shares,
+      sampleCapBn: 0,
+    };
+  }
   const seed = item.rank * 7 + item.sectorIndex * 13;
   const price = Number(((8 + seed * 0.83) * (1 + Math.sin(day * 0.31 + seed) * 0.03)).toFixed(2));
   const change = Number((Math.sin(seed + day * 1.7) * 2.9).toFixed(2));
@@ -99,28 +110,28 @@ export function viewHistory(point: RadarPoint, count: number) {
 export const QUADRANT_STYLE = [
   {
     key: "expansion",
-    name: "Expansion",
+    name: "High-Conviction Expansion",
     description: "Rising price · above-usual volume",
     question:
       "What evidence explains the stronger participation? Higher activity does not promise a continued rise.",
   },
   {
     key: "drift",
-    name: "Drift",
+    name: "Steady Uptrend",
     description: "Rising price · below-usual volume",
     question:
       "Is the move broadly supported? Compare recent closes, disclosures and the sector before drawing a conclusion.",
   },
   {
     key: "consolidation",
-    name: "Consolidation",
+    name: "Orderly Consolidation",
     description: "Falling price · below-usual volume",
     question:
       "Is this a pause or a broader decline? Lower activity alone does not establish a stable price floor.",
   },
   {
     key: "pressure",
-    name: "Selling pressure",
+    name: "Heavy Selling Pressure",
     description: "Falling price · above-usual volume",
     question:
       "What company or market evidence explains the decline? Activity cannot reveal each trader’s motives.",

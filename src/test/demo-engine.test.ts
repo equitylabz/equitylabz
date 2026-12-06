@@ -138,7 +138,7 @@ describe("Classroom demo rules", () => {
   });
   it("describes price and volume using the four quadrants", () => {
     expect(quadrant(1, 1.6)).toBe("High-Conviction Expansion");
-    expect(quadrant(1, 0.8)).toBe("Low-Volume Drift");
+    expect(quadrant(1, 0.8)).toBe("Steady Uptrend");
     expect(quadrant(-1, 0.8)).toBe("Orderly Consolidation");
     expect(quadrant(-1, 1.6)).toBe("Heavy Selling Pressure");
   });

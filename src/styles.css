@@ -220,6 +220,13 @@
 .quadrant-bar {
   background: var(--quadrant-color);
 }
+.radar-held-ring {
+  filter: drop-shadow(0 0 3px var(--primary));
+}
+.radar-bubble {
+  transition: transform 550ms ease, opacity 250ms ease;
+}
+.radar-drag-layer { transform-box: view-box; }
 .radar-bubble circle {
   transition: stroke-width 180ms;
 }
@@ -243,16 +250,17 @@
 }
 @keyframes radar-breathe {
   from {
-    transform: scale(0.96) translate(-2px, -2px);
+    transform: translate(-1px, -1px);
   }
   to {
-    transform: scale(1.03) translate(2px, 2px);
+    transform: translate(1px, 1px);
   }
 }
 .radar-paused .radar-bubble-motion {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
+  .radar-bubble { transition: none; }
   .radar-bubble-motion {
     animation: none;
   }

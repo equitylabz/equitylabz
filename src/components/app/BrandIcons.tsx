@@ -44,7 +44,7 @@ export function TierMedallion({ tier, size = 48 }: { tier: number; size?: number
 
 const QUADRANT_PILL = [
   { label: "High-Conviction Expansion", arrow: "↗", cls: "radar-expansion" },
-  { label: "Low-Volume Drift", arrow: "↖", cls: "radar-drift" },
+  { label: "Steady Uptrend", arrow: "↖", cls: "radar-drift" },
   { label: "Orderly Consolidation", arrow: "↙", cls: "radar-consolidation" },
   { label: "Heavy Selling Pressure", arrow: "↘", cls: "radar-pressure" },
 ] as const;

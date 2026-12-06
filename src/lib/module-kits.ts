@@ -233,7 +233,7 @@ export const MODULE_KITS: Record<number, ModuleKit> = {
     slides: [
       { title: "Price change", points: ["Today's close compared with the previous close", "Describes what happened, not why"] },
       { title: "Relative volume (RVOL)", points: ["Shares traded ÷ recent average", "1.0× is average; 1.6× is above average"] },
-      { title: "The four quadrants", points: ["Expansion: price up, volume up", "Drift: price up, volume down", "Selling pressure: price down, volume up", "Consolidation: price down, volume down"] },
+      { title: "The four quadrants", points: ["Expansion: price up, volume up", "Steady Uptrend: price up, volume down", "Selling pressure: price down, volume up", "Consolidation: price down, volume down"] },
       { title: "A quadrant is a question", points: ["Ask what other evidence you need", "No quadrant tells you what happens next"] },
       { title: "Writing a thesis", points: ["Observation + evidence + uncertainty + review date", "Revisit after three closes"] },
     ],
@@ -247,7 +247,7 @@ export const MODULE_KITS: Record<number, ModuleKit> = {
       product: "Detective sheet and one practice order with a recorded thesis",
     },
     assessment: [
-      q("Price up 1.2% with RVOL 1.5×. Which quadrant?", ["High-Conviction Expansion", "Low-Volume Drift", "Heavy Selling Pressure"], 0, "Rising price with above-average volume."),
+      q("Price up 1.2% with RVOL 1.5×. Which quadrant?", ["High-Conviction Expansion", "Steady Uptrend", "Heavy Selling Pressure"], 0, "Rising price with above-average volume."),
       q("Price down 0.8% with RVOL 0.6×. Which quadrant?", ["Heavy Selling Pressure", "Orderly Consolidation", "High-Conviction Expansion"], 1, "Falling price with below-average volume."),
       q("RVOL of 2.0× means…", ["the price doubled", "twice the recent average volume traded", "half of investors sold"], 1, "RVOL compares volume with a recent average."),
       q("What does a quadrant tell you about tomorrow?", ["The direction of the price", "Nothing certain; it describes today", "That volume will rise"], 1, "The Radar describes, never predicts."),

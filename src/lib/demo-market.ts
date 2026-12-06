@@ -56,7 +56,7 @@ export const SECTORS = [
 
 export const QUADRANTS = [
   "High-Conviction Expansion",
-  "Low-Volume Drift",
+  "Steady Uptrend",
   "Orderly Consolidation",
   "Heavy Selling Pressure",
 ] as const;
