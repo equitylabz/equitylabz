@@ -2,7 +2,7 @@ import { useId, useMemo, useRef } from "react";
 import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from "d3-force";
 import { type RadarPoint } from "@/lib/demo-radar";
 import { quadrantIndex, QUADRANT_STYLE } from "@/lib/radar-view-data";
-import { radarRadius, isRadarDrag, type RadarSize, type RadarWindow } from "@/lib/conviction-radar";
+import { radarRadius, isRadarDrag, type RadarWindow } from "@/lib/conviction-radar";
 
 type Props = {
   points: RadarPoint[];
@@ -10,8 +10,6 @@ type Props = {
   onSelect: (code: string) => void;
   held?: string[];
   moving?: boolean;
-  sizeBy?: RadarSize;
-  sizeValues?: Record<string, number | undefined>;
   window?: RadarWindow;
 };
 type Node = SimulationNodeDatum & {
@@ -29,8 +27,6 @@ export function RadarChart({
   onSelect,
   held = [],
   moving = true,
-  sizeBy = "cap",
-  sizeValues = {},
   window = "1D",
 }: Props) {
   const id = useId().replace(/:/g, "");
@@ -41,7 +37,7 @@ export function RadarChart({
   const volumeX = (value: number) =>
     value <= 1 ? 70 + value * 332 : 402 + ((value - 1) / (volumeExtent - 1)) * 498;
   const nodes = useMemo(() => {
-    const maxSize = Math.max(...Object.values(sizeValues).map((value) => value ?? 0), 0);
+    const maxMovement = Math.max(...points.map((point) => Math.abs(point.change)), 0);
     const data: Node[] = points.map((point) => {
       const anchorX =
         point.volume <= 1
@@ -54,7 +50,7 @@ export function RadarChart({
         anchorY,
         x: anchorX,
         y: anchorY,
-        r: radarRadius(sizeBy, sizeValues[point.code], maxSize),
+        r: radarRadius(point.change, maxMovement),
         quadrant: quadrantIndex(point),
       };
     });
@@ -79,7 +75,7 @@ export function RadarChart({
       }
     }
     return data;
-  }, [points, sizeBy, sizeValues, priceExtent, volumeExtent, split]);
+  }, [points, priceExtent, volumeExtent, split]);
 
   return (
     <div className={`overflow-x-auto rounded-lg border bg-card ${moving ? "" : "radar-paused"}`}>
@@ -165,20 +161,6 @@ export function RadarChart({
               </text>
             ))}
         </g>
-        {nodes.map((node) => {
-          const q = QUADRANT_STYLE[node.quadrant];
-          if (!q) return null;
-          return (
-            <g key={node.point.code} opacity={selected && node.point.code !== selected ? 0.25 : 1}>
-              <path
-                d={`M${node.anchorX} ${node.anchorY}L${node.x ?? 0} ${node.y ?? 0}`}
-                stroke={`var(--radar-${q.key})`}
-                opacity="0.25"
-              />
-              <circle cx={node.anchorX} cy={node.anchorY} r="2.5" fill={`var(--radar-${q.key})`} />
-            </g>
-          );
-        })}
         {[...nodes]
           .sort((a, b) => Number(a.point.code === selected) - Number(b.point.code === selected))
           .map((node) => {

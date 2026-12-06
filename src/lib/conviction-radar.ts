@@ -5,7 +5,6 @@ import { isCoreEtf } from "./watchlist-data";
 
 export const RADAR_WINDOWS = ["1D", "1W", "1M", "1Y"] as const;
 export type RadarWindow = (typeof RADAR_WINDOWS)[number];
-export type RadarSize = "cap" | "weight" | "volume";
 const windows = { "1D": 1, "1W": 5, "1M": 21, "1Y": 252 };
 const ranges = { "1W": "week", "1M": "month", "1Y": "year" } as const;
 
@@ -46,10 +45,13 @@ export function windowObservation(
   };
 }
 
-export function radarRadius(mode: RadarSize, value: number | undefined, maximum: number) {
-  if (value === undefined || value <= 0 || maximum <= 0) return 38;
-  const ratio = Math.min(value / maximum, 1);
-  return 38 + 18 * (mode === "volume" ? Math.log1p(ratio * 9) / Math.log(10) : Math.sqrt(ratio));
+// Use absolute percentage movement: equal rises and falls have equal bubble sizes.
+// A minimum radius preserves ticker readability; area grows with movement magnitude.
+export function radarRadius(change: number, maximumMovement: number) {
+  if (!Number.isFinite(change) || !Number.isFinite(maximumMovement) || maximumMovement <= 0)
+    return 38;
+  const ratio = Math.min(Math.abs(change) / maximumMovement, 1);
+  return Math.sqrt(38 ** 2 + (56 ** 2 - 38 ** 2) * ratio);
 }
 export const isRadarDrag = (distance: number) => distance >= 6;
 

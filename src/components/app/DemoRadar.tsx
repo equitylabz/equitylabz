@@ -54,10 +54,9 @@ import {
   RADAR_WINDOWS,
   windowObservation,
   type RadarWindow,
-  type RadarSize,
 } from "@/lib/conviction-radar";
 import { WATCHLIST_ITEMS, isCoreEtf } from "@/lib/watchlist-data";
-import { momentumGroups, quadrantIndex } from "@/lib/radar-view-data";
+import { quadrantIndex } from "@/lib/radar-view-data";
 import { WatchlistOrderDialog } from "./WatchlistOrderDialog";
 import { sourceLabel, averageBuyPrice } from "@/lib/portfolio";
 
@@ -82,8 +81,6 @@ export function RadarDemo() {
   const [sector, setSector] = useState<string>("Financials");
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
-  const [sizeBy, setSizeBy] = useState<RadarSize>("cap");
-  const [quadrantFilter, setQuadrantFilter] = useState<number | null>(null);
   const [gicsSector, setGicsSector] = useState("");
   const [orderOpen, setOrderOpen] = useState(false);
   const day = replay ?? state.day;
@@ -167,11 +164,7 @@ export function RadarDemo() {
     const observation = windowObservation(p, window, connected, market.data.items[p.code]);
     return observation ? [observation.point] : [];
   });
-  const points =
-    quadrantFilter === null
-      ? windowPoints
-      : windowPoints.filter((p) => quadrantIndex(p) === quadrantFilter);
-  const groups = momentumGroups(windowPoints);
+  const points = windowPoints;
   const chosen = basePoints.find((p) => p.code === selected) ?? basePoints[0];
   const isInstrument = chosen ? INSTRUMENTS.some((p) => p.code === chosen.code) : false;
   const holdingPrices = Object.fromEntries(
@@ -184,23 +177,6 @@ export function RadarDemo() {
     held.map((code) => [code, (holdingPrices[code] ?? 0) * (state.holdings[code] ?? 0)]),
   );
   const completeHoldings = held.every((code) => holdingPrices[code] !== undefined);
-  const equity = state.cash + Object.values(holdingValues).reduce((a, b) => a + b, 0);
-  const sizeValues = Object.fromEntries(
-    points.map((p) => [
-      p.code,
-      sizeBy === "volume"
-        ? p.volume
-        : sizeBy === "weight"
-          ? equity > 0 && completeHoldings
-            ? ((holdingValues[p.code] ?? 0) / equity) * 100
-            : 0
-          : connected
-            ? (market.data.items[p.code]?.financials?.marketCap ?? undefined)
-            : (viewQuote(p.code, day)?.sampleCapBn ??
-                WATCHLIST_ITEMS.find((i) => i.code === p.code)?.marketCapBn ??
-                0) * 1e9,
-    ]),
-  );
   const selectedItem = WATCHLIST_ITEMS.find((p) => p.code === chosen?.code) ?? null;
   const selectedQuote = chosen
     ? connected
@@ -230,7 +206,6 @@ export function RadarDemo() {
     setInformationOpen(false);
     setMode(next);
     setSelected("");
-    setQuadrantFilter(null);
   }
   function toggleWatchlist() {
     if (!chosen) return;
@@ -512,29 +487,13 @@ export function RadarDemo() {
                 key={value}
                 variant={window === value ? "default" : "outline"}
                 aria-pressed={window === value}
-                onClick={() => {
-                  setWindow(value);
-                  setQuadrantFilter(null);
-                }}
+                onClick={() => setWindow(value)}
               >
                 {value}
               </Button>
             ))}
           </div>
           <div className="flex items-center gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="radar-size">Size by</Label>
-              <select
-                id="radar-size"
-                value={sizeBy}
-                onChange={(e) => setSizeBy(e.target.value as RadarSize)}
-                className="h-10 rounded-md border bg-card px-3 text-sm"
-              >
-                <option value="cap">Market Cap</option>
-                <option value="weight">My Portfolio Weight</option>
-                <option value="volume">Relative Volume</option>
-              </select>
-            </div>
             <Button
               variant="outline"
               size="icon"
@@ -546,49 +505,17 @@ export function RadarDemo() {
             </Button>
           </div>
         </div>
-        <div
-          className="grid grid-cols-2 gap-2 lg:grid-cols-4"
-          role="group"
-          aria-label="Filter Radar quadrant"
-        >
-          {groups.map((group, index) => (
-            <Button
-              key={group.key}
-              variant="outline"
-              aria-pressed={quadrantFilter === index}
-              data-active={quadrantFilter === index}
-              className={`radar-${group.key} momentum-card h-auto min-h-24 items-start whitespace-normal p-3 text-left`}
-              onClick={() => setQuadrantFilter((old) => (old === index ? null : index))}
-            >
-              <span className="flex w-full flex-col gap-2">
-                <span className="quadrant-ink text-xs font-bold">{group.name}</span>
-                <span className="flex items-baseline justify-between">
-                  <span className="text-2xl font-bold">{group.count}</span>
-                  <span className="text-xs">{group.percentage.toFixed(0)}%</span>
-                </span>
-              </span>
-            </Button>
-          ))}
-        </div>
         <p className="text-xs text-muted-foreground">
           {connected && window !== "1D"
             ? `${window} supplied price window × last-close relative volume. Window-volume history is unavailable; this is not a multi-window conviction signal. ${basePoints.length - windowPoints.length} tickers lack sufficient dated history.`
             : `${window} price direction × ${window === "1D" ? "last-close" : "sample window-average"} participation.`}{" "}
-          {sizeBy === "cap"
-            ? connected
-              ? "Market caps not supplied use equal minimum sizes; ETF assets are not company market caps."
-              : "Market-cap sizes are fictional; ETFs use a minimum size."
-            : sizeBy === "weight"
-              ? "Holding rings mark current ownership; sizes show virtual allocation."
-              : "Sizes show relative trading activity, not investor identity."}
+
         </p>
       </section>
       {points.length ? (
         <RadarChart
           points={points}
           selected={informationOpen ? selected : ""}
-          sizeBy={sizeBy}
-          sizeValues={sizeValues}
           window={window}
           onSelect={inspect}
           held={held}
@@ -608,9 +535,7 @@ export function RadarDemo() {
               ? "Try another company name or sector."
               : window !== "1D"
                 ? "No sufficient dated price history for this window. Choose 1D to inspect the last close."
-                : quadrantFilter !== null
-                  ? "No tickers in this quadrant. Select the quadrant again to clear the filter."
-                  : "Add companies to your watchlist, or explore the sample Top 40 before forming a thesis."}
+                : "Add companies to your watchlist, or explore the sample Top 40 before forming a thesis."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
