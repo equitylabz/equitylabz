@@ -5,6 +5,7 @@ import {
   holdingRows,
   portfolioHistory,
   portfolioMetrics,
+  positionsMarketValue,
   readinessMessage,
   samplePortfolioFeed,
   samplePortfolioState,
@@ -20,6 +21,40 @@ const validDraft: Pick<Order, "code" | "quantity" | "side" | "thesis" | "quadran
 };
 
 describe("Portfolio redesign calculations", () => {
+  it("totals market value and cost-weighted return since bought, excluding cash", () => {
+    const state = samplePortfolioState();
+    const result = positionsMarketValue(holdingRows(state, samplePortfolioFeed(0)));
+    expect(result.value).toBeCloseTo(6564.4, 2);
+    expect(result.cost).toBeCloseTo(6082, 2);
+    expect(result.gain).toBeCloseTo(482.4, 2);
+    expect(result.gainPercent).toBeCloseTo(482.4 / 6082 * 100, 5);
+  });
+  it("uses remaining purchase lots after a partial sale and can show a loss", () => {
+    const state = initialDemo();
+    state.holdings = { BHP: 15 };
+    state.orders = [
+      { ...validDraft, id: "buy-1", quantity: 10, placedDay: 0, status: "filled", fillPrice: 10 },
+      { ...validDraft, id: "buy-2", quantity: 10, placedDay: 0, status: "filled", fillPrice: 20 },
+      { ...validDraft, id: "sell", side: "sell", quantity: 5, placedDay: 1, status: "filled", fillPrice: 30 },
+      { ...validDraft, id: "pending", quantity: 100, placedDay: 2, status: "pending" },
+    ];
+    const feed = samplePortfolioFeed(0);
+    feed.quotes["BHP"] = { price: 15, change: 0 };
+    const result = positionsMarketValue(holdingRows(state, feed));
+    expect(result.value).toBe(225);
+    expect(result.cost).toBeCloseTo(250, 5);
+    expect(result.gain).toBeCloseTo(-25, 5);
+    expect(result.gainPercent).toBeCloseTo(-10, 5);
+  });
+  it("does not invent purchase returns for empty or missing-cost positions", () => {
+    expect(positionsMarketValue([])).toEqual({ value: 0, cost: undefined, gain: undefined, gainPercent: undefined });
+    const state = samplePortfolioState();
+    state.orders = state.orders.filter((order) => order.code !== "CSL");
+    const result = positionsMarketValue(holdingRows(state, samplePortfolioFeed(0)));
+    expect(result.value).toBeCloseTo(6564.4, 2);
+    expect(result.gain).toBeUndefined();
+    expect(result.gainPercent).toBeUndefined();
+  });
   it("keeps the guided sample value, cash, quantities and total profit exactly consistent", () => {
     const state = samplePortfolioState();
     const feed = samplePortfolioFeed(0);

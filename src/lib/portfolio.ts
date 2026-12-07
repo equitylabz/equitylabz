@@ -164,6 +164,19 @@ export function holdingRows(state: DemoState, feed: PortfolioFeed): HoldingRow[]
     });
 }
 
+export function positionsMarketValue(rows: HoldingRow[]) {
+  const value = rows.reduce((sum, row) => sum + row.value, 0);
+  const costAvailable = rows.length > 0 && rows.every((row) => row.buyPrice !== undefined);
+  const cost = costAvailable
+    ? rows.reduce((sum, row) => sum + (row.buyPrice ?? 0) * row.shares, 0)
+    : undefined;
+  const gain = cost === undefined ? undefined : value - cost;
+  const gainPercent = cost === undefined || cost <= 0 || gain === undefined
+    ? undefined
+    : (gain / cost) * 100;
+  return { value, cost, gain, gainPercent };
+}
+
 export function portfolioMetrics(state: DemoState, feed: PortfolioFeed) {
   const invested = Object.entries(state.holdings).reduce(
     (sum, [code, shares]) =>
