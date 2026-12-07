@@ -32,7 +32,7 @@ export function MarketTicker({ className = "" }: { className?: string }) {
     `Close ${market.data.closeDate}`,
   ];
   return (
-    <section aria-label="Market ticker" className={`flex min-w-0 items-center gap-1 overflow-hidden rounded-xl border bg-tone-violet-soft text-sm ${className}`}>
+    <section aria-label="Market ticker" className={`flex min-w-0 items-center gap-1 overflow-hidden rounded-xl border bg-card-strong text-sm ${className}`}>
       <div className="min-w-0 flex-1 overflow-hidden py-2.5">
         {ready ? <div className="home-ticker-track flex w-max whitespace-pre font-mono font-semibold" style={{ animationPlayState: playing ? "running" : "paused" }}>
           {[0, 1].map((copy) => <div key={copy} aria-hidden={copy === 1} className="flex shrink-0">

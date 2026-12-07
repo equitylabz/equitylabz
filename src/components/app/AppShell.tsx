@@ -144,14 +144,15 @@ function AppShellContent({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />
-      <header className="relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] lg:hidden">
+      <header className={`relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] ${showTicker ? "" : "lg:hidden"}`}>
         <Link to="/dashboard" className="flex min-w-0 items-center gap-2">
           <BrandMark size={64} />
           <span className="font-display font-bold text-foreground">
             Equity<span className="text-brand-labz">labz</span>
           </span>
         </Link>
-        {showTicker ? <MarketTicker className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1" /> : <div className="hidden sm:block" />}
+        {showTicker ? <MarketTicker className="hidden md:flex" /> : null}
+        <div className={showTicker ? "hidden sm:block md:hidden" : "hidden sm:block"} />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" size="sm" className="col-start-2 row-start-1 shrink-0 sm:col-start-3">
@@ -160,12 +161,17 @@ function AppShellContent({ children }: { children: ReactNode }) {
           </SheetTrigger>
           <SheetContent side="left" className="w-80 space-y-4 overflow-y-auto bg-card-strong p-4 backdrop-blur-xl">
             <SheetTitle className="sr-only">Menu</SheetTitle>
-            <ProfileHub />
+            <div className={showTicker ? "md:hidden" : ""}><ProfileHub /></div>
             <NavList onNavigate={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
       </header>
-      <div className="mx-auto flex max-w-6xl gap-6 px-4 pb-16 lg:pt-6">
+      <div className={`mx-auto flex max-w-6xl gap-6 px-4 pb-16 ${showTicker ? "pt-6" : "lg:pt-6"}`}>
+        {showTicker ? (
+          <aside aria-label="Student profile" className="order-2 hidden h-fit w-64 shrink-0 md:block">
+            <ProfileHub />
+          </aside>
+        ) : (
         <aside className="hidden h-fit w-72 shrink-0 space-y-4 rounded-3xl border bg-card p-4 shadow-card lg:block">
           <Link to="/dashboard" className="flex items-center gap-2 px-1">
             <BrandMark size={72} />
@@ -173,10 +179,10 @@ function AppShellContent({ children }: { children: ReactNode }) {
               Equity<span className="text-brand-labz">labz</span>
             </span>
           </Link>
-          {showTicker ? <MarketTicker /> : null}
           <ProfileHub />
           <NavList />
         </aside>
+        )}
         <main className="min-w-0 max-w-[960px] flex-1">
           <DemoNotice />
           {view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}
