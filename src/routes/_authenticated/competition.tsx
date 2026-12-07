@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/competition")({
   head: () => pageHead("Competition & Portfolio Defense", "Explore Balanced Mastery class challenges, submit a portfolio defense and track proposed Queensland learning pathways."),
   loader: async ({ context }) => {
     const account = await context.queryClient.ensureQueryData(accountQuery);
-    await context.queryClient.ensureQueryData(myClassesQuery(account.userId));
+    if (account.roles.includes("teacher")) await context.queryClient.ensureQueryData(myClassesQuery(account.userId));
   },
   component: Competition,
 });

@@ -216,6 +216,7 @@ export type Database = {
         Args: { _endorsed: boolean; _student: string }
         Returns: undefined
       }
+      grant_teacher_role: { Args: { _user_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

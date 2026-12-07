@@ -86,6 +86,7 @@ function ProfileHub() {
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
+  const account = useAccount();
   const { setView } = useDemo();
   const queryClient = useQueryClient();
   async function signOut() {
@@ -96,7 +97,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   }
   return (
     <nav className="space-y-1.5" aria-label="Main menu">
-      {NAV.map((item) => (
+      {NAV.filter((item) => item.label !== "Teacherboard" || account.roles.includes("teacher")).map((item) => (
         <Link
           key={item.to}
           to={item.to}

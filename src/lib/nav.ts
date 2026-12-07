@@ -1,4 +1,4 @@
-import { Compass, GraduationCap, Eye, PieChart, Trophy, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { Compass, GraduationCap, Eye, PieChart, Trophy, SlidersHorizontal, School, type LucideIcon } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { RadarQuadrantIcon } from "@/components/app/BrandIcons";
 
@@ -14,6 +14,7 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   { to: "/dashboard", label: "Get Started", hint: "How to play, sandbox rules, market pulse", icon: Compass, tone: "emerald" },
+  { to: "/competition", label: "Teacherboard", hint: "Your classes, codes & defenses", icon: School, tone: "amber" },
   { to: "/equityed", label: "Equity Literacy", hint: "The 10-module micro-course", icon: GraduationCap, tone: "teal" },
   { to: "/watchlist", label: "Watchlist", hint: "64 companies + 32 ETFs to investigate", icon: Eye, tone: "sky" },
   { to: "/portfolio", label: "Portfolio", hint: "Your $10,000 practice portfolio", icon: PieChart, tone: "navy" },

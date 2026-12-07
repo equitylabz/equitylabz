@@ -78,6 +78,13 @@
       "when": 1796631605572,
       "tag": "0010_classroom_workspaces",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796633733751,
+      "tag": "0011_approve_teacher_role",
+      "breakpoints": true
     }
   ]
 }
