@@ -8,6 +8,7 @@ import {
   type SetStateAction,
 } from "react";
 import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { initialDemo, type DemoState } from "@/lib/demo-engine";
 import { educationSchema, initialEducation, type EducationState } from "@/lib/education-ecosystem";
 
@@ -85,44 +86,90 @@ export function DemoProvider({
   const [tradeCode, setTradeCode] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState(1);
   const key = `equityed-classroom-demo-v1:${userId}`;
+  const [savedAt, setSavedAt] = useState(0);
+  const apply = (raw: unknown) => {
+    const parsed = parseWorkspace(raw);
+    if (!parsed) return false;
+    setEducation(parsed.education);
+    setState(parsed.state);
+    return true;
+  };
   useEffect(() => {
     if (guest) {
       setReady(true);
       return;
     }
+    let cancelled = false;
+    let localAt = 0;
+    let local: unknown = null;
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
-        const parsed = savedSchema.safeParse(JSON.parse(raw));
-        if (parsed.success) {
-          const { education: savedEducation, ...savedDemo } = parsed.data;
-          setEducation(savedEducation);
-          // Explicitly construct optional properties for exactOptionalPropertyTypes.
-          setState({
-            ...savedDemo,
-            orders: parsed.data.orders.map(({ fillPrice, reason, radar, review, ...order }) => ({
-              ...order,
-              ...(fillPrice === undefined ? {} : { fillPrice }),
-              ...(reason === undefined ? {} : { reason }),
-              ...(radar === undefined ? {} : { radar }),
-              ...(review === undefined ? {} : { review }),
-            })),
-          });
-        }
+        local = JSON.parse(raw);
+        if (apply(local)) localAt = Date.parse(String((local as { savedAt?: unknown }).savedAt ?? "")) || 1;
       }
     } catch {
       /* A blocked or corrupt local store starts a fresh demo. */
     }
-    setReady(true);
-  }, [key, guest]);
+    // The newest copy wins: account copy if newer, otherwise this device's copy is uploaded.
+    void (async () => {
+      try {
+        const { data } = await supabase
+          .from("classroom_workspaces")
+          .select("state, updated_at")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (cancelled) return;
+        const remoteAt = data ? Date.parse(data.updated_at) : 0;
+        if (data && remoteAt > localAt && apply(data.state)) setSavedAt(remoteAt);
+        else setSavedAt(localAt || Date.now());
+      } catch {
+        /* Offline: keep this device's copy and upload on the next change. */
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, guest, userId]);
   useEffect(() => {
     if (!ready || guest) return;
+    const now = new Date().toISOString();
+    const payload = { ...state, education };
     try {
-      localStorage.setItem(key, JSON.stringify({ ...state, education }));
+      localStorage.setItem(key, JSON.stringify({ ...payload, savedAt: now }));
     } catch {
-      /* The current demo remains usable without persistence. */
+      /* The current demo remains usable without local persistence. */
     }
-  }, [key, ready, state, education, guest]);
+    const timer = setTimeout(() => {
+      void supabase
+        .from("classroom_workspaces")
+        .upsert({ user_id: userId, state: payload as never, updated_at: now })
+        .then(({ error }) => {
+          if (!error) setSavedAt(Date.parse(now));
+        });
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [key, ready, state, education, guest, userId]);
+  // Returning to the tab picks up work saved on another device.
+  useEffect(() => {
+    if (!ready || guest) return;
+    const check = async () => {
+      if (document.visibilityState !== "visible") return;
+      const { data } = await supabase
+        .from("classroom_workspaces")
+        .select("state, updated_at")
+        .eq("user_id", userId)
+        .maybeSingle();
+      const remoteAt = data ? Date.parse(data.updated_at) : 0;
+      if (data && remoteAt > savedAt + 2000 && apply(data.state)) setSavedAt(remoteAt);
+    };
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, guest, userId, savedAt]);
   return (
     <DemoContext.Provider
       value={{
@@ -149,4 +196,24 @@ export function useDemo() {
   const value = useContext(DemoContext);
   if (!value) throw new Error("Classroom demo requires DemoProvider");
   return value;
+}
+
+export function parseWorkspace(raw: unknown): { state: DemoState; education: EducationState } | null {
+  const parsed = savedSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const { education, ...savedDemo } = parsed.data;
+  // Explicitly construct optional properties for exactOptionalPropertyTypes.
+  return {
+    education,
+    state: {
+      ...savedDemo,
+      orders: parsed.data.orders.map(({ fillPrice, reason, radar, review, ...order }) => ({
+        ...order,
+        ...(fillPrice === undefined ? {} : { fillPrice }),
+        ...(reason === undefined ? {} : { reason }),
+        ...(radar === undefined ? {} : { radar }),
+        ...(review === undefined ? {} : { review }),
+      })),
+    },
+  };
 }

@@ -42,6 +42,33 @@ export type Database = {
         }
         Relationships: []
       }
+      classroom_workspaces: {
+        Row: {
+          state: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          state: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "classroom_workspaces_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portfolio_defenses: {
         Row: {
           body: string

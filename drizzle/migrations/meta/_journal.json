@@ -71,6 +71,13 @@
       "when": 1796630979002,
       "tag": "0009_phase_three_activity_xp",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796631605572,
+      "tag": "0010_classroom_workspaces",
+      "breakpoints": true
     }
   ]
 }
