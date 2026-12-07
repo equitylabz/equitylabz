@@ -112,7 +112,7 @@ export function WatchlistDemo() {
       {active ? <Button type="button" variant="ghost" onClick={clearAll} className="min-h-11"><X />Clear</Button> : null}
     </div>
 
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-y py-3"><p className="text-sm"><strong className="text-primary">Module 1 mission · {Math.min(3, companyWatchlist)}/3 companies</strong><br /><span className="text-muted-foreground">Add three companies—not ETFs—to complete the mission.</span></p><Button asChild variant="outline"><DemoLink to="/equityed">Return to lesson<ArrowRight /></DemoLink></Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-y py-3"><p className="text-sm"><strong className="text-primary">Company comparison practice · {Math.min(3, companyWatchlist)}/3 companies</strong><br /><span className="text-muted-foreground">Compare three companies from different sectors; broad ETF core missions are in Portfolio.</span></p><Button asChild variant="outline"><DemoLink to="/equityed">Return to lesson<ArrowRight /></DemoLink></Button></div>
 
     {visible.length === 0 ? <section className="rounded-2xl border-2 border-dashed bg-card p-8 text-center"><Search className="mx-auto size-8 text-muted-foreground" /><h2 className="mt-3 text-xl font-bold">No matching discoveries</h2><p className="mt-2 text-sm text-muted-foreground">Try a different keyword or clear the filters. Waiting and investigating are valid choices.</p><Button className="mt-4" onClick={clearAll}>Clear search and filters</Button></section> : null}
 

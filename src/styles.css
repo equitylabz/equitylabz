@@ -444,3 +444,16 @@
   color: var(--brand-labz);
   text-shadow: 0 0 10px oklch(0.86 0.21 150 / 0.55);
 }
+
+/* Functional act accents: bright marks, contrast-safe text and glass-compatible surfaces. */
+@theme inline {
+ --color-deck-accent: var(--deck-accent);
+ --color-deck-ink: var(--deck-ink);
+ --color-deck-soft: var(--deck-soft);
+}
+:root { --act-violet: oklch(0.585 0.233 277); --act-sky: oklch(0.685 0.169 237); --act-amber: oklch(0.769 0.188 70); --act-emerald: oklch(0.696 0.17 162); --act-gold: oklch(0.795 0.184 86); }
+.deck-act-0 { --deck-accent: var(--act-violet); --deck-ink: var(--tone-violet); --deck-soft: var(--tone-violet-soft); }
+.deck-act-1 { --deck-accent: var(--act-sky); --deck-ink: var(--tone-sky); --deck-soft: var(--tone-sky-soft); }
+.deck-act-2 { --deck-accent: var(--act-amber); --deck-ink: var(--tone-amber); --deck-soft: var(--tone-amber-soft); }
+.deck-act-3 { --deck-accent: var(--act-emerald); --deck-ink: var(--tone-emerald); --deck-soft: var(--tone-emerald-soft); }
+.deck-act-4 { --deck-accent: var(--act-gold); --deck-ink: var(--tone-amber); --deck-soft: var(--tone-emerald-soft); }

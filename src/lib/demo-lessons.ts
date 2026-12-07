@@ -336,9 +336,9 @@ export const OUTLINES: Record<number, string[]> = {
     "Dividends and Australian franking credits",
   ],
   4: [
-    "Interest rates, inflation and exchange rates",
-    "Economic drivers across sectors",
-    "Compare sector rotation without forecasting",
+    "ASIC regulation and its limits",
+    "Disclosures and licence verification",
+    "Scam warning signs and safe responses",
   ],
   6: [
     "Company and sector concentration",

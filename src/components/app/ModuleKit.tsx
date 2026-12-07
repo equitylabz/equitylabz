@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, KeyRound } from "lucide-react";
 import { LessonDeck } from "./LessonDeck";
+import { MODULES } from "@/lib/modules";
 import { ACARA_V9, MODULE_KITS, PASS_MARK, gradeAssessment } from "@/lib/module-kits";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,7 +16,9 @@ export function ModuleKit({ n }: { n: number }) {
   return (
     <section className="border-y py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-bold">Teaching kit</h3>
+        <h3 className="text-lg font-bold">
+          Teaching kit · Module {MODULES.find((m) => m.n === n)?.position}
+        </h3>
         <span className="text-xs text-muted-foreground">
           {kit.minutes} min lesson · ACARA v9 draft mapping
         </span>

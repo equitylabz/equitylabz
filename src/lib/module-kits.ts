@@ -38,7 +38,7 @@ const q = (prompt: string, options: string[], answer: number, explanation: strin
   explanation,
 });
 
-export const MODULE_KITS: Record<number, ModuleKit> = {
+const LEGACY_MODULE_KITS: Record<number, ModuleKit> = {
   1: {
     minutes: 60,
     objectives: [
@@ -470,6 +470,251 @@ export const MODULE_KITS: Record<number, ModuleKit> = {
     ],
   },
 };
+
+/** Stable keys preserve saved learning identity while titles and sequence evolve. */
+export const MODULE_KITS: Record<number, ModuleKit> = { ...LEGACY_MODULE_KITS };
+for (const id of [1, 2, 6]) {
+  const kit = MODULE_KITS[id];
+  if (!kit) continue;
+  MODULE_KITS[id] = {
+    ...kit,
+    guide: [
+      {
+        phase: "Act I · hook",
+        minutes: 10,
+        teacher:
+          "Use slides 1–3: elicit prior knowledge, identify the Australian hook and explain the comparison. Ask students to separate evidence from assumptions.",
+      },
+      {
+        phase: "Act II · mechanics",
+        minutes: 15,
+        teacher:
+          "Use slides 4–7: read the chart axes and illustrative-data labels. Students complete the diagnostic and explain why distractors fail.",
+      },
+      {
+        phase: "Act III · judgement",
+        minutes: 15,
+        teacher:
+          "Use slides 8–10: challenge the beginner trap, check the regulatory caveat and discuss the analyst dilemma. Never treat a quadrant as a recommendation.",
+      },
+      {
+        phase: "Act IV · thesis lab",
+        minutes: 10,
+        teacher:
+          "Use slides 11–12: locate actual app controls and build a hypothetical evidence-based sentence. Check asset–role fit, uncertainty and the review plan.",
+      },
+      {
+        phase: "Act V · mastery",
+        minutes: 10,
+        teacher:
+          "Use slides 13–15: complete the three-question mastery check, then begin the coupled mission. The separate five-question assessment is formative; it does not award mastery XP.",
+      },
+    ],
+    minutes: 60,
+  };
+}
+const marketsKit = MODULE_KITS[1];
+if (marketsKit)
+  MODULE_KITS[1] = {
+    ...marketsKit,
+    activity: {
+      title: "Follow the capital, plan a core",
+      steps: [
+        "Sort primary and secondary market scenarios and draw the money flows.",
+        "Compare a single-company exposure with a broad ETF basket; explain risk, not a recommendation.",
+        "Inspect VAS or A200 in Radar, plan a $4,000 virtual core in Portfolio and reflect after the next simulated close.",
+      ],
+      product: "Capital-flow explanation and a guarded broad-core plan",
+    },
+  };
+const allocationKit = MODULE_KITS[2];
+if (allocationKit)
+  MODULE_KITS[2] = {
+    ...allocationKit,
+    activity: {
+      ...allocationKit.activity,
+      steps: [
+        "Design a $10,000 allocation with broad core ETFs, researched satellites and cash.",
+        "Use the allocation lab to compare a 45% core plan with the gentle 40% teaching target; check overlap and fees.",
+        "Inspect Portfolio, explain a guarded adjustment and review its simulated next-close fill.",
+      ],
+      product: "Allocation comparison, fee explanation and a risk-aware simulator reflection",
+    },
+  };
+const riskKit = MODULE_KITS[6];
+if (riskKit)
+  MODULE_KITS[6] = {
+    ...riskKit,
+    activity: {
+      ...riskKit.activity,
+      steps: [
+        "List company weights, sector drivers and ETF overlap.",
+        "Calculate the portfolio impact of a 25% fall in a company at 20% versus 60% weight.",
+        "Investigate an underrepresented sector, aim towards 80/100 Diversification Health and explain the remaining market risk.",
+      ],
+      product: "Sector audit, 5% versus 15% stress test and documented adjustment rationale",
+    },
+  };
+MODULE_KITS[4] = {
+  minutes: 60,
+  objectives: [
+    "Distinguish regulation from a guarantee against loss",
+    "Verify disclosures and financial-service licences",
+    "Respond to scam pressure using an evidence checklist",
+  ],
+  acara: ["AC9HE9K05", "AC9HE10K05", "AC9HE9S02"],
+  guide: [
+    {
+      phase: "Hook",
+      minutes: 5,
+      teacher:
+        "Present a fictional guaranteed-return message and ask students what evidence is missing.",
+    },
+    {
+      phase: "Teach",
+      minutes: 15,
+      teacher:
+        "Explain ASIC's regulatory role, disclosure documents and independent licence verification. No regulator endorses this simulation.",
+    },
+    {
+      phase: "Activity",
+      minutes: 25,
+      teacher:
+        "Students build a source and scam-response checklist using official sources. Do not follow suspicious links or share personal information.",
+    },
+    {
+      phase: "Assess",
+      minutes: 15,
+      teacher:
+        "Complete the five-question check and explain why a licence is not a promise of returns.",
+    },
+  ],
+  misconceptions: [
+    "A licence guarantees positive returns.",
+    "A polished website proves a promoter is legitimate.",
+  ],
+  differentiation:
+    "Support: offer a verification checklist. Extension: compare an official disclosure with a fictional misleading promotion.",
+  slides: [
+    {
+      title: "ASIC's role",
+      points: [
+        "Regulates financial markets and financial services",
+        "Regulation is not an investment guarantee",
+      ],
+    },
+    {
+      title: "Official evidence",
+      points: ["Company disclosures and product documents", "Cross-check independent sources"],
+    },
+    {
+      title: "Licence checks",
+      points: [
+        "Use official professional registers",
+        "Verify identity, not just a copied licence number",
+      ],
+    },
+    {
+      title: "Scam warning signs",
+      points: [
+        "Urgency, secrecy and guaranteed returns",
+        "Never share account access under pressure",
+      ],
+    },
+    {
+      title: "Respond safely",
+      points: ["Pause and preserve evidence", "Discuss reporting through official channels"],
+    },
+  ],
+  activity: {
+    title: "Verify before you trust",
+    steps: [
+      "Annotate a fictional promotion for urgency, guarantees and missing sources.",
+      "List the official disclosure and licence checks you would make independently.",
+      "Write a safe response and explain why regulation cannot remove market risk.",
+    ],
+    product: "Source-verification checklist and a neutral scam-response explanation",
+  },
+  assessment: [
+    q(
+      "ASIC regulation means…",
+      [
+        "returns are guaranteed",
+        "financial markets and services are regulated; risk remains",
+        "every social post is verified",
+      ],
+      1,
+      "Regulation does not guarantee investment performance.",
+    ),
+    q(
+      "Where should you verify a licence?",
+      ["Official professional registers", "Only the promoter's website", "A chat message"],
+      0,
+      "Use the official register independently and check identity details.",
+    ),
+    q(
+      "Which is a warning sign?",
+      [
+        "A risk disclosure",
+        "A guaranteed 50% return with urgent payment",
+        "An official annual report",
+      ],
+      1,
+      "Guarantees and pressure deserve independent scrutiny.",
+    ),
+    q(
+      "An ASX disclosure is…",
+      ["a prediction of profits", "a source to analyse critically", "a guarantee against losses"],
+      1,
+      "Official disclosure is evidence, not certainty.",
+    ),
+    q(
+      "When pressured to share account access, you should…",
+      [
+        "comply quickly",
+        "pause, refuse and discuss safe reporting",
+        "share it if the logo looks real",
+      ],
+      1,
+      "Never share access under pressure; use independent verification and official reporting guidance.",
+    ),
+  ],
+};
+const behaviourKit = MODULE_KITS[7];
+if (behaviourKit)
+  MODULE_KITS[7] = {
+    ...behaviourKit,
+    objectives: [
+      "Recognise behavioural biases",
+      "Challenge low-volume hype with independent evidence",
+      "Write and revisit a risk-aware Radar thesis",
+    ],
+    activity: {
+      title: "From hype to a Radar thesis",
+      steps: [
+        "Identify FOMO, herd behaviour or confirmation bias in a fictional post.",
+        "Rewrite its guarantee as an observation, uncertainty and review plan.",
+        "Compare the thesis with Radar price/volume evidence without assuming motive or future direction.",
+      ],
+      product: "Bias diagnosis and an evidence-based thesis with a review plan",
+    },
+  };
+const careerKit = MODULE_KITS[10];
+if (careerKit)
+  MODULE_KITS[10] = {
+    ...careerKit,
+    objectives: [
+      ...careerKit.objectives.slice(0, 2),
+      "Defend portfolio reasoning using evidence, risk and reflection",
+    ],
+    activity: {
+      ...careerKit.activity,
+      steps: [
+        ...careerKit.activity.steps,
+        "Open Competition to examine Portfolio Defense; assess reasoning, not profit alone. Account defense requirements and once-only XP remain separate from lesson mastery.",
+      ],
+    },
+  };
 
 export function gradeAssessment(questions: Question[], answers: Record<number, number>) {
   const correct = questions.reduce((s, item, i) => s + (answers[i] === item.answer ? 1 : 0), 0);

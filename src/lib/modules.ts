@@ -1,15 +1,85 @@
-export type Module = { n: number; title: string; mission: string };
-
-/** The 10 EquityED modules, final titles as set by the course author. */
+export const COURSE_PHASES = [
+  "Sandbox Readiness",
+  "Market Intelligence",
+  "Wealth & Pathways",
+] as const;
+export type Module = {
+  n: number;
+  position: number;
+  phase: 0 | 1 | 2;
+  title: string;
+  mission: string;
+};
+/** n is a permanent learning/XP identity, not the displayed course position. */
 export const MODULES: Module[] = [
-  { n: 1, title: "How the ASX & Capital Markets Work", mission: "Add 3 ASX companies to your Watchlist" },
-  { n: 2, title: "Core-Satellite Investing & Index ETFs", mission: "Hold at least $4,000 in Core ETFs" },
-  { n: 3, title: "Financial Health, Valuation & Franking Credits", mission: "Compare P/E and dividend yield" },
-  { n: 4, title: "Macroeconomic Drivers & Sector Rotation", mission: "Inspect Sector View and add 1 sector leader" },
-  { n: 5, title: "Decoding the Equity Radar: Price vs. Volume", mission: "Place 1 trade with a Radar Thesis" },
-  { n: 6, title: "Diversification & Portfolio Guardrails", mission: "Reach a 75+ Diversification Health Score" },
-  { n: 7, title: "Behavioural Finance, Hype & Scam Prevention", mission: "Pass the Low-Volume Hype case study" },
-  { n: 8, title: "First Paycheck to Retirement: Compounding & 12% Super", mission: "Run the 40-year Super simulator" },
-  { n: 9, title: "ESG & Sustainable Investing on the ASX", mission: "Compare 2 ASX 100 ESG scorecards" },
-  { n: 10, title: "Careers in Business, Finance & University Pathways", mission: "Complete the final Mastery Check" },
+  {
+    n: 1,
+    position: 1,
+    phase: 0,
+    title: "How the ASX & Capital Markets Work",
+    mission: "Inspect a broad ETF and plan a $4,000 virtual core",
+  },
+  {
+    n: 2,
+    position: 2,
+    phase: 0,
+    title: "Asset Allocation Strategy & ETFs",
+    mission: "Explore a 45% core ETF learning target",
+  },
+  {
+    n: 6,
+    position: 3,
+    phase: 0,
+    title: "Risk, Diversification & Sector Balance",
+    mission: "Audit sector balance and aim for 80/100 Diversification Health",
+  },
+  {
+    n: 5,
+    position: 4,
+    phase: 1,
+    title: "Mastering the ASX Conviction Radar",
+    mission: "Inspect price and volume; record one evidence-based thesis",
+  },
+  {
+    n: 3,
+    position: 5,
+    phase: 1,
+    title: "Company Fundamentals & Valuation",
+    mission: "Compare valuation, cash flow and economic drivers",
+  },
+  {
+    n: 7,
+    position: 6,
+    phase: 1,
+    title: "Behavioural Finance & The Radar Thesis",
+    mission: "Challenge a bias and rewrite a hype-driven thesis",
+  },
+  {
+    n: 4,
+    position: 7,
+    phase: 1,
+    title: "Consumer Protection & ASIC Rules",
+    mission: "Build a source-verification and scam-response checklist",
+  },
+  {
+    n: 8,
+    position: 8,
+    phase: 2,
+    title: "Compounding, Superannuation & Tax",
+    mission: "Compare fees in the 40-year Super simulator",
+  },
+  {
+    n: 9,
+    position: 9,
+    phase: 2,
+    title: "ESG, Ethics & Corporate Governance",
+    mission: "Compare two company disclosures and governance evidence",
+  },
+  {
+    n: 10,
+    position: 10,
+    phase: 2,
+    title: "Finance Careers & Portfolio Defense",
+    mission: "Connect career skills to an evidence-based portfolio defense",
+  },
 ];

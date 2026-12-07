@@ -18,7 +18,7 @@ function EquityLiteracy() {
     <div className="space-y-6">
       <PageHeader
         title="Equity Literacy"
-        intro="Financial literacy, learned by doing · 15-slide decks and teaching kits for all ten modules · Module 1 complete; other decks are expansion drafts"
+        intro="Three progressive phases · complete interactive decks for Modules 1–3 · teaching kits and expansion drafts for Modules 4–10"
       />
       <CertificateBanner />
       <ModuleList {...(open ? { initialOpen: open } : {})} />

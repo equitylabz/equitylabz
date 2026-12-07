@@ -1,4 +1,5 @@
 import type { DemoState } from "./demo-engine";
+import { isActivityKey } from "./decks/learning-activities";
 
 /** Fixed XP amounts; the database claim_xp function enforces the same values and caps. */
 export const XP_RULES = {
@@ -16,6 +17,9 @@ export function earnedXpKeys(state: DemoState, diversification: number): string[
   for (let n = 1; n <= 10; n++) if ((state.scores[String(n)] ?? 0) >= 2) keys.push(`lesson:${n}`);
   const theses = state.orders.filter((o) => o.thesis.trim().length > 0).length;
   for (let i = 1; i <= Math.min(theses, XP_RULES.thesisCap); i++) keys.push(`thesis:${i}`);
-  if (state.day >= 1 && diversification >= XP_RULES.balancedMinScore) keys.push(`balanced:${state.day}`);
+  if (state.day >= 1 && diversification >= XP_RULES.balancedMinScore)
+    keys.push(`balanced:${state.day}`);
+  for (const [key, value] of Object.entries(state.reflections))
+    if (isActivityKey(key) && value === "earned") keys.push(key);
   return keys;
 }

@@ -76,7 +76,7 @@ function ProfileHub() {
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />
           <p className="mt-2 text-[11px] text-muted-foreground">
-            Saved to your account · lessons, theses and balanced closes
+            Saved to your account · mastery, learning activities, theses and balanced closes
           </p>
         </div>
       ) : null}

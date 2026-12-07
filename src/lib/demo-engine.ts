@@ -1,6 +1,7 @@
 import { INSTRUMENTS, quote, QUADRANTS } from "./demo-market";
 import { isCoreEtf } from "./watchlist-data";
 import type { RadarSnapshot } from "./demo-radar";
+import { isActivityKey } from "./decks/learning-activities";
 
 export type Order = {
   id: string;
@@ -37,7 +38,11 @@ export const initialDemo = (): DemoState => ({
   reflections: {},
 });
 export const demoXp = (state: DemoState) =>
-  Object.values(state.scores).filter((s) => s >= 2).length * 100;
+  Object.values(state.scores).filter((s) => s >= 2).length * 100 +
+  Object.entries(state.reflections).filter(
+    ([key, value]) => isActivityKey(key) && value === "earned",
+  ).length *
+    25;
 export function recordScore(state: DemoState, module: number, score: number): DemoState {
   if (
     !Number.isInteger(module) ||

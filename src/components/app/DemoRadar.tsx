@@ -695,7 +695,7 @@ export function RadarDemo() {
         </div>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/equityed">
-            Explore Module 5<ArrowRight />
+            Explore Module 4<ArrowRight />
           </Link>
         </Button>
       </section>

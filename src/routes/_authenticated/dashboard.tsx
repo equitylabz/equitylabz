@@ -160,7 +160,7 @@ function Home() {
             tone="teal"
             title="Learn"
             onClick={() => openModule(1)}
-            cta={`Start Module 1 — ${MODULES[0]?.title ?? "How the ASX & Capital Markets Work"} →`}
+            cta={`Start Module 1 — ${MODULES.find(m => m.n === 1)?.title ?? "How the ASX & Capital Markets Work"} →`}
             body="Work through short 15-slide lessons that explain how the ASX, shares, ETFs and dividends actually work, starting with Module 1: How the ASX & Capital Markets Work. Each lesson builds one idea at a time in plain English and ends with a quick mastery check, so you know the idea has landed before you move on. It matters because you cannot judge a company you do not understand — knowledge comes before any trade."
           />
           <WayIn
@@ -242,7 +242,7 @@ function Home() {
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Nothing saved yet. Add three companies to your watchlist — that's the Module 1 mission.
+                Nothing saved yet. Add companies from different sectors to start comparing business risks.
               </p>
             )}
             <Link to="/radar" className="mt-3 inline-flex min-h-12 items-center font-semibold text-home-teal underline-offset-4 hover:underline">
@@ -448,11 +448,11 @@ function challengeFor(state: DemoState, quotes: PortfolioFeed["quotes"], source:
   const q = quote(mover.code, state.day);
   const current = observations[mover.code];
   const quad = current ? quadrant(current.change, current.relativeVolume) : q ? quadrant(q.change, q.volume) : "";
-  const module = quad.includes("Selling") ? 6 : quad.includes("Consolidation") ? 4 : 5;
+  const module = quad.includes("Selling") ? 6 : 5;
   return {
     module,
     headline: `${mover.code} moved ${signed(mover.change, 2)}% at the displayed close (${sourceLabel(mover.source)}). What evidence could explain the move?`,
-    support: `Read the lesson, then decide: hold your thesis, or change it — in writing. Passing the mastery check counts toward Module ${module} mastery.`,
+    support: `Read the lesson, then decide: hold your thesis, or change it — in writing. Passing the mastery check counts toward Module ${MODULES.find(m => m.n === module)?.position ?? module} mastery.`,
   };
 }
 
