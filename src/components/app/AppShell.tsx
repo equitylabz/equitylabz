@@ -168,7 +168,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
       </header>
       <div className={`mx-auto flex max-w-6xl gap-6 px-4 pb-16 ${showTicker ? "pt-6" : "lg:pt-6"}`}>
         {showTicker ? (
-          <aside aria-label="Student profile" className="order-2 hidden h-fit w-64 shrink-0 md:block">
+          <aside aria-label="Student profile" className="hidden h-fit w-64 shrink-0 md:block">
             <ProfileHub />
           </aside>
         ) : (
