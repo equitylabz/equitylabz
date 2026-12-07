@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Replace Radar GICS/ASX 100 controls with eight shared ETF categories; 14 tests and signed-in/guest/phone checks passed; active n8n already requests all 32 ETFs, Friday feed supplies five pending expanded nightly run
 - [x] Apply the app-wide Studio Light / obsidian dark visual system, persistent theme toggle and frosted bento surfaces without changing routes, data or simulation rules
 - [x] Replace repetitive small navigation/header icons with filled-outline bento badges and align financial figures with JetBrains Mono
 - [x] Verify light/dark contrast and persistence across signed-in core pages, auth, guest Teacherboard/Parent Companion and phone layout; 128 tests passed with zero browser console errors

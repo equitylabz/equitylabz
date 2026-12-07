@@ -1,5 +1,6 @@
 import { RADAR_INSTRUMENTS, quote, sampleVolume } from "./demo-market";
 import { radarQuote, pointHistory, type RadarPoint } from "./demo-radar";
+import { WATCHLIST_ETFS } from "./watchlist-data";
 
 // Presentation-only universe: these figures are fictional, not market-cap research.
 // Additional company examples never expand the simulator's tradable universe.
@@ -100,6 +101,13 @@ export function viewSector(sector: string, day: number) {
     .filter((p) => p.sector === sector)
     .sort((a, b) => b.sampleCapBn - a.sampleCapBn)
     .slice(0, 20);
+}
+// ETF categories reuse the tradable Watchlist catalog, not company-sector baskets.
+export function viewEtfs(category: string, day: number) {
+  return WATCHLIST_ETFS.filter((item) => item.sector === category).flatMap((item) => {
+    const point = viewQuote(item.code, day);
+    return point ? [point] : [];
+  });
 }
 export function viewHistory(point: RadarPoint, count: number) {
   if (radarQuote(point.code, point.day)) return pointHistory(point, count);

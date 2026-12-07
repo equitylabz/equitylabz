@@ -23,6 +23,7 @@ import {
   RADAR_SECTORS,
   viewTop40,
   viewSector,
+  viewEtfs,
   viewUniverse,
   viewQuote,
 } from "@/lib/radar-view-data";
@@ -39,7 +40,6 @@ import {
   comparisonPoints,
   holdingChange,
   marketPoint,
-  radarQuote,
   sectorPoints,
   topActive,
 } from "@/lib/demo-radar";
@@ -55,10 +55,10 @@ import {
   windowObservation,
   type RadarWindow,
 } from "@/lib/conviction-radar";
-import { isCoreEtf } from "@/lib/watchlist-data";
+import { ETF_CATEGORIES, WATCHLIST_ETFS } from "@/lib/watchlist-data";
 import { sourceLabel, averageBuyPrice } from "@/lib/portfolio";
 
-type Mode = "top40" | "holdings" | "active" | "search" | "sectors" | "compare" | "leaders" | "gics";
+type Mode = "top40" | "holdings" | "active" | "search" | "sectors" | "compare" | "etfs";
 const sectorLabel = (sector: string) =>
   sector === "Information Technology"
     ? "Technology"
@@ -79,7 +79,7 @@ export function RadarDemo() {
   const [sector, setSector] = useState<string>("Financials");
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
-  const [gicsSector, setGicsSector] = useState("");
+  const [etfCategory, setEtfCategory] = useState<string>(ETF_CATEGORIES[0][0]);
   const day = replay ?? state.day;
   const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const connected = replay === null && market.source !== "sample";
@@ -115,24 +115,13 @@ export function RadarDemo() {
   const searchMatches = (connected ? liveUniverse : viewUniverse(day)).filter((p) =>
     `${p.code} ${p.name} ${p.sector}`.toLowerCase().includes(search.toLowerCase()),
   );
-  const studyCodes = [
-    ...new Set([
-      ...INSTRUMENTS.filter((p) => !p.etf || isCoreEtf(p.code)).map((p) => p.code),
-      ...companyPoints(day).map((p) => p.code),
-    ]),
-  ];
-  const study = connected
-    ? feedRadarPoints(market.data, day, studyCodes)
-    : studyCodes.flatMap((code) => {
-        const p = viewQuote(code, day);
-        return p ? [p] : [];
-      });
+  const categoryEtfs = WATCHLIST_ETFS.filter((item) => item.sector === etfCategory);
   const basePoints =
-    mode === "leaders"
-      ? study
-      : mode === "gics"
-        ? study.filter((p) => !isCoreEtf(p.code) && (!gicsSector || p.sector === gicsSector))
-        : mode === "sectors"
+    mode === "etfs"
+      ? connected
+        ? feedRadarPoints(market.data, day, categoryEtfs.map((item) => item.code))
+        : viewEtfs(etfCategory, day)
+      : mode === "sectors"
           ? connected
             ? feedRadarPoints(
                 market.data,
@@ -349,54 +338,44 @@ export function RadarDemo() {
           <BriefcaseBusiness />
           My Portfolio & Watchlist
         </Button>
-        <Button
-          variant={mode === "gics" ? "default" : "outline"}
-          onClick={() => switchMode("gics")}
-        >
-          <Layers />
-          11 GICS Sectors
-        </Button>
-        <Button
-          variant={mode === "leaders" ? "default" : "outline"}
-          onClick={() => switchMode("leaders")}
-        >
-          <ChartNoAxesCombined />
-          ASX 100 Leaders
-        </Button>
-      </div>
-      {mode === "leaders" || mode === "gics" ? (
-        <p className="text-xs text-muted-foreground">
-          ASX 100 study basket · {study.length} classroom instruments including broad core ETFs.
-          Current S&P/ASX 100 membership and rankings are not verified; only covered tickers are
-          shown.
-        </p>
-      ) : null}
-      {mode === "gics" ? (
-        <div className="space-y-2">
-          <Label htmlFor="radar-gics">GICS sector lens · classroom classifications</Label>
-          <select
-            id="radar-gics"
-            value={gicsSector}
-            onChange={(e) => setGicsSector(e.target.value)}
-            className="h-11 w-full rounded-md border bg-card px-3 text-sm"
-          >
-            <option value="">All sectors</option>
-            {[
-              "Communication Services",
-              "Consumer Discretionary",
-              "Consumer Staples",
-              "Energy",
-              "Financials",
-              "Health Care",
-              "Industrials",
-              "Information Technology",
-              "Materials",
-              "Real Estate",
-              "Utilities",
-            ].map((name) => (
-              <option key={name}>{name}</option>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant={mode === "etfs" ? "default" : "outline"} className="min-h-11">
+              <Layers />
+              ASX ETFs
+              <ChevronDown className="size-3 shrink-0" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-w-[calc(100vw-2rem)]">
+            <DropdownMenuLabel>Eight ETF categories</DropdownMenuLabel>
+            {ETF_CATEGORIES.map(([name]) => (
+              <DropdownMenuItem
+                key={name}
+                className="whitespace-normal"
+                onSelect={() => {
+                  setEtfCategory(name);
+                  switchMode("etfs");
+                }}
+              >
+                {name}
+              </DropdownMenuItem>
             ))}
-          </select>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {mode === "etfs" ? (
+        <div className="space-y-2">
+          <h2 className="text-lg font-bold">ASX ETFs · {etfCategory}</h2>
+          <p className="text-sm text-muted-foreground">
+            {ETF_CATEGORIES.find(([name]) => name === etfCategory)?.[1]}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {connected
+              ? `${basePoints.length} of ${categoryEtfs.length} category ETFs have supplied price and volume · ${points.length} shown for ${window}. Missing quotes are omitted, never replaced with sample data.`
+              : `${points.length} category ETFs · fictional prices, volume and history.`}{" "}
+            Categories describe exposure, not recommendations. Broad core ETFs and focused
+            satellites keep their existing simulation rules.
+          </p>
         </div>
       ) : null}
       {mode === "search" ? (
@@ -468,7 +447,7 @@ export function RadarDemo() {
         <div>
           <h2 className="text-2xl font-bold">ASX Conviction Radar</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Mapping price direction against market participation · ASX 100 study and Core ETFs
+            Mapping price direction against market participation · ASX Top 40, company groups and ETFs
           </p>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -517,12 +496,16 @@ export function RadarDemo() {
           <h2 className="text-xl font-bold">
             {window !== "1D"
               ? `${window} history unavailable`
-              : mode === "search"
+              : mode === "etfs"
+                ? "ETF quotes unavailable"
+                : mode === "search"
                 ? "No matching company"
                 : "Your companies, your questions"}
           </h2>
           <p className="my-3 text-sm text-muted-foreground">
-            {mode === "search"
+            {mode === "etfs" && window === "1D"
+              ? "The connected close does not supply usable price and volume for this category yet. Choose another ETF category or return after the nightly update."
+              : mode === "search"
               ? "Try another company name or sector."
               : window !== "1D"
                 ? "No sufficient dated price history for this window. Choose 1D to inspect the last close."
@@ -589,7 +572,9 @@ export function RadarDemo() {
                       ? "Company / sector / market comparison"
                       : mode === "top40"
                         ? "40 companies · fictional market-cap ranking"
-                        : mode === "search"
+                        : mode === "etfs"
+                          ? `${etfCategory} · sample ETFs`
+                          : mode === "search"
                           ? "Search results · classroom universe"
                           : "Watchlist & holdings"}
             </caption>
