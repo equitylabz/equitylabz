@@ -716,6 +716,20 @@ if (careerKit)
     },
   };
 
+// Phase 2 shares the complete five-act lesson sequence; keys remain legacy identities.
+for (const id of [5,3,7,4]) {
+ const kit=MODULE_KITS[id]; const model=MODULE_KITS[1]; if(!kit || !model)continue;
+ MODULE_KITS[id]={...kit,minutes:60,guide:model.guide.map(phase=>({...phase}))};
+}
+const radarKit=MODULE_KITS[5];
+if(radarKit) MODULE_KITS[5]={...radarKit,objectives:["Classify price direction and relative volume without predicting","Compare dated timeframes and identify missing historical volume","Inspect ticker evidence and record a review question"],activity:{title:"Radar evidence audit",steps:["Select 1M and Steady Uptrend; note unavailable windows or volume.","Compare two ticker observations without attributing institutional motives.","Save an available company to Watchlist and write a source/date-aware review plan."],product:"Quadrant classification, coverage audit and a saved investigation"}};
+const valueKit=MODULE_KITS[3];
+if(valueKit) MODULE_KITS[3]={...valueKit,activity:{title:"Valuation with context",steps:["Calculate P/E, market cap and dividend yield from the lesson's hypothetical figures.","Explain why a low P/E can reflect risk; trace the 30% tax-imputation example without assuming eligibility.","Inspect two available peers in Radar; record supplied financial fields and dates, with missing values marked unavailable."],product:"Worked calculations and a source-labelled peer comparison"}};
+const biasKit=MODULE_KITS[7];
+if(biasKit) MODULE_KITS[7]={...biasKit,objectives:["Identify loss aversion, anchoring, confirmation bias and disposition effect","Define objective thesis review criteria","Compare entry/current evidence and reflect on positions"],activity:{title:"Thesis review loop",steps:["Identify the bias in a fictional downgrade scenario.","Write a review criterion based on verified evidence rather than entry price.","In Portfolio's Thesis Journal, compare two filled positions and save Post-trade reflection notes; use a review plan if there are no positions."],product:"Bias diagnosis, pre-defined review criteria and honest reflections"}};
+const protectionKit=MODULE_KITS[4];
+if(protectionKit) MODULE_KITS[4]={...protectionKit,activity:{title:"Source-grounded learning thesis",steps:["Identify urgency, guarantees and unverifiable screenshots in a fictional promotion.","Use ASIC INFO 269 to distinguish factual explanation from advice; do not issue a blanket legal verdict.","Read Morning Pulse and available company evidence; record original sources, dates, missing coverage and uncertainty without private information."],product:"Verification checklist and an evidence-clean learning thesis"}};
+
 export function gradeAssessment(questions: Question[], answers: Record<number, number>) {
   const correct = questions.reduce((s, item, i) => s + (answers[i] === item.answer ? 1 : 0), 0);
   return { correct, total: questions.length, passed: correct >= PASS_MARK };

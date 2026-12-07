@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ChartSpec, DeckSlide } from "@/lib/decks/types";
+import { DeckDiagram } from "./DeckDiagram";
 export function DeckChart({ chart }: { chart: ChartSpec }) {
   const [core, setCore] = useState(45);
   const data = chart.interactive
@@ -216,6 +217,51 @@ export function DeckVisual({ slide }: { slide: DeckSlide }) {
         </div>
       ) : null}
       {slide.chart ? <DeckChart key={slide.title} chart={slide.chart} /> : null}
+      {slide.diagram ? <DeckDiagram kind={slide.diagram} /> : null}
+      {slide.table ? (
+        <div className="mt-5 overflow-x-auto rounded-2xl border bg-card p-3">
+          <table className="w-full text-left text-xs">
+            <caption className="mb-3 text-left text-muted-foreground">
+              {slide.table.caption}
+            </caption>
+            <thead>
+              <tr>
+                {slide.table.columns.map((column) => (
+                  <th key={column} className="border-b p-2">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {slide.table.rows.map((row) => (
+                <tr key={row.join(":")}>
+                  {row.map((value, i) => (
+                    <td key={i} className="border-b p-2 font-mono tabular-nums">
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+      {slide.sources ? (
+        <div className="mt-4 flex flex-wrap gap-3 text-[10px]">
+          {slide.sources.map((source) => (
+            <a
+              key={source.url}
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-deck-ink underline underline-offset-4"
+            >
+              {source.label} ↗
+            </a>
+          ))}
+        </div>
+      ) : null}
       {slide.visual ? (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(slide.visual === "ownership"

@@ -1,6 +1,6 @@
 # Roadmap
-- [x] Re-sequence ten course modules into three phases without renumbering saved scores or XP
-- [x] Complete 45 Phase 1 slides with semantic five-act themes, visual charts, diagnostics, dilemmas, saved guided theses and simulator checklists
-- [x] Add nine fixed once-only 25 XP activity rewards; existing mastery rewards and ≥75% proposed pathway calculations unchanged
-- [x] Verify 141 tests, all 45 slides, guest/signed-in activities, 525 account XP with no duplicate payouts, old workspace readback, laptop/phone/dark layouts and Portfolio mission navigation
-- [ ] Verify expanded Nightly Close end-to-end — separate earlier feed request; needs a dedicated check of workflow completion and full feed coverage
+- [x] Complete all four Phase 2 15-slide decks with truthful Radar, valuation, behaviour and regulatory learning
+- [x] Add twelve once-only 25 XP activity awards; preserve old award identities and mastery calculations
+- [x] Align teaching guides, complete Phase 2 labels and actual simulator missions
+- [x] Verify 151 tests, all 60 slides, guest/signed-in activities, invalid/valid thesis rules, laptop/phone/dark layouts, Radar mission navigation and 800 account XP including retained 100 XP prior credit; no duplicate payouts
+- [ ] Verify expanded Nightly Close end-to-end — earlier separate request; needs workflow completion and full feed coverage check

@@ -96,7 +96,7 @@ describe("15-slide teaching decks", () => {
       expect(deck.slides[14]?.kind).toBe("mission");
       expect(deck.mastery).toHaveLength(3);
       for (const q of deck.mastery) expect(q.options[q.answer]).toBeDefined();
-      expect(deck.full).toBe([1, 2, 6].includes(n));
+      expect(deck.full).toBe(n <= 7);
     }
     expect(Array.from({ length: 15 }, (_, i) => slideAct(i))).toEqual([
       0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4,

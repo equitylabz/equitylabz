@@ -97,7 +97,8 @@ export function LessonDeck({ n }: { n: number }) {
       >
         <p className="font-bold text-deck-ink">{DECK_ACTS[act]}</p>
         <p className="font-mono tabular-nums text-muted-foreground">
-          {slide + 1} / 15 · {deck.full ? "Complete Phase 1 deck" : "Expansion draft"}
+          {slide + 1} / 15 ·{" "}
+          {deck.full ? `Complete Phase ${module.phase + 1} deck` : "Expansion draft"}
         </p>
       </div>
       {slide === 0 ? (

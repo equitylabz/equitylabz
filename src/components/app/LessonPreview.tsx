@@ -106,8 +106,8 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                         <span className="mt-2 block text-xs text-primary">
                           {(state.scores[String(m.n)] ?? 0) >= 2
                             ? "Passed · revisit deck"
-                            : m.phase === 0
-                              ? "Complete Phase 1 deck · start"
+                            : m.phase < 2
+                              ? `Complete Phase ${m.phase + 1} deck · start`
                               : "15-slide expansion draft · start"}
                         </span>
                       </span>

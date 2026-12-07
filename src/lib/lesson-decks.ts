@@ -4,7 +4,11 @@ import { LESSONS } from "./demo-lessons";
 import { module01 } from "./decks/module-01";
 import { module02 } from "./decks/module-02";
 import { module03 } from "./decks/module-03";
-import { question, type DeckSlide, type LessonDeck } from "./decks/types";
+import { module04 } from "./decks/module-04";
+import { module05 } from "./decks/module-05";
+import { module06 } from "./decks/module-06";
+import { module07 } from "./decks/module-07";
+import { type DeckSlide, type LessonDeck } from "./decks/types";
 export type { DeckSlide, LessonDeck } from "./decks/types";
 export const DECK_ACTS = [
   "I · Hook & relevance",
@@ -16,10 +20,18 @@ export const DECK_ACTS = [
 export function slideAct(index: number) {
   return index < 3 ? 0 : index < 7 ? 1 : index < 10 ? 2 : index < 12 ? 3 : 4;
 }
-const phaseOne: Record<number, LessonDeck> = { 1: module01, 2: module02, 6: module03 };
+const completeDecks: Record<number, LessonDeck> = {
+  1: module01,
+  2: module02,
+  6: module03,
+  5: module04,
+  3: module05,
+  7: module06,
+  4: module07,
+};
 export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
   MODULES.map((module) => {
-    const complete = phaseOne[module.n];
+    const complete = completeDecks[module.n];
     if (complete) return [module.n, complete];
     const kit = MODULE_KITS[module.n];
     if (!kit) throw new Error("Missing teaching kit");

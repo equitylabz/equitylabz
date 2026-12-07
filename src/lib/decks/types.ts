@@ -21,6 +21,9 @@ export type DeckSlide = {
   tiles?: Tile[];
   layout?: "outcomes" | "grid" | "comparison" | "flow" | "trap" | "guide" | "summary";
   chart?: ChartSpec;
+  diagram?: "radar" | "valuation" | "franking";
+  table?: { caption: string; columns: string[]; rows: string[][] };
+  sources?: { label: string; url: string }[];
   thesis?: ThesisSpec;
   visual?: "exchange" | "ownership" | "risk";
   question?: Question;

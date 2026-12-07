@@ -1,13 +1,13 @@
 import type { DemoState } from "../demo-engine";
 import type { ThesisSpec } from "./types";
-export const ACTIVITY_MODULES = [1, 2, 6] as const;
+export const ACTIVITY_MODULES = [1, 2, 3, 4, 5, 6, 7] as const;
 export const ACTIVITY_TYPES = ["quick", "dilemma", "thesis"] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 export function activityKey(n: number, activity: ActivityType) {
   return `activity:v2:${n}:${activity}`;
 }
 export function isActivityKey(key: string) {
-  return /^activity:v2:(1|2|6):(quick|dilemma|thesis)$/.test(key);
+  return /^activity:v2:[1-7]:(quick|dilemma|thesis)$/.test(key);
 }
 export function recordActivity(state: DemoState, n: number, activity: ActivityType): DemoState {
   if (!ACTIVITY_MODULES.some((id) => id === n)) return state;
@@ -25,7 +25,7 @@ export function validateThesis(spec: ThesisSpec, selection: [string, string, str
     complete,
     valid,
     text: complete
-      ? `I am investigating ${asset} with a ${posture} classroom observation for ${role}; I will verify the data and review the risks after three closes.`
+      ? `I am investigating ${asset} with ${posture} classroom observation for ${role}; I will verify the data and review the risks after three closes.`
       : "Choose one chip in each column to assemble your evidence-based sentence.",
   };
 }
