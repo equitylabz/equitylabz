@@ -8,6 +8,9 @@ import { module04 } from "./decks/module-04";
 import { module05 } from "./decks/module-05";
 import { module06 } from "./decks/module-06";
 import { module07 } from "./decks/module-07";
+import { module08 } from "./decks/module-08";
+import { module09 } from "./decks/module-09";
+import { module10 } from "./decks/module-10";
 import { type DeckSlide, type LessonDeck } from "./decks/types";
 export type { DeckSlide, LessonDeck } from "./decks/types";
 export const DECK_ACTS = [
@@ -28,6 +31,9 @@ const completeDecks: Record<number, LessonDeck> = {
   3: module05,
   7: module06,
   4: module07,
+  8: module08,
+  9: module09,
+  10: module10,
 };
 export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
   MODULES.map((module) => {

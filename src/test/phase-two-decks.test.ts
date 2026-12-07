@@ -44,8 +44,8 @@ describe("Phase 2 learning contract", () => {
     expect(demoXp(state)).toBe(300);
     expect(earnedXpKeys(state, 0)).toHaveLength(12);
     expect(recordActivity(state, 5, "quick")).toBe(state);
-    expect(recordActivity(state, 8, "quick")).toBe(state);
-    expect(isActivityKey("activity:v2:8:quick")).toBe(false);
+    expect(recordActivity(state, 11, "quick")).toBe(state);
+    expect(isActivityKey("activity:v2:11:quick")).toBe(false);
     expect(isActivityKey("activity:v2:4:other")).toBe(false);
   });
   it("retains old Phase 1 and mastery awards without changing course mastery", () => {

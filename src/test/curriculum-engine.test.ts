@@ -54,7 +54,7 @@ describe("Progressive curriculum rules", () => {
     expect(demoXp(state)).toBe(225);
     expect(demoXp(recordActivity(state, 1, "quick"))).toBe(225);
     expect(earnedXpKeys(state, 0)).toHaveLength(9);
-    expect(recordActivity(state, 8, "quick")).toBe(state);
+    expect(recordActivity(state, 11, "quick")).toBe(state);
     expect(demoXp(recordScore(state, 1, 2))).toBe(325);
   });
   it("round-trips activity completion inside existing reflection storage without losing old fields", () => {
@@ -73,7 +73,7 @@ describe("Progressive curriculum rules", () => {
       earnedXpKeys(
         {
           ...old,
-          reflections: { "activity:v2:8:quick": "earned", "activity:v2:1:quick": "incomplete" },
+          reflections: { "activity:v2:11:quick": "earned", "activity:v2:1:quick": "incomplete" },
         },
         0,
       ),

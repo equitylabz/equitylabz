@@ -1,13 +1,13 @@
 import type { DemoState } from "../demo-engine";
 import type { ThesisSpec } from "./types";
-export const ACTIVITY_MODULES = [1, 2, 3, 4, 5, 6, 7] as const;
+export const ACTIVITY_MODULES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const ACTIVITY_TYPES = ["quick", "dilemma", "thesis"] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 export function activityKey(n: number, activity: ActivityType) {
   return `activity:v2:${n}:${activity}`;
 }
 export function isActivityKey(key: string) {
-  return /^activity:v2:[1-7]:(quick|dilemma|thesis)$/.test(key);
+  return /^activity:v2:(10|[1-9]):(quick|dilemma|thesis)$/.test(key);
 }
 export function recordActivity(state: DemoState, n: number, activity: ActivityType): DemoState {
   if (!ACTIVITY_MODULES.some((id) => id === n)) return state;

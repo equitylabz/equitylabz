@@ -64,6 +64,13 @@
       "when": 1796629730210,
       "tag": "0008_phase_two_activity_xp",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796630979002,
+      "tag": "0009_phase_three_activity_xp",
+      "breakpoints": true
     }
   ]
 }
