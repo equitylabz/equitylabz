@@ -36,7 +36,7 @@ use the editor.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
 - Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
 - Market data is end-of-day; orders fill at next close. Why: chosen for teaching, removes real-time pressure.
-- Signed-in classroom state lives in a user-keyed, DemoProvider synced to public.classroom_workspaces (newest copy wins, local cache kept for offline) inside AppShell; public /demo uses a non-persisted guest provider and DemoLink for internal workspace navigation; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
+- Signed-in classroom state lives in a user-keyed, DemoProvider synced to classroom_workspaces (newest wins) inside AppShell; public /demo uses a non-persisted guest provider and DemoLink for internal workspace navigation; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
 - Demo quote generation and trading rules are pure functions separate from lesson content and views. Why: next-close fills, guardrails and once-only quiz rewards can be tested independently.
 - Sample Radar history, sector aggregation and activity ranking live in pure demo-radar functions; order records carry decision snapshots and device-local reflections, with only the selected code passed to the current-session ticket. Why: keeps analysis reproducible, preserves trade reasoning and prevents replay prices becoming order context.
 - Account queries distinguish expired sessions from connection failures; retry transient failures and recover expired sessions through the root error boundary without changing the managed route gate. Why: a failed user request must not falsely sign out a learner or strand a protected page.
@@ -59,5 +59,5 @@ use the editor.
 - The Equity Coach is paused and fully removed (routes, UI, state, coach_preferences table); rebuild from scratch if revived. Why: focus is pedagogical content; nothing should reference a Coach that does not exist.
 - Account XP is server-authoritative: the client sends award keys from xp-awards to the claim_xp security-definer function, which validates fixed amounts/caps and pays each key once (xp_awards); profiles.xp is the sum. Why: XP follows students across devices and cannot be edited directly.
 - Watchlist news is optional in watchlist-feed; missing headlines render unavailable, not sample news. Why: valid EOD quotes must not depend on news coverage.
-- Read feeds through authenticated RPC; guest views stay sample. Why: protect connector keys.
+- Feeds via authenticated RPC; guests see samples. Why: protect connector keys.
 - AppShell owns MarketTicker. Why: avoid duplicate logo/menu tickers.
