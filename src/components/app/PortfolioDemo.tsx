@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { CompanyEvidence } from "./CompanyEvidence";
+import { BentoIcon, type BentoKind } from "./BrandIcons";
 import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { diversificationBreakdown } from "@/lib/classroom-learning";
@@ -192,7 +193,7 @@ function AllocationAndHealth({
             <ShieldCheck className="size-5 text-primary" />
             Diversification Health
           </h2>
-          <span className="text-2xl font-bold text-primary">{health.score}/100</span>
+          <span className="font-mono text-2xl font-bold tabular-nums text-primary">{health.score}/100</span>
         </div>
         <Progress value={health.score} className="mt-4" aria-label="Diversification Health score" />
         <div className="mt-4 space-y-2 text-sm">
@@ -402,6 +403,15 @@ export function PortfolioDemo() {
   const mixed = Object.entries(displayState.holdings).some(([code, shares]) => shares > 0 && portfolioQuoteSource(feed, code, source) === "sample") && source !== "sample";
   const empty = holdingRows(displayState, feed).length === 0;
   const activity = [...displayState.orders].reverse();
+  const core = allocationGap(displayState, feed);
+  const health = diversificationBreakdown(displayState, Object.fromEntries(Object.entries(feed.quotes).map(([code, item]) => [code, item.price])));
+  const thesisCount = displayState.orders.filter((order) => order.thesis.trim().length > 0).length;
+  const kpis: { label: string; value: string; note: string; kind: BentoKind }[] = [
+    { label: "Virtual Equity", value: money(metrics.value), note: "Practice AUD", kind: "equity" },
+    { label: "Core ETFs", value: `${core.percent.toFixed(1)}%`, note: "40% gentle target", kind: "core" },
+    { label: "Diversification Health", value: `${health.score}/100`, note: "Learning indicator", kind: "balance" },
+    { label: "Radar Theses", value: String(thesisCount), note: "Reasons recorded", kind: "thesis" },
+  ];
   if (!ready)
     return (
       <div className="space-y-5" aria-label="Loading Portfolio" role="status">
@@ -415,7 +425,9 @@ export function PortfolioDemo() {
     <div className="space-y-6 pb-16">
       <section className="rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="flex items-start gap-4">
+            <BentoIcon kind="portfolio" className="size-12 border-home-on-navy/20" />
+            <div>
             <p className="text-xs font-bold uppercase tracking-wide text-home-up">
               Practice · Reflect
             </p>
@@ -424,6 +436,7 @@ export function PortfolioDemo() {
               aria-hidden
               className="mt-2 block h-1 w-16 rounded-full bg-home-up shadow-home-glow"
             />
+            </div>
           </div>
           <DataBadge source={mixed ? "sample" : source} />
         </div>
@@ -444,7 +457,7 @@ export function PortfolioDemo() {
           ].map(([label, value, detail]) => (
             <div key={label}>
               <p className="text-xs text-home-on-navy-muted">{label}</p>
-              <p className="mt-1 break-words text-xl font-bold sm:text-2xl">{value}</p>
+              <p className="mt-1 break-words font-mono text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
               <p className="mt-1 text-[11px] text-home-on-navy-muted">{detail}</p>
             </div>
           ))}
@@ -475,6 +488,16 @@ export function PortfolioDemo() {
           </Button>
         </div>
       </section>
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Portfolio learning indicators">
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="rounded-2xl border bg-card p-4 shadow-card">
+            <BentoIcon kind={kpi.kind} />
+            <dt className="mt-3 text-xs font-semibold text-muted-foreground">{kpi.label}</dt>
+            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">{kpi.value}</dd>
+            <p className="mt-1 text-[11px] text-muted-foreground">{kpi.note}</p>
+          </div>
+        ))}
+      </dl>
       <p className="text-xs leading-relaxed text-muted-foreground">
         <span className="font-bold">Data badges:</span> LIVE means a valid current feed response;
         CACHED means the last valid saved feed response; SAMPLE means fictional classroom data.

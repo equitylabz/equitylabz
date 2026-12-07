@@ -51,7 +51,7 @@ function GuestWorkspace() {
         onViewChange={(view) => navigate({ to: "/demo", search: { panel: view } })}
       />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card">
           <div className="flex items-center gap-3">
             <BrandMark size={64} />
             <div>

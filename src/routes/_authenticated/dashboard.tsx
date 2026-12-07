@@ -1,17 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  BookOpen,
   Check,
   ChevronDown,
   Clock,
   Flame,
-  LineChart,
-  MessageCircleQuestion,
   Play,
   Radio,
   Star,
-  Sunrise,
 } from "lucide-react";
 import { useAccount } from "@/hooks/use-account";
 import { useMarketFeed, FEED_BASE_URL } from "@/hooks/use-market-feed";
@@ -38,6 +34,7 @@ import {
   feedMoverQuotes,
 } from "@/lib/market-feed";
 import { useDemo } from "@/components/app/DemoProvider";
+import { BentoIcon, type BentoKind } from "@/components/app/BrandIcons";
 import { Button } from "@/components/ui/button";
 import { allocationGap, completePortfolioFeed, holdingRows, isPortfolioFeed, portfolioMetrics, portfolioQuoteSource, samplePortfolioFeed, sourceLabel, type PortfolioFeed, type FeedSource } from "@/lib/portfolio";
 import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
@@ -163,7 +160,6 @@ function Home() {
           <WayIn
             n={1}
             tone="teal"
-            icon={BookOpen}
             title="Learn"
             onClick={() => openModule(1)}
             cta={`Start Module 1 — ${MODULES[0]?.title ?? "How the ASX & Capital Markets Work"} →`}
@@ -172,7 +168,6 @@ function Home() {
           <WayIn
             n={2}
             tone="amber"
-            icon={LineChart}
             title="Practice"
             onClick={() => void navigate({ to: "/portfolio" })}
             cta="Open the simulation portfolio →"
@@ -181,7 +176,6 @@ function Home() {
           <WayIn
             n={3}
             tone="coral"
-            icon={MessageCircleQuestion}
             title="Reflect"
             onClick={() => void navigate({ to: "/portfolio" })}
             cta="Review your activity →"
@@ -190,7 +184,6 @@ function Home() {
           <WayIn
             n={4}
             tone="violet"
-            icon={Sunrise}
             title="Equity Market Pulse"
             expanded={pulseOpen}
             controls="market-pulse"
@@ -521,8 +514,7 @@ const TONES = {
 function WayIn(p: {
   n: number;
   tone: keyof typeof TONES;
-  icon: typeof BookOpen;
-  title: string;
+  title: "Learn" | "Practice" | "Reflect" | "Equity Market Pulse";
   body: string;
   cta: string;
   onClick: () => void;
@@ -539,7 +531,7 @@ function WayIn(p: {
     >
       <span className="flex items-center gap-3">
         <span className={`grid size-10 place-items-center rounded-xl font-mono font-bold ${TONES[p.tone]}`}>{p.n}</span>
-        <p.icon className={`size-5 ${TONES[p.tone].split(" ")[1]}`} aria-hidden />
+        <BentoIcon kind={({ Learn: "learn", Practice: "portfolio", Reflect: "thesis", "Equity Market Pulse": "radar" } as Record<typeof p.title, BentoKind>)[p.title]} />
         <span className="text-lg font-bold">{p.title}</span>
       </span>
       <span className="mt-3 block text-base text-muted-foreground">{p.body}</span>

@@ -14,7 +14,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
             <p className="text-xs text-muted-foreground">Financial literacy for Australian high schools</p>
           </div>
         </div>
-        <div className="rounded-2xl border bg-card p-6 shadow-card">
+        <div className="rounded-3xl border bg-card-strong p-6 shadow-card backdrop-blur-xl">
           <h1 className="text-2xl font-bold text-foreground">{title}</h1>
           {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
           <div className="mt-5">{children}</div>

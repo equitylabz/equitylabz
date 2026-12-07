@@ -35,7 +35,7 @@ export function WatchlistChart({ code, item }: { code: string; item: WatchlistFe
         <polygon points={area} fill={`url(#${gradientId})`} />
         <polyline points={line} fill="none" stroke="var(--primary-deep)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
-      <div className="flex justify-between text-[11px] text-muted-foreground"><span>Low {low.toFixed(2)}</span><span>High {high.toFixed(2)}</span></div>
+      <div className="flex justify-between font-mono text-[11px] tabular-nums text-muted-foreground"><span>Low {low.toFixed(2)}</span><span>High {high.toFixed(2)}</span></div>
     </div>
   );
 }

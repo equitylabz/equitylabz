@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Apply the app-wide Studio Light / obsidian dark visual system, persistent theme toggle and frosted bento surfaces without changing routes, data or simulation rules
+- [x] Replace repetitive small navigation/header icons with filled-outline bento badges and align financial figures with JetBrains Mono
+- [x] Verify light/dark contrast and persistence across signed-in core pages, auth, guest Teacherboard/Parent Companion and phone layout; 128 tests passed with zero browser console errors
 - [x] Route Radar Add to Portfolio directly to the selected ticker's Portfolio order ticket; signed-in BHP handoff, scroll target and safeguards verified; 23 tests passed
 - [x] Bright white Get Started running ticker strip with individually coloured tickers; white background and colours verified at 885px
 - [x] Simplify Radar ticker cards to Watchlist, Portfolio and Compare; signed-in saved-state readback, BHP/CSL comparison, guarded queued-order readback and phone layout verified; 34 tests passed

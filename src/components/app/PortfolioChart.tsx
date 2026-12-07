@@ -46,7 +46,7 @@ export function PortfolioChart({
   const period = PORTFOLIO_RANGES.find((item) => item.key === range)?.label ?? "6 months";
   return (
     <section
-      className="rounded-2xl border bg-card p-4 shadow-card sm:p-6"
+      className="surface-data rounded-2xl border p-4 shadow-card sm:p-6"
       aria-labelledby="portfolio-chart-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -57,9 +57,9 @@ export function PortfolioChart({
             </h2>
             <Badge variant="outline">{liveHistory ? sourceLabel(source) : "SAMPLE HISTORY"}</Badge>
           </div>
-          <p className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{money(last)}</p>
+          <p className="mt-4 font-mono text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{money(last)}</p>
           <p
-            className={`mt-1 flex items-center gap-1 text-sm font-bold ${gain >= 0 ? "text-primary" : "text-destructive"}`}
+            className={`mt-1 flex items-center gap-1 font-mono text-sm font-bold tabular-nums ${gain >= 0 ? "text-primary" : "text-destructive"}`}
           >
             {gain >= 0 ? (
               <ArrowUpRight className="size-4" />

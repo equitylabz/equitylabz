@@ -78,7 +78,7 @@ export function RadarChart({
   }, [points, priceExtent, volumeExtent, split]);
 
   return (
-    <div className={`overflow-x-auto rounded-lg border bg-card ${moving ? "" : "radar-paused"}`}>
+    <div className={`surface-data overflow-x-auto rounded-2xl border shadow-card ${moving ? "" : "radar-paused"}`}>
       <svg
         viewBox="0 0 960 580"
         role="group"

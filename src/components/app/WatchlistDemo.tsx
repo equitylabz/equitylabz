@@ -27,6 +27,7 @@ import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
 import { WatchlistChart } from "./WatchlistChart";
 import { WatchlistOrderDialog } from "./WatchlistOrderDialog";
 import { CompanyEvidence } from "./CompanyEvidence";
+import { BentoIcon } from "./BrandIcons";
 
 const FILTER_OPTIONS: { key: keyof WatchlistFilters; label: string }[] = [
   { key: "movers", label: "Biggest movers" },
@@ -91,14 +92,14 @@ export function WatchlistDemo() {
   return <div className="space-y-5 pb-20">
     <div className="rounded-2xl border bg-card/95 p-3 shadow-card" aria-label="Your simulation summary">
       <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-        {[["Watchlist", state.watchlist.length, "saved"], ["Portfolio", portfolioCodes.size, "held + pending"], ["Virtual cash", money(state.cash), "available"]].map(([label, value, note]) => <div key={label} className="rounded-xl bg-tone-emerald-soft px-2 py-2"><p className="text-[10px] font-bold uppercase text-muted-foreground sm:text-xs">{label}</p><p className="mt-1 truncate text-sm font-bold sm:text-xl">{value}</p><p className="hidden text-[10px] text-muted-foreground sm:block">{note}</p></div>)}
+        {[["Watchlist", state.watchlist.length, "saved"], ["Portfolio", portfolioCodes.size, "held + pending"], ["Virtual cash", money(state.cash), "available"]].map(([label, value, note]) => <div key={label} className="rounded-xl bg-tone-emerald-soft px-2 py-2"><p className="text-[10px] font-bold uppercase text-muted-foreground sm:text-xs">{label}</p><p className="mt-1 truncate font-mono text-sm font-bold tabular-nums sm:text-xl">{value}</p><p className="hidden text-[10px] text-muted-foreground sm:block">{note}</p></div>)}
       </div>
     </div>
 
     <section className="rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
       <div className="flex flex-wrap items-center gap-2"><DataBadge source={feed.source} /><span className="text-xs text-home-on-navy-muted">{feed.data.closeDate}</span></div>
       {feed.source !== "sample" ? <p className="mt-2 text-xs text-home-on-navy-muted">{WATCHLIST_ITEMS.filter(i => feed.data.items[i.code]).length} of 96 instruments supplied · other cards are labelled SAMPLE.</p> : null}
-      <h1 className="mt-4 text-3xl font-bold sm:text-4xl">Discover. Question. Build your Watchlist.</h1>
+      <div className="mt-4 flex items-start gap-4"><BentoIcon kind="watchlist" className="size-12 border-home-on-navy/20" /><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Discover. Question. Build your Watchlist.</h1></div>
       <span aria-hidden className="mt-3 block h-1 w-20 rounded-full bg-home-up shadow-home-glow" />
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-home-on-navy-muted">Search 64 companies and 32 ETFs across 16 learning categories. Compare evidence, write a thesis and practise without real money.</p>
       <div className="relative mt-5"><Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><Input type="search" aria-label="Search by company, ETF, ticker, sector or keyword" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Try gold, bank, supermarket, rare earths or VAS…" className="h-14 rounded-xl border-2 bg-card pl-12 pr-12 text-base text-foreground" />{search ? <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center text-foreground"><X className="size-5" /></button> : null}</div>
@@ -135,7 +136,7 @@ function WatchlistCard({ item, quote, source, saved, held, pending, ready, onSel
   const amount = (n: number | null | undefined) => n == null ? "Not supplied" : money(n);
   const percent = (n: number | null | undefined) => n == null ? "Not supplied" : `${n.toFixed(2)}%`;
   return <article aria-labelledby={`instrument-${item.code}`} onFocusCapture={onSelect} onClick={onSelect} className="min-w-0 rounded-2xl border bg-card p-4 shadow-card transition-colors focus-within:border-primary hover:border-primary/50 motion-reduce:transition-none">
-    <div className="flex items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h3 id={`instrument-${item.code}`} className="text-xl font-bold">{item.code}</h3><Badge variant={item.core ? "default" : "outline"}>{item.etf ? item.core ? "Broad core ETF" : "Focused satellite" : "Company"}</Badge><DataBadge source={source} /></div><p className="mt-1 text-sm font-semibold">{item.name}</p></div><div className="shrink-0 text-right"><p className="text-lg font-bold">{money(quote.price)}</p><p className={`text-sm font-bold ${quote.change >= 0 ? "text-primary" : "text-destructive"}`}>{quote.change >= 0 ? "+" : ""}{quote.change.toFixed(2)}%</p></div></div>
+    <div className="flex items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><h3 id={`instrument-${item.code}`} className="text-xl font-bold">{item.code}</h3><Badge variant={item.core ? "default" : "outline"}>{item.etf ? item.core ? "Broad core ETF" : "Focused satellite" : "Company"}</Badge><DataBadge source={source} /></div><p className="mt-1 text-sm font-semibold">{item.name}</p></div><div className="shrink-0 text-right"><p className="font-mono text-lg font-bold tabular-nums">{money(quote.price)}</p><p className={`font-mono text-sm font-bold tabular-nums ${quote.change >= 0 ? "text-primary" : "text-destructive"}`}>{quote.change >= 0 ? "+" : ""}{quote.change.toFixed(2)}%</p></div></div>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
     <div className="mt-4"><WatchlistChart code={item.code} item={quote} /></div>
     <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
@@ -157,5 +158,5 @@ function WatchlistCard({ item, quote, source, saved, held, pending, ready, onSel
 }
 
 function Metric({ label, value }: { label: string; value: ReactNode }) {
-  return <div className="min-w-0"><dt className="text-[11px] text-muted-foreground">{label}</dt><dd className="mt-1 break-words font-bold">{value}</dd></div>;
+  return <div className="min-w-0"><dt className="text-[11px] text-muted-foreground">{label}</dt><dd className="mt-1 break-words font-mono font-bold tabular-nums">{value}</dd></div>;
 }

@@ -4,16 +4,17 @@ import { useState, type ReactNode } from "react";
 import { ChevronRight, LogOut, Menu } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
-import { NAV, type NavTone } from "@/lib/nav";
-import { TierMedallion } from "./BrandIcons";
+import { NAV } from "@/lib/nav";
+import { BentoIcon, TierMedallion, type BentoKind } from "./BrandIcons";
 
-const TONE: Record<NavTone, string> = {
-  emerald: "bg-tone-emerald-soft text-tone-emerald",
-  teal: "bg-tone-teal-soft text-tone-teal",
-  sky: "bg-tone-sky-soft text-tone-sky",
-  navy: "bg-tone-navy-soft text-tone-navy",
-  amber: "bg-tone-amber-soft text-tone-amber",
-  slate: "bg-tone-slate-soft text-tone-slate",
+const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
+  "/dashboard": "dashboard",
+  "/equityed": "learn",
+  "/watchlist": "watchlist",
+  "/portfolio": "portfolio",
+  "/radar": "radar",
+  "/competition": "competition",
+  "/settings": "settings",
 };
 import { TIERS, tierFor } from "@/lib/tiers";
 import { ComplianceBar } from "./ComplianceBar";
@@ -105,11 +106,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent bg-card px-3 py-2.5 text-foreground transition-colors hover:border-border"
           activeProps={{ className: "border-primary! bg-secondary!" }}
         >
-          <span
-            className={`flex size-9 items-center justify-center rounded-xl border border-border ${TONE[item.tone]}`}
-          >
-            <item.icon className="size-4.5" strokeWidth={1.75} />
-          </span>
+          <BentoIcon kind={NAV_BENTO[item.to]} />
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{item.label}</span>
             <span className="block truncate text-xs text-muted-foreground">{item.hint}</span>
@@ -145,7 +142,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 lg:hidden">
+      <header className="sticky top-2 z-30 mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-2xl border bg-card px-4 py-3 shadow-card lg:hidden">
         <Link to="/dashboard" className="flex items-center gap-2">
           <BrandMark size={64} />
           <span className="font-display font-bold text-foreground">
@@ -158,7 +155,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
               <Menu className="size-4" /> Menu
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-80 space-y-4 overflow-y-auto bg-background p-4">
+          <SheetContent side="left" className="w-80 space-y-4 overflow-y-auto bg-card-strong p-4 backdrop-blur-xl">
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <ProfileHub />
             <NavList onNavigate={() => setOpen(false)} />
@@ -166,7 +163,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
         </Sheet>
       </header>
       <div className="mx-auto flex max-w-6xl gap-6 px-4 pb-16 lg:pt-6">
-        <aside className="hidden w-72 shrink-0 space-y-4 lg:block">
+        <aside className="sticky top-6 hidden h-fit w-72 shrink-0 space-y-4 rounded-3xl border bg-card p-4 shadow-card lg:block">
           <Link to="/dashboard" className="flex items-center gap-2 px-1">
             <BrandMark size={72} />
             <span className="font-display text-lg font-bold text-foreground">

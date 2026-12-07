@@ -108,7 +108,7 @@ export function PortfolioOrderTicket({
   return (
     <section
       id="order-ticket"
-      className="scroll-mt-4 rounded-2xl border bg-card p-4 shadow-card sm:p-6"
+      className="surface-data scroll-mt-4 rounded-2xl border p-4 shadow-card sm:p-6"
       aria-labelledby="order-ticket-title"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
