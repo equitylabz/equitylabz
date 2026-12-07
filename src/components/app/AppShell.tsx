@@ -142,7 +142,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />
-      <header className="sticky top-2 z-30 mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-2xl border bg-card px-4 py-3 shadow-card lg:hidden">
+      <header className="relative z-30 mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-2xl border bg-card px-4 py-3 shadow-card lg:hidden">
         <Link to="/dashboard" className="flex items-center gap-2">
           <BrandMark size={64} />
           <span className="font-display font-bold text-foreground">
@@ -163,7 +163,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
         </Sheet>
       </header>
       <div className="mx-auto flex max-w-6xl gap-6 px-4 pb-16 lg:pt-6">
-        <aside className="sticky top-6 hidden h-fit w-72 shrink-0 space-y-4 rounded-3xl border bg-card p-4 shadow-card lg:block">
+        <aside className="hidden h-fit w-72 shrink-0 space-y-4 rounded-3xl border bg-card p-4 shadow-card lg:block">
           <Link to="/dashboard" className="flex items-center gap-2 px-1">
             <BrandMark size={72} />
             <span className="font-display text-lg font-bold text-foreground">
