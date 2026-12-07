@@ -32,8 +32,8 @@ export function MarketTicker({ className = "" }: { className?: string }) {
     `Close ${market.data.closeDate}`,
   ];
   return (
-    <section aria-label="Market ticker" className={`flex min-w-0 items-center gap-1 overflow-hidden rounded-xl border bg-card-strong text-sm ${className}`}>
-      <div className="min-w-0 flex-1 overflow-hidden py-2.5">
+    <section aria-label="Market ticker" className={`flex min-w-0 items-center gap-1 overflow-hidden rounded-xl bg-home-neon p-1.5 text-sm shadow-home-glow ${className}`}>
+      <div className="min-w-0 flex-1 overflow-hidden rounded-lg bg-card-strong py-2.5">
         {ready ? <div className="home-ticker-track flex w-max whitespace-pre font-mono font-semibold" style={{ animationPlayState: playing ? "running" : "paused" }}>
           {[0, 1].map((copy) => <div key={copy} aria-hidden={copy === 1} className="flex shrink-0">
             {items.map((item, i) => <span key={item} className={`px-4 ${TICKER_COLOURS[i % TICKER_COLOURS.length]}`}>
@@ -42,7 +42,7 @@ export function MarketTicker({ className = "" }: { className?: string }) {
           </div>)}
         </div> : <span className="px-4 text-xs text-muted-foreground">Loading last close…</span>}
       </div>
-      <Button type="button" variant="ghost" size="icon" className="mr-1 size-8 shrink-0" aria-label={playing ? "Pause market ticker" : "Play market ticker"} onClick={() => setPlaying((value) => !value)}>
+      <Button type="button" variant="ghost" size="icon" className="mr-1 size-8 shrink-0 text-home-neon-ink hover:bg-card-strong/70" aria-label={playing ? "Pause market ticker" : "Play market ticker"} onClick={() => setPlaying((value) => !value)}>
         {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
       </Button>
     </section>
