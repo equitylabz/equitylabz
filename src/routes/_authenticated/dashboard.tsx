@@ -127,8 +127,6 @@ function Home() {
 
   return (
     <div className="-mt-2 space-y-6">
-      <Ticker day={day} watch={watch} index={index.data} indexSource={index.source} feed={market.data} source={market.source} ready={ready} />
-
       <header className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="inline-flex items-center gap-2 rounded-full bg-home-teal-soft px-3 py-1 font-semibold text-home-teal">
           {live ? <Radio className="size-4" /> : <Clock className="size-4" />}
@@ -293,36 +291,6 @@ function Home() {
         Practice money only · Factual summary only — not a recommendation or financial advice ·{" "}
         {FEED_BASE_URL ? "End-of-day market feed, sample close when unavailable" : "Sample end-of-day data"}
       </p>
-    </div>
-  );
-}
-
-function Ticker({ day, watch, index: idx, indexSource, feed, source, ready }: { day: number; watch: string[]; index: ReturnType<typeof sampleIndex>; indexSource: FeedSource; feed: PortfolioFeed; source: FeedSource; ready: boolean }) {
-  const codes = watch.length ? watch : companyMovers(day).slice(0, 8).map((m) => m.code);
-  const items = [
-    `ASX 200 ${idx.level.toLocaleString("en-AU")} ${arrow(idx.change)} ${signed(idx.change, 2)}% · ${sourceLabel(indexSource)}`,
-    ...feedMoverQuotes(codes, day, feed.quotes, source).map((m) => `${m.code} ${m.price.toFixed(2)} ${arrow(m.change)} ${signed(m.change, 2)}% · ${sourceLabel(m.source)}`),
-    `Close ${feed.closeDate}`,
-  ];
-  if (!ready) return <Skeleton className="h-10 rounded-xl" />;
-  const tickerColours = [
-    "text-tone-violet", "text-tone-emerald", "text-tone-sky", "text-home-coral",
-    "text-tone-amber", "text-primary-deep", "text-radar-pressure", "text-gold-foreground",
-    "text-radar-consolidation", "text-foreground",
-  ];
-  return (
-    <div aria-hidden className="overflow-hidden rounded-xl border bg-tone-violet-soft py-2.5 text-sm shadow-card">
-      <div className="home-ticker-track flex w-max whitespace-pre font-mono font-semibold">
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0">
-            {items.map((item, index) => (
-              <span key={index} className={`px-4 ${tickerColours[index % tickerColours.length]}`}>
-                {item}<span className="pl-8 text-muted-foreground">·</span>
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

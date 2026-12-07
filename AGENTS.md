@@ -60,3 +60,4 @@ use the editor.
 - Account XP is server-authoritative: the client sends award keys from xp-awards to the claim_xp security-definer function, which validates fixed amounts/caps and pays each key once (xp_awards); profiles.xp is the sum. Why: XP follows students across devices and cannot be edited directly.
 - Watchlist news is optional in watchlist-feed; missing headlines render unavailable, not sample news. Why: valid EOD quotes must not depend on news coverage.
 - Read feeds through authenticated RPC; guest views stay sample. Why: protect connector keys.
+- AppShell owns MarketTicker. Why: avoid duplicate logo/menu tickers.
