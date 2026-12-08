@@ -39,6 +39,8 @@ describe('Yahoo news attribution', () => {
     expect(run([release])['NST']?.announcements).toHaveLength(1);
     expect(run([story({publisher:'Reuters'})])['NST']?.announcements).toHaveLength(0);
     expect(run([story({title:'Another Company announces project update'})])['NST']?.announcements).toHaveLength(0);
+    expect(run([story({title:'Another Company acquires a stake in Northern Star Resources'})])['NST']?.announcements).toHaveLength(0);
+    expect(run([story({title:'Market forecast profiling Northern Star Resources and other miners'})])['NST']?.announcements).toHaveLength(0);
   });
   it('deduplicates releases and leaves absent news empty', () => {
     const release = story({title:'Northern Star Resources announces project update'});
