@@ -19,6 +19,8 @@ export type Order = {
 };
 export type DemoState = {
   pulseDays?: string[];
+  // The closing session already applied by the nightly auto-close, if any.
+  lastCloseDate?: string;
   day: number;
   cash: number;
   holdings: Record<string, number>;
@@ -133,6 +135,77 @@ export function advanceClose(state: DemoState): DemoState {
         ...order,
         status: "rejected",
         reason: error ?? "Instrument unavailable",
+      });
+      continue;
+    }
+    const direction = order.side === "buy" ? 1 : -1;
+    result = {
+      ...result,
+      cash: Number((result.cash - direction * order.quantity * price).toFixed(2)),
+      holdings: {
+        ...result.holdings,
+        [order.code]: (result.holdings[order.code] ?? 0) + direction * order.quantity,
+      },
+      orders: [...result.orders, { ...order, status: "filled", fillPrice: price }],
+    };
+  }
+  return result;
+}
+
+/**
+ * Portfolio value using closing prices from the connected feed where the feed
+ * supplied one, falling back to the sample quote for instruments it omitted.
+ */
+export function totalValueWithPrices(
+  state: DemoState,
+  prices: Record<string, number | undefined>,
+): number {
+  return (
+    state.cash +
+    Object.entries(state.holdings).reduce(
+      (sum, [code, qty]) => sum + qty * (prices[code] ?? quote(code, state.day)?.price ?? 0),
+      0,
+    )
+  );
+}
+
+/**
+ * Fill every queued order at the close that just arrived.
+ *
+ * Same guardrails as the manual Advance to next close button (cash, the 20%
+ * single-company cap, thesis and quadrant), but the fill price is the closing
+ * price the feed supplied for that session rather than a fictional next-session
+ * quote. Running it again for the same session does nothing, so a repeated call
+ * cannot double-fill or double-charge an order.
+ */
+export function advanceCloseWithPrices(
+  state: DemoState,
+  prices: Record<string, number | undefined>,
+  closeDate: string,
+): DemoState {
+  if (!closeDate || state.lastCloseDate === closeDate) return state;
+  let result: DemoState = {
+    ...state,
+    day: state.day + 1,
+    holdings: { ...state.holdings },
+    orders: [],
+    lastCloseDate: closeDate,
+  };
+  for (const order of state.orders) {
+    if (order.status !== "pending") {
+      result.orders.push(order);
+      continue;
+    }
+    const price = prices[order.code];
+    const error =
+      price === undefined
+        ? "No closing price was available for this instrument."
+        : orderError(result, order, price, totalValueWithPrices(result, prices));
+    if (error || price === undefined) {
+      result.orders.push({
+        ...order,
+        status: "rejected",
+        reason: error ?? "No closing price was available for this instrument.",
       });
       continue;
     }

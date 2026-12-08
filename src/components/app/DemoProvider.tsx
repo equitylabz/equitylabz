@@ -7,10 +7,10 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { initialDemo, type DemoState } from "@/lib/demo-engine";
-import { educationSchema, initialEducation, type EducationState } from "@/lib/education-ecosystem";
+import { parseWorkspace } from "@/lib/classroom-workspace";
+import { initialEducation, type EducationState } from "@/lib/education-ecosystem";
 
 export type DemoView = "student" | "teacher" | "parent";
 type DemoContextValue = {
@@ -29,46 +29,6 @@ type DemoContextValue = {
   setActiveModule: Dispatch<SetStateAction<number>>;
 };
 const DemoContext = createContext<DemoContextValue | null>(null);
-const savedSchema = z.object({
-  education: educationSchema.default(initialEducation),
-  pulseDays: z
-    .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
-    .max(366)
-    .default([]),
-  day: z.number().int().min(0).max(1000),
-  cash: z.number().finite().min(0),
-  holdings: z.record(z.string(), z.number().int().nonnegative()),
-  watchlist: z.array(z.string()),
-  scores: z.record(z.string(), z.number().int().min(0).max(3)),
-  reflections: z.record(z.string(), z.string()),
-  orders: z.array(
-    z.object({
-      id: z.string(),
-      code: z.string(),
-      quantity: z.number().int().positive(),
-      side: z.enum(["buy", "sell"]),
-      thesis: z.string(),
-      quadrant: z.string(),
-      placedDay: z.number().int(),
-      status: z.enum(["pending", "filled", "rejected", "cancelled"]),
-      fillPrice: z.number().optional(),
-      reason: z.string().optional(),
-      review: z.string().max(1000).optional(),
-      radar: z
-        .object({
-          day: z.number().int(),
-          price: z.number().finite(),
-          change: z.number().finite(),
-          volume: z.number().finite(),
-          sector: z.string(),
-          sectorChange: z.number().finite(),
-          marketChange: z.number().finite(),
-          evidence: z.array(z.string()),
-        })
-        .optional(),
-    }),
-  ),
-});
 
 export function DemoProvider({
   userId,
@@ -198,22 +158,5 @@ export function useDemo() {
   return value;
 }
 
-export function parseWorkspace(raw: unknown): { state: DemoState; education: EducationState } | null {
-  const parsed = savedSchema.safeParse(raw);
-  if (!parsed.success) return null;
-  const { education, ...savedDemo } = parsed.data;
-  // Explicitly construct optional properties for exactOptionalPropertyTypes.
-  return {
-    education,
-    state: {
-      ...savedDemo,
-      orders: parsed.data.orders.map(({ fillPrice, reason, radar, review, ...order }) => ({
-        ...order,
-        ...(fillPrice === undefined ? {} : { fillPrice }),
-        ...(reason === undefined ? {} : { reason }),
-        ...(radar === undefined ? {} : { radar }),
-        ...(review === undefined ? {} : { review }),
-      })),
-    },
-  };
-}
+// The saved workspace shape and its reader live in src/lib/classroom-workspace.ts so the
+// nightly close route validates a stored workspace exactly as this provider does.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseWorkspace } from "@/components/app/DemoProvider";
+import { parseWorkspace } from "@/lib/classroom-workspace";
 import { initialDemo } from "@/lib/demo-engine";
 import { initialEducation } from "@/lib/education-ecosystem";
 
