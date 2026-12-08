@@ -3,6 +3,7 @@ import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { advanceCloseWithPrices } from "@/lib/demo-engine";
 import { parseWorkspace } from "@/lib/classroom-workspace";
 import { FEED_WEBHOOK_BASE } from "@/lib/market-feed-endpoint";
+import type { Json } from "@/integrations/supabase/types";
 
 /**
  * Nightly auto-close.
@@ -75,7 +76,7 @@ export const Route = createFileRoute("/api/public/close-simulation")({
         }
 
         const now = new Date();
-        const writes: { user_id: string; state: unknown; updated_at: string }[] = [];
+        const writes: { user_id: string; state: NonNullable<Json>; updated_at: string }[] = [];
         let filled = 0;
         let rejected = 0;
         let alreadyApplied = 0;
@@ -110,7 +111,7 @@ export const Route = createFileRoute("/api/public/close-simulation")({
           }
           writes.push({
             user_id: row.user_id,
-            state: { ...next, education: parsed.education } as never,
+            state: { ...next, education: parsed.education } as NonNullable<Json>,
             updated_at: now.toISOString(),
           });
         }

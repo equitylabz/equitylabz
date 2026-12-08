@@ -30,7 +30,7 @@ describe("nightly auto-close", () => {
     const next = advanceCloseWithPrices(state({ orders: [order()] }), { FMG: 20 }, CLOSE);
     expect(next.day).toBe(1);
     expect(next.cash).toBe(9800);
-    expect(next.holdings.FMG).toBe(10);
+    expect(next.holdings["FMG"]).toBe(10);
     expect(next.orders[0]).toMatchObject({ status: "filled", fillPrice: 20 });
     expect(next.lastCloseDate).toBe(CLOSE);
   });
@@ -40,7 +40,7 @@ describe("nightly auto-close", () => {
     const twice = advanceCloseWithPrices(once, { FMG: 20 }, CLOSE);
     expect(twice).toBe(once);
     expect(twice.cash).toBe(9800);
-    expect(twice.holdings.FMG).toBe(10);
+    expect(twice.holdings["FMG"]).toBe(10);
   });
 
   it("rejects a buy the student can no longer afford at the closing price", () => {
@@ -54,7 +54,7 @@ describe("nightly auto-close", () => {
       reason: "There is not enough virtual cash.",
     });
     expect(next.cash).toBe(10000);
-    expect(next.holdings.FMG).toBeUndefined();
+    expect(next.holdings["FMG"]).toBeUndefined();
   });
 
   it("rejects a buy above the 20% single-company cap", () => {
@@ -86,7 +86,7 @@ describe("nightly auto-close", () => {
       CLOSE,
     );
     expect(next.cash).toBe(10200);
-    expect(next.holdings.FMG).toBe(0);
+    expect(next.holdings["FMG"]).toBe(0);
     expect(next.orders[0]).toMatchObject({ status: "filled", fillPrice: 20 });
   });
 
@@ -95,7 +95,7 @@ describe("nightly auto-close", () => {
     const next = advanceCloseWithPrices(state({ orders: [done, order()] }), { FMG: 20 }, CLOSE);
     expect(next.orders[0]).toMatchObject({ id: "o0", status: "filled", fillPrice: 19 });
     expect(next.cash).toBe(9800);
-    expect(next.holdings.FMG).toBe(10);
+    expect(next.holdings["FMG"]).toBe(10);
   });
 
   it("keeps the result readable by the app's own saved-workspace reader", () => {
