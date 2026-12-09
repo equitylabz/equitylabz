@@ -85,6 +85,13 @@
       "when": 1796633733751,
       "tag": "0011_approve_teacher_role",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796799334328,
+      "tag": "0012_portfolio_daily_closes",
+      "breakpoints": true
     }
   ]
 }

@@ -98,6 +98,13 @@ describe("nightly auto-close", () => {
     expect(next.holdings["FMG"]).toBe(10);
   });
 
+  it("rechecks a second queued buy after the first spends available cash", () => {
+    const next = advanceCloseWithPrices(state({ cash: 300, orders: [order({ code: "VAS" }), order({ id: "o2", code: "VAS" })] }), { VAS: 20 }, CLOSE);
+    expect(next.orders[0]?.status).toBe("filled");
+    expect(next.orders[1]).toMatchObject({ status: "rejected", reason: "There is not enough virtual cash." });
+    expect(next.cash).toBe(100);
+  });
+
   it("keeps the result readable by the app's own saved-workspace reader", () => {
     const next = advanceCloseWithPrices(state({ orders: [order()] }), { FMG: 20 }, CLOSE);
     const restored = parseWorkspace({ ...next, education: initialEducation() });

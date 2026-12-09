@@ -69,6 +69,57 @@ export type Database = {
           },
         ]
       }
+      portfolio_daily_closes: {
+        Row: {
+          cash: number
+          close_date: string
+          close_label: string
+          day_change: number
+          day_percent: number
+          equity: number
+          invested: number
+          quotes: NonNullable<Json>
+          recorded_at: string
+          total_profit: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cash: number
+          close_date: string
+          close_label: string
+          day_change: number
+          day_percent: number
+          equity: number
+          invested: number
+          quotes: NonNullable<Json>
+          recorded_at?: string
+          total_profit: number
+          user_id: string
+        }
+        Update: {
+          cash?: number
+          close_date?: string
+          close_label?: string
+          day_change?: number
+          day_percent?: number
+          equity?: number
+          invested?: number
+          quotes?: NonNullable<Json>
+          recorded_at?: string
+          total_profit?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_daily_closes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portfolio_defenses: {
         Row: {
           body: string

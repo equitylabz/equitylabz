@@ -189,7 +189,9 @@ export function portfolioMetrics(state: DemoState, feed: PortfolioFeed) {
     const previous = current.price / (1 + current.change / 100);
     return sum + shares * (current.price - previous);
   }, 0);
-  return { value, dayChange, totalProfit: value - 10000, cash: state.cash, invested };
+  const previousValue = value - dayChange;
+  const dayPercent = previousValue > 0 ? dayChange / previousValue * 100 : 0;
+  return { value, dayChange, dayPercent, totalProfit: value - 10000, cash: state.cash, invested };
 }
 
 export function portfolioHistory(

@@ -1,8 +1,11 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { advanceCloseWithPrices } from "@/lib/demo-engine";
 import { parseWorkspace } from "@/lib/classroom-workspace";
 import { FEED_WEBHOOK_BASE } from "@/lib/market-feed-endpoint";
+import { isPortfolioFeed } from "@/lib/portfolio";
+import { closeDateKey, portfolioCloseSnapshot } from "@/lib/portfolio-closes";
 import type { Json } from "@/integrations/supabase/types";
 
 /**
@@ -19,9 +22,6 @@ import type { Json } from "@/integrations/supabase/types";
 // close is left for the next run instead of overwriting unsaved local work.
 const ACTIVE_WINDOW_MS = 10 * 60 * 1000;
 
-type FeedItem = { price?: unknown };
-type FeedPayload = { closeDate?: unknown; items?: Record<string, FeedItem> };
-
 export const Route = createFileRoute("/api/public/close-simulation")({
   server: {
     handlers: {
@@ -29,15 +29,20 @@ export const Route = createFileRoute("/api/public/close-simulation")({
         const authFailure = await authenticateCronRequest(request);
         if (authFailure) return authFailure;
 
+        const body: unknown = await request.json().catch(() => null);
+        if (!z.object({ kind: z.literal("nightly-close") }).safeParse(body).success) {
+          return Response.json({ error: "Invalid close request." }, { status: 400 });
+        }
+
         const lovableKey = process.env["LOVABLE_API_KEY"];
         const n8nKey = process.env["N8N_API_KEY"];
         if (!lovableKey || !n8nKey) {
           return Response.json({ error: "The market feed connection is unavailable." }, { status: 503 });
         }
 
-        let feed: FeedPayload;
+        let rawFeed: unknown;
         try {
-          const response = await fetch(`${FEED_WEBHOOK_BASE}watchlist`, {
+          const response = await fetch(`${FEED_WEBHOOK_BASE}portfolio`, {
             headers: {
               Authorization: `Bearer ${lovableKey}`,
               "X-Connection-Api-Key": n8nKey,
@@ -49,88 +54,97 @@ export const Route = createFileRoute("/api/public/close-simulation")({
             console.error(`Nightly close feed failed [${response.status}]: ${body}`);
             return Response.json({ error: "The saved market feed is unavailable." }, { status: 502 });
           }
-          feed = (await response.json()) as FeedPayload;
+          rawFeed = await response.json();
         } catch (error) {
           console.error("Nightly close feed request failed:", error);
           return Response.json({ error: "The saved market feed is unavailable." }, { status: 502 });
         }
 
-        const closeDate = typeof feed.closeDate === "string" ? feed.closeDate.trim() : "";
-        const items = feed.items && typeof feed.items === "object" ? feed.items : {};
-        const prices: Record<string, number | undefined> = {};
-        for (const [code, item] of Object.entries(items)) {
-          const price = item?.price;
-          if (typeof price === "number" && Number.isFinite(price) && price > 0) prices[code] = price;
+        if (!isPortfolioFeed(rawFeed) || !closeDateKey(rawFeed.closeDate)) {
+          return Response.json({ error: "The saved market feed carries no valid closing prices." }, { status: 502 });
         }
-        if (!closeDate || Object.keys(prices).length === 0) {
-          return Response.json({ error: "The saved market feed carries no closing prices." }, { status: 502 });
+        const feed = rawFeed;
+        const closeDate = feed.closeDate;
+        const prices = Object.fromEntries(Object.entries(feed.quotes)
+          .filter(([, item]) => item.price > 0).map(([code, item]) => [code, item.price]));
+        const closeKey = closeDateKey(closeDate)!;
+        const today = new Date(Date.now() + 10 * 3600000).toISOString().slice(0, 10);
+        // Never fill a newly queued order against yesterday's saved feed.
+        const freshClose = closeKey === today;
+        if (!freshClose) {
+          return Response.json({ closeDate, freshClose: false, applied: 0, recorded: 0,
+            reason: "Waiting for today's closing feed; older prices are not recorded as a new close." });
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: rows, error: readError } = await supabaseAdmin
-          .from("classroom_workspaces")
-          .select("user_id, state, updated_at");
-        if (readError) {
-          console.error(`Nightly close read failed: ${readError.message}`);
-          return Response.json({ error: "Classroom workspaces could not be read." }, { status: 500 });
-        }
-
         const now = new Date();
-        const writes: { user_id: string; state: NonNullable<Json>; updated_at: string }[] = [];
         let filled = 0;
         let rejected = 0;
         let alreadyApplied = 0;
         let deferred = 0;
         let unreadable = 0;
         let noQueuedOrders = 0;
+        let applied = 0;
+        let recorded = 0;
+        let uncovered = 0;
+        let workspaces = 0;
 
-        for (const row of rows ?? []) {
-          const parsed = parseWorkspace(row.state);
-          if (!parsed) {
-            unreadable += 1;
-            continue;
+        // Bounded pages avoid loading every student's workspace into worker memory.
+        for (let offset = 0; ; offset += 100) {
+          const { data: rows, error: readError } = await supabaseAdmin
+            .from("classroom_workspaces").select("user_id, state, updated_at")
+            .order("user_id").range(offset, offset + 99);
+          if (readError) return Response.json({ error: "Classroom workspaces could not be read." }, { status: 500 });
+          for (const row of rows ?? []) {
+            workspaces++;
+            const parsed = parseWorkspace(row.state);
+            if (!parsed) { unreadable++; continue; }
+            const { state } = parsed;
+            let next = state;
+            const touched = Date.parse(row.updated_at);
+            const pending = state.orders.filter(order => order.status === "pending");
+            if (!pending.length) noQueuedOrders++;
+            else if (!freshClose || (Number.isFinite(touched) && now.getTime() - touched < ACTIVE_WINDOW_MS)) deferred++;
+            else {
+              next = advanceCloseWithPrices(state, prices, closeDate);
+              if (next === state) alreadyApplied++;
+              else {
+                // Compare-and-set: a student change made since the read must win.
+                const { data: saved, error } = await supabaseAdmin.from("classroom_workspaces")
+                  .update({ state: { ...next, education: parsed.education } as NonNullable<Json>, updated_at: now.toISOString() })
+                  .eq("user_id", row.user_id).eq("updated_at", row.updated_at).select("user_id");
+                if (error) return Response.json({ error: "Classroom workspace could not be saved." }, { status: 500 });
+                if (!saved?.length) { deferred++; continue; }
+                applied++;
+                const ids = new Set(pending.map(order => order.id));
+                filled += next.orders.filter(order => ids.has(order.id) && order.status === "filled").length;
+                rejected += next.orders.filter(order => ids.has(order.id) && order.status === "rejected").length;
+              }
+            }
+            // Valuation is independent of order fills, activity and simulated day.
+            const { data: previous, error: historyError } = await supabaseAdmin.from("portfolio_daily_closes")
+              .select("equity").eq("user_id", row.user_id).lt("close_date", closeKey)
+              .order("close_date", { ascending: false }).limit(1).maybeSingle();
+            if (historyError) return Response.json({ error: "Closing history could not be read." }, { status: 500 });
+            const snapshot = portfolioCloseSnapshot(next, feed, previous?.equity);
+            if (!snapshot) { uncovered++; continue; }
+            const { data: inserted, error: closeError } = await supabaseAdmin.from("portfolio_daily_closes")
+              .upsert({ user_id: row.user_id, ...snapshot, quotes: snapshot.quotes as NonNullable<Json> },
+                { onConflict: "user_id,close_date", ignoreDuplicates: true }).select("user_id");
+            if (closeError) return Response.json({ error: "Daily portfolio close could not be recorded." }, { status: 500 });
+            recorded += inserted?.length ?? 0;
           }
-          const { state } = parsed;
-          if (!state.orders.some((order) => order.status === "pending")) {
-            noQueuedOrders += 1;
-            continue;
-          }
-          const touched = Date.parse(String(row.updated_at ?? ""));
-          if (Number.isFinite(touched) && now.getTime() - touched < ACTIVE_WINDOW_MS) {
-            deferred += 1;
-            continue;
-          }
-          const next = advanceCloseWithPrices(state, prices, closeDate);
-          if (next === state) {
-            alreadyApplied += 1;
-            continue;
-          }
-          for (const order of next.orders) {
-            if (order.status === "filled") filled += 1;
-            if (order.status === "rejected") rejected += 1;
-          }
-          writes.push({
-            user_id: row.user_id,
-            state: { ...next, education: parsed.education } as NonNullable<Json>,
-            updated_at: now.toISOString(),
-          });
-        }
-
-        if (writes.length > 0) {
-          const { error: writeError } = await supabaseAdmin
-            .from("classroom_workspaces")
-            .upsert(writes, { onConflict: "user_id" });
-          if (writeError) {
-            console.error(`Nightly close write failed: ${writeError.message}`);
-            return Response.json({ error: "Classroom workspaces could not be saved." }, { status: 500 });
-          }
+          if (!rows || rows.length < 100) break;
         }
 
         return Response.json({
           closeDate,
           priced: Object.keys(prices).length,
-          workspaces: rows?.length ?? 0,
-          applied: writes.length,
+          workspaces,
+          applied,
+          recorded,
+          uncovered,
+          freshClose,
           filled,
           rejected,
           alreadyApplied,

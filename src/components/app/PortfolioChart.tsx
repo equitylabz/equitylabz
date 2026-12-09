@@ -30,14 +30,16 @@ export function PortfolioChart({
   state,
   feed,
   source,
+  observedHistory,
 }: {
   state: DemoState;
   feed: PortfolioFeed;
   source: FeedSource;
+  observedHistory?: { date: string; equity: number }[];
 }) {
   const [range, setRange] = useState<PortfolioRange>("6m");
   const [positionMode, setPositionMode] = useState<"$" | "%">("$");
-  const liveHistory = source === "sample" ? undefined : feed.history;
+  const liveHistory = source === "sample" ? undefined : observedHistory ?? [{ date: feed.closeDate, equity: portfolioMetrics(state, feed).value }];
   const history = portfolioHistory(state, feed, range, liveHistory);
   const first = history[0]?.equity ?? 10000;
   const last = history.at(-1)?.equity ?? portfolioMetrics(state, feed).value;
@@ -61,7 +63,7 @@ export function PortfolioChart({
             <h2 id="portfolio-chart-title" className="text-lg font-bold">
               Stock portfolio
             </h2>
-            <Badge variant="outline">{liveHistory ? sourceLabel(source) : "SAMPLE HISTORY"}</Badge>
+            <Badge variant="outline">{liveHistory ? "RECORDED CLOSES" : "SAMPLE HISTORY"}</Badge>
           </div>
           <p className="mt-4 font-mono text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{money(last)}</p>
           <p
@@ -152,8 +154,9 @@ export function PortfolioChart({
         </ResponsiveContainer>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        Executed fills only; pending and rejected orders do not change history. Sample history is
-        illustrative, excludes fees and dividends, and is not an observed return series.
+        {liveHistory
+          ? "Recorded account closing values, with the latest displayed close. History starts when recording began; earlier prices are not invented. Excludes fees and dividends."
+          : "Executed fills only; pending and rejected orders do not change history. Sample history is illustrative, excludes fees and dividends, and is not an observed return series."}
       </p>
       <div className="mt-6 border-t pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -186,6 +189,9 @@ export function PortfolioChart({
                     <span className="text-xs font-normal text-muted-foreground">
                       {row.shares} shares
                     </span>
+                  </p>
+                  <p className={`mt-1 text-xs ${row.dayChange >= 0 ? "text-primary" : "text-destructive"}`}>
+                    {row.dayChange >= 0 ? "+" : ""}{money(row.dayChange)} ({row.dayPercent.toFixed(2)}%) · market day move
                   </p>
                   <p
                     className={`mt-1 text-xs ${(row.returnValue ?? 0) >= 0 ? "text-primary" : "text-destructive"}`}

@@ -9,4 +9,5 @@
 
 ## Simulation close
 - The saved classroom workspace shape lives in src/lib/classroom-workspace.ts and is the only reader for both the browser provider and the nightly close route. Why: a state one writes must stay readable by the other.
-- The nightly auto-close is a managed schedule calling /api/public/close-simulation: it fills queued orders at the feed's closing price with the manual button's guardrails, applies one session once per workspace, and defers recently-active ones. Why: fills track the market calendar without double-applying a close or overwriting unsaved work.
+- The nightly auto-close is a managed schedule calling /api/public/close-simulation: it fills queued orders at the feed's closing price with the manual button's guardrails, applies one session once per workspace, and defers recently-active fills while recording valuation independently. Only a feed dated today can run the close; workspace updates use compare-and-set. Why: fills track the market calendar without double-applying a close or overwriting unsaved work.
+- Account daily closing history lives in portfolio_daily_closes, owner-readable and job-written; portfolio-closes computes snapshots only from covered feed prices independently of pending orders or simulated day. Why: record real closing values without overwriting active student work or inventing history.

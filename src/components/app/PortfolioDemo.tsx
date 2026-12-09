@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { closeDateKey } from "@/lib/portfolio-closes";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -386,7 +389,20 @@ function Holdings({
 }
 
 export function PortfolioDemo() {
-  const { state, setState, ready } = useDemo();
+  const { state, setState, ready, workspaceId, guest } = useDemo();
+  const closes = useQuery({
+    queryKey: ["portfolio-closes", workspaceId],
+    enabled: ready && !guest,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("portfolio_daily_closes")
+        .select("close_date, close_label, equity, day_change, day_percent")
+        .eq("user_id", workspaceId).order("close_date", { ascending: false }).limit(253);
+      if (error) throw error;
+      return (data ?? []).reverse();
+    },
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: "always",
+  });
   const [mode, setMode] = useState<"mine" | "sample">("mine");
   const sampleFeed = samplePortfolioFeed(state.day);
   const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
@@ -400,6 +416,12 @@ export function PortfolioDemo() {
   const source: FeedSource =
     mode === "sample" && market.source === "sample" ? "sample" : market.source;
   const metrics = portfolioMetrics(displayState, feed);
+  const currentDate = closeDateKey(feed.closeDate);
+  const observedHistory = source !== "sample" && mode === "mine"
+    ? [...(closes.data ?? []).filter(point => currentDate && point.close_date < currentDate)
+        .map(point => ({ date: point.close_label, equity: point.equity })),
+        { date: feed.closeDate, equity: metrics.value }]
+    : undefined;
   const mixed = Object.entries(displayState.holdings).some(([code, shares]) => shares > 0 && portfolioQuoteSource(feed, code, source) === "sample") && source !== "sample";
   const empty = holdingRows(displayState, feed).length === 0;
   const activity = [...displayState.orders].reverse();
@@ -445,8 +467,8 @@ export function PortfolioDemo() {
             ["Portfolio value", money(metrics.value), `${sourceLabel(source)} · ${feed.closeDate}`],
             [
               "Day change",
-              `${metrics.dayChange >= 0 ? "+" : ""}${money(metrics.dayChange)}`,
-              "At the displayed close",
+              `${metrics.dayChange >= 0 ? "+" : ""}${money(metrics.dayChange)} (${metrics.dayPercent.toFixed(2)}%)`,
+              "Current holdings × close-to-close price movement",
             ],
             [
               "Total profit / loss",
@@ -522,7 +544,19 @@ export function PortfolioDemo() {
           <DataBadge source={source} />
         </div>
       </section>
-      <PortfolioChart state={displayState} feed={feed} source={source} />
+      <PortfolioChart state={displayState} feed={feed} source={source} {...(observedHistory ? { observedHistory } : {})} />
+      <section className="surface-data rounded-2xl border p-4 sm:p-6" aria-labelledby="closing-history-title">
+        <h2 id="closing-history-title" className="text-lg font-bold">Daily closing record</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Recorded automatically after the weekday market run; no need to advance. Daily gain / loss compares your total value with the previous recorded close, not the market move before you bought.</p>
+        {mode === "mine" && closes.data?.length ? (
+          <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
+            <thead><tr>{["Close", "Portfolio value", "Daily gain / loss"].map(label => <th key={label} className="p-2">{label}</th>)}</tr></thead>
+            <tbody>{closes.data.slice(-10).reverse().map((point, index, points) => <tr key={point.close_date} className="border-t">
+              <td className="p-2">{point.close_label}</td><td className="p-2 font-mono">{money(point.equity)}</td>
+              <td className="p-2 font-mono">{closes.data?.length === points.length && index === points.length - 1 ? "First recorded close" : `${point.day_change >= 0 ? "+" : ""}${money(point.day_change)} (${point.day_percent.toFixed(2)}%)`}</td>
+            </tr>)}</tbody></table></div>
+        ) : <p className="mt-3 text-sm text-muted-foreground">{closes.isError ? "Closing history is temporarily unavailable; current holdings still use the displayed feed." : "Recording begins at the next nightly close. Earlier account history is not invented."}</p>}
+      </section>
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} />
       <Holdings state={displayState} feed={feed} source={source} />

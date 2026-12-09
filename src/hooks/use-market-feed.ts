@@ -33,7 +33,9 @@ export function useMarketFeed<T>(endpoint: "index" | "sectors" | "pulse" | "watc
     },
     enabled: !guest && FEED_BASE_URL.length > 0,
     retry: 1,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: "always",
   });
   if (guest) return { data: sample, source: "sample" as const, loading: false };
   if (q.data !== undefined && valid(q.data)) return { data: q.data, source: "live" as const, loading: false };
