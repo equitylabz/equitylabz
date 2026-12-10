@@ -92,6 +92,27 @@
       "when": 1796799334328,
       "tag": "0012_portfolio_daily_closes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796886443728,
+      "tag": "0013_portfolio_health_reflections",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796886489731,
+      "tag": "0014_health_check_owner_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796887251303,
+      "tag": "0015_verified_health_check_submission",
+      "breakpoints": true
     }
   ]
 }

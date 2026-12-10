@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useDemo } from "./DemoProvider";
+import { PortfolioHealthCheck } from "./PortfolioHealthCheck";
 import { PortfolioChart } from "./PortfolioChart";
 import { PortfolioOrderTicket } from "./PortfolioOrderTicket";
 import { ThesisJournal } from "./ThesisJournal";
@@ -20,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { CompanyEvidence } from "./CompanyEvidence";
 import { BentoIcon, type BentoKind } from "./BrandIcons";
-import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { isWatchlistFeed, sampleWatchlistFeed, type WatchlistFeed } from "@/lib/watchlist-feed";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { diversificationBreakdown } from "@/lib/classroom-learning";
 import {
@@ -129,9 +130,11 @@ function EmptyGuide() {
 function AllocationAndHealth({
   state,
   feed,
+  source, news, newsSource, preview, loading,
 }: {
   state: ReturnType<typeof useDemo>["state"];
   feed: ReturnType<typeof samplePortfolioFeed>;
+  source: FeedSource; news: WatchlistFeed; newsSource: FeedSource; preview: boolean; loading: boolean;
 }) {
   const rows = holdingRows(state, feed);
   const metrics = portfolioMetrics(state, feed);
@@ -147,7 +150,7 @@ function AllocationAndHealth({
     { name: "Companies", value: companyValue, color: "bg-tone-violet" },
   ];
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid gap-5 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.7fr)]">
       <section className="rounded-2xl border bg-card p-5 shadow-card">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <PieIcon className="size-5 text-tone-violet" />
@@ -191,15 +194,15 @@ function AllocationAndHealth({
           </p>
         </div>
       </section>
-      <section className="rounded-2xl border bg-card p-5 shadow-card">
+      <PortfolioHealthCheck state={state} feed={feed} source={source} news={news} newsSource={newsSource} preview={preview} loading={loading}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
+          <h3 className="flex items-center gap-2 text-lg font-bold">
             <ShieldCheck className="size-5 text-primary" />
-            Diversification Health
-          </h2>
+            Diversification score
+          </h3>
           <span className="font-mono text-2xl font-bold tabular-nums text-primary">{health.score}/100</span>
         </div>
-        <Progress value={health.score} className="mt-4" aria-label="Diversification Health score" />
+        <Progress value={health.score} className="mt-4" aria-label="Diversification score" />
         <div className="mt-4 space-y-2 text-sm">
           <p>
             <span className="font-bold text-primary">What’s good:</span>{" "}
@@ -236,7 +239,7 @@ function AllocationAndHealth({
             company-cap breach sets spread & balance to zero. Diversification does not remove risk.
           </p>
         </div>
-      </section>
+      </PortfolioHealthCheck>
     </div>
   );
 }
@@ -476,7 +479,7 @@ export function PortfolioDemo() {
   const kpis: { label: string; value: string; note: string; kind: BentoKind }[] = [
     { label: "Virtual Equity", value: money(metrics.value), note: "Practice AUD", kind: "equity" },
     { label: "Core ETFs", value: `${core.percent.toFixed(1)}%`, note: "40% gentle target", kind: "core" },
-    { label: "Diversification Health", value: `${health.score}/100`, note: "Learning indicator", kind: "balance" },
+    { label: "Diversification score", value: `${health.score}/100`, note: "Learning indicator", kind: "balance" },
     { label: "Radar Theses", value: String(thesisCount), note: "Reasons recorded", kind: "thesis" },
   ];
   if (!ready)
@@ -592,7 +595,7 @@ export function PortfolioDemo() {
       <PortfolioChart state={displayState} feed={feed} source={source} {...(observedHistory ? { observedHistory } : {})} />
       <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
-      <AllocationAndHealth state={displayState} feed={feed} />
+      <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
       {Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).length ? <section className="space-y-4"><h2 className="text-xl font-bold">Evidence for your holdings</h2>{Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).map(([code]) => <CompanyEvidence key={code} code={code} quote={evidence.data.items[code]} source={evidence.data.items[code] ? evidence.source : "sample"} />)}</section> : null}
       {mode === "mine" ? (
         <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />

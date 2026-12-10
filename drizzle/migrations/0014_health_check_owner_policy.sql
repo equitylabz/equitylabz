@@ -1,0 +1,1 @@
+ALTER POLICY "Students read own health checks" ON public.portfolio_health_reflections USING (user_id=(select auth.uid()));

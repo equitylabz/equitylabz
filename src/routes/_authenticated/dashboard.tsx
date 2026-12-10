@@ -5,7 +5,6 @@ import {
   ChevronDown,
   Clock,
   Flame,
-  Play,
   Radio,
   Star,
 } from "lucide-react";
@@ -13,7 +12,7 @@ import { useAccount } from "@/hooks/use-account";
 import { useMarketFeed, FEED_BASE_URL } from "@/hooks/use-market-feed";
 import { pageHead } from "@/lib/head";
 import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
-import { INSTRUMENTS, money, quadrant, quote } from "@/lib/demo-market";
+import { INSTRUMENTS, money, quote } from "@/lib/demo-market";
 import { coreValue, totalValue, type DemoState } from "@/lib/demo-engine";
 import { aestDate, pulseStreak, recordPulse } from "@/lib/foundation";
 import { tierFor, TIERS } from "@/lib/tiers";
@@ -33,6 +32,7 @@ import {
   SAMPLE_MACRO,
   feedMoverQuotes,
 } from "@/lib/market-feed";
+import { PortfolioAlerts } from "@/components/app/PortfolioAlerts";
 import { useDemo } from "@/components/app/DemoProvider";
 import { BentoIcon, type BentoKind } from "@/components/app/BrandIcons";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
     pageHead(
       "Get Started",
-      "Your market morning: last close, today's challenge, the Equity Market Pulse and sandbox rules.",
+      "Your market morning: last close, your portfolio alerts, the Equity Market Pulse and sandbox rules.",
     ),
   component: Home,
 });
@@ -149,7 +149,7 @@ function Home() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {ready ? <PortfolioCard state={state} marketChange={index.data.change} feed={portfolioFeed} source={market.source} /> : <Skeleton className="h-64" />}
-        {ready ? <ChallengeCard state={state} onStart={openModule} quotes={market.data.quotes} source={market.source} observations={evidence.data.items} /> : <Skeleton className="h-64" />}
+        {ready && !market.loading && !evidence.loading ? <PortfolioAlerts feed={portfolioFeed} source={market.source} news={evidence.data} newsSource={evidence.source} /> : <Skeleton className="h-64" />}
       </div>
 
       <section aria-labelledby="ways-in">
@@ -432,44 +432,6 @@ function Guard({ ok, text, status }: { ok: boolean; text: string; status: string
         {ok ? "✓" : "!"} {status}
       </span>
     </li>
-  );
-}
-
-function challengeFor(state: DemoState, quotes: PortfolioFeed["quotes"], source: FeedSource, observations: ReturnType<typeof sampleWatchlistFeed>["items"]) {
-  const saved = [...new Set([...state.watchlist, ...Object.keys(state.holdings)])];
-  if (!saved.length && !state.orders.length)
-    return {
-      module: 1,
-      headline: "New here? Find out what actually happens when you buy a share on the ASX.",
-      support: "Read slides 1–5 of Module 1, then pass its mastery check. Passing counts toward Module 1 mastery.",
-    };
-  const mover = feedMoverQuotes(saved.length ? saved : companyMovers(state.day).map((m) => m.code), state.day, quotes, source)[0];
-  if (!mover) return { module: 1, headline: "Start with Module 1.", support: "" };
-  const q = quote(mover.code, state.day);
-  const current = observations[mover.code];
-  const quad = current ? quadrant(current.change, current.relativeVolume) : q ? quadrant(q.change, q.volume) : "";
-  const module = quad.includes("Selling") ? 6 : 5;
-  return {
-    module,
-    headline: `${mover.code} moved ${signed(mover.change, 2)}% at the displayed close (${sourceLabel(mover.source)}). What evidence could explain the move?`,
-    support: `Read the lesson, then decide: hold your thesis, or change it — in writing. Passing the mastery check counts toward Module ${MODULES.find(m => m.n === module)?.position ?? module} mastery.`,
-  };
-}
-
-function ChallengeCard({ state, onStart, quotes, source, observations }: { state: DemoState; onStart: (n: number) => void; quotes: PortfolioFeed["quotes"]; source: FeedSource; observations: ReturnType<typeof sampleWatchlistFeed>["items"] }) {
-  const c = challengeFor(state, quotes, source, observations);
-  const passed = (state.scores[String(c.module)] ?? 0) >= 2;
-  return (
-    <section className="home-fade-in flex h-full flex-col rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-card">
-      <p className="text-xs font-bold uppercase tracking-wide text-primary">
-        Today's challenge · 5 minutes · {passed ? "mastery already banked" : "+100 XP on passing"}
-      </p>
-      <h2 className="mt-2 text-lg font-bold">{c.headline}</h2>
-      <p className="mt-2 mb-4 text-sm text-muted-foreground">{c.support}</p>
-      <Button className="mt-auto min-h-12 self-start bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => onStart(c.module)}>
-        <Play className="size-4" /> Start today's challenge
-      </Button>
-    </section>
   );
 }
 

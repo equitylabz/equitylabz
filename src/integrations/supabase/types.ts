@@ -169,6 +169,51 @@ export type Database = {
           },
         ]
       }
+      portfolio_health_reflections: {
+        Row: {
+          close_date: string
+          created_at: string
+          event: NonNullable<Json>
+          evidence: string
+          observation: string
+          response: string
+          review_trigger: string
+          thesis: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          close_date: string
+          created_at?: string
+          event: NonNullable<Json>
+          evidence: string
+          observation: string
+          response: string
+          review_trigger: string
+          thesis: string
+          user_id: string
+        }
+        Update: {
+          close_date?: string
+          created_at?: string
+          event?: NonNullable<Json>
+          evidence?: string
+          observation?: string
+          response?: string
+          review_trigger?: string
+          thesis?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_health_reflections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           class_id: string | null
@@ -279,6 +324,31 @@ export type Database = {
       my_class_id: { Args: Record<PropertyKey, never>; Returns: string }
       submit_portfolio_defense: {
         Args: { _body: string; _evidence: Json; _strategy: Json }
+        Returns: Json
+      }
+      submit_portfolio_health_check: {
+        Args: {
+          _close_date: string
+          _event: Json
+          _evidence: string
+          _observation: string
+          _response: string
+          _review_trigger: string
+          _thesis: string
+        }
+        Returns: Json
+      }
+      submit_verified_portfolio_health_check: {
+        Args: {
+          _close_date: string
+          _event: Json
+          _evidence: string
+          _observation: string
+          _response: string
+          _review_trigger: string
+          _thesis: string
+          _user_id: string
+        }
         Returns: Json
       }
     }
