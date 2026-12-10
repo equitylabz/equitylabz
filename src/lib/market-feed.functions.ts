@@ -6,7 +6,7 @@ import { FEED_WEBHOOK_BASE, type FeedEndpoint } from "@/lib/market-feed-endpoint
 export const readMarketFeed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ endpoint: z.enum(["index", "sectors", "pulse", "watchlist", "portfolio"]) }))
-  .handler(async ({ data }): Promise<string> => {
+  .handler(async ({ data, context }): Promise<string> => {
     const key = process.env["N8N_API_KEY"];
     const lovableKey = process.env["LOVABLE_API_KEY"];
     if (!key || !lovableKey) throw new Error("The market feed connection is unavailable.");
@@ -19,5 +19,11 @@ export const readMarketFeed = createServerFn({ method: "POST" })
       console.error(`Market feed failed [${response.status}]: ${body}`);
       throw new Error(`Market feed failed [${response.status}]: ${body}`);
     }
-    return response.text();
+    const text = await response.text();
+    if (data.endpoint !== "watchlist") return text;
+    const { isWatchlistFeed } = await import("./watchlist-feed");
+    const feed: unknown = JSON.parse(text);
+    if (!isWatchlistFeed(feed)) return text;
+    const { attachRetainedRadarHistory } = await import("./radar-history.server");
+    return JSON.stringify(await attachRetainedRadarHistory(feed, context.supabase));
   });

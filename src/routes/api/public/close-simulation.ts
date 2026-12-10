@@ -4,6 +4,7 @@ import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { advanceCloseWithPrices } from "@/lib/demo-engine";
 import { parseWorkspace } from "@/lib/classroom-workspace";
 import { FEED_WEBHOOK_BASE } from "@/lib/market-feed-endpoint";
+import { isWatchlistFeed } from "@/lib/watchlist-feed";
 import { isPortfolioFeed } from "@/lib/portfolio";
 import { closeDateKey, portfolioCloseSnapshot } from "@/lib/portfolio-closes";
 import type { Json } from "@/integrations/supabase/types";
@@ -30,7 +31,8 @@ export const Route = createFileRoute("/api/public/close-simulation")({
         if (authFailure) return authFailure;
 
         const body: unknown = await request.json().catch(() => null);
-        if (!z.object({ kind: z.literal("nightly-close") }).safeParse(body).success) {
+        const requestBody = z.object({ kind: z.enum(["nightly-close", "radar-history"]) }).safeParse(body);
+        if (!requestBody.success) {
           return Response.json({ error: "Invalid close request." }, { status: 400 });
         }
 
@@ -77,6 +79,29 @@ export const Route = createFileRoute("/api/public/close-simulation")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        let historyRetained = 0;
+        let historyIssue: string | null = null;
+        try {
+          const response = await fetch(`${FEED_WEBHOOK_BASE}watchlist`, {
+            headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": n8nKey },
+            signal: AbortSignal.timeout(12000),
+          });
+          if (!response.ok) {
+            console.error(`Radar history feed failed [${response.status}]: ${await response.text()}`);
+            throw new Error("The Radar history feed is unavailable");
+          }
+          const historyFeed: unknown = await response.json();
+          if (!isWatchlistFeed(historyFeed) || closeDateKey(historyFeed.closeDate) !== closeKey)
+            throw new Error("Radar history is waiting for the matching close");
+          const { retainRadarHistory } = await import("@/lib/radar-history.server");
+          historyRetained = await retainRadarHistory(historyFeed, supabaseAdmin);
+        } catch (error) {
+          console.error("Radar history retention failed:", error);
+          historyIssue = "Historical market observations could not be retained this run.";
+        }
+        // A verified history-only check never touches student orders or workspaces.
+        if (requestBody.data.kind === "radar-history")
+          return Response.json({closeDate,historyRetained,historyIssue}, {status:historyIssue ? 502 : 200});
         const now = new Date();
         let filled = 0;
         let rejected = 0;
@@ -139,6 +164,8 @@ export const Route = createFileRoute("/api/public/close-simulation")({
 
         return Response.json({
           closeDate,
+          historyRetained,
+          historyIssue,
           priced: Object.keys(prices).length,
           workspaces,
           applied,

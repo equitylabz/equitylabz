@@ -146,10 +146,10 @@ export function RadarDemo() {
                 : mode === "top40"
                   ? capRanked
                   : personal;
-  const windowPoints = basePoints.flatMap((p) => {
-    const observation = windowObservation(p, window, connected, market.data.items[p.code]);
-    return observation ? [observation.point] : [];
-  });
+  const windowObservations = basePoints.map(p => windowObservation(p, window, connected, market.data.items[p.code]));
+  const windowPoints = windowObservations.flatMap(o => o ? [o.point] : []);
+  const missingWindowVolume = connected && windowObservations.some(o => o && !o.windowVolume);
+  const quadrantPoints = missingWindowVolume ? windowObservations.flatMap(o => o?.windowVolume ? [o.point] : []) : windowPoints;
   const points = windowPoints;
   const chosen = basePoints.find((p) => p.code === selected) ?? basePoints[0];
   const isInstrument = chosen ? INSTRUMENTS.some((p) => p.code === chosen.code) : false;
@@ -477,14 +477,14 @@ export function RadarDemo() {
         </div>
         <p className="text-xs text-muted-foreground">
           {connected && window !== "1D"
-            ? `${window} supplied price window × last-close relative volume. Window-volume history is unavailable; this is not a multi-window conviction signal. ${basePoints.length - windowPoints.length} tickers lack sufficient dated history.`
+            ? `${window} dated price and volume observations. ${basePoints.length - quadrantPoints.length} instruments lack complete window evidence and are omitted from the quadrant; price-only observations remain in Covered observations.`
             : `${window} price direction × ${window === "1D" ? "last-close" : "sample window-average"} participation.`}{" "}
 
         </p>
       </section>
-      {points.length ? (
+      {quadrantPoints.length ? (
         <RadarChart
-          points={points}
+          points={quadrantPoints}
           selected={informationOpen ? selected : ""}
           window={window}
           onSelect={inspect}
@@ -508,7 +508,7 @@ export function RadarDemo() {
               : mode === "search"
               ? "Try another company name or sector."
               : window !== "1D"
-                ? "No sufficient dated price history for this window. Choose 1D to inspect the last close."
+                ? "Complete dated price and volume evidence is unavailable for this window. Price-only observations remain below; choose 1D to inspect the last close."
                 : "Add companies to your watchlist, or explore the sample Top 40 before forming a thesis."}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -531,7 +531,7 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution points={points} selected={chosen?.code ?? ""} onSelect={inspect} />
+      <MomentumDistribution points={basePoints} selected={chosen?.code ?? ""} onSelect={inspect} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
         point={chosen}
@@ -588,7 +588,7 @@ export function RadarDemo() {
                 {mode === "active" ? <th className="p-2">Rank</th> : null}
                 <th className="p-2">Instrument / sector</th>
                 <th className="p-2">{window} change</th>
-                <th className="p-2">{connected && window !== "1D" ? "1D volume" : "Volume"}</th>
+                <th className="p-2">{window} volume</th>
                 {mode === "active" ? <th className="p-2">Traded value</th> : null}
                 {mode === "top40" || mode === "sectors" ? (
                   <th className="p-2">{connected ? "Market cap" : "Sample cap"}</th>
@@ -622,7 +622,7 @@ export function RadarDemo() {
                   >
                     {percent(p.change)}
                   </td>
-                  <td className="p-2">{p.volume.toFixed(2)}×</td>
+                  <td className="p-2">{windowObservations.find(o => o?.point.code === p.code)?.windowVolume ? `${p.volume.toFixed(2)}×` : "Unavailable"}</td>
                   {mode === "active" ? (
                     <td className="whitespace-nowrap p-2">{money(p.tradedValue)}</td>
                   ) : null}

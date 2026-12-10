@@ -113,6 +113,13 @@
       "when": 1796887251303,
       "tag": "0015_verified_health_check_submission",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796888952467,
+      "tag": "0016_retain_radar_price_volume_history",
+      "breakpoints": true
     }
   ]
 }

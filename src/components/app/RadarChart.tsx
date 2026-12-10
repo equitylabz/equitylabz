@@ -246,7 +246,7 @@ export function RadarChart({
                 }}
               >
                 <title>
-                  {p.name}: {p.change.toFixed(2)}%, {p.volume.toFixed(2)}× volume · {q.name}
+                  {`${p.name}: ${p.change.toFixed(2)}%, ${p.volume.toFixed(2)}× volume · ${q.name}`}
                 </title>
                 <g className="radar-drag-layer">
                   <g className="radar-bubble-motion">

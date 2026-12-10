@@ -6,6 +6,8 @@
 
 ## Radar observations
 - Keep timeframe calculations and hypothetical exposure previews in conviction-radar; price-only connected history never establishes window volume or verified index membership. Why: students must distinguish observations from unsupported conviction claims.
+- Conviction Lens grouping and verdicts live in conviction-lens; breadth uses covered instruments per window and never becomes a buy score. Why: missing coverage must not imply market-wide support.
+- Radar history uses date-keyed rolling Yahoo bars in radar-history, persisted by the verified nightly handler and read through the authenticated feed; preserve supplied raw closing precision and omit incomplete price-volume quadrants. Why: cross-window comparisons need matching historical volume, not today's RVOL.
 
 ## Simulation close
 - The saved classroom workspace shape lives in src/lib/classroom-workspace.ts and is the only reader for both the browser provider and the nightly close route. Why: a state one writes must stay readable by the other.

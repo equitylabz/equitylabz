@@ -4,3 +4,7 @@
 - [ ] Nightly feed coverage — Monday's scheduled run completed with 201 quoted instruments; check remaining Yahoo quote gaps and the next scheduled news run after this repair.
 
 - [ ] Portfolio daily closing records — checks passed and Tuesday baseline recorded; publish the updated app before the weekday 5:50pm job can record future closes.
+
+- [x] Conviction Lens — four 1D/1W/1M evidence cards and ticker testing verified on laptop/phone, including dark mode and real Yahoo coverage.
+- [x] Radar daily history — active n8n workflow updated; 201 ticker histories backfilled and retained in Cloud; window/baseline/coverage tests passed.
+- [ ] Publish Radar history update — app publication is needed for future scheduled Cloud retention; next scheduled run of the updated Yahoo workflow remains unverified.

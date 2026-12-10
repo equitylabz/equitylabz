@@ -253,6 +253,31 @@ export type Database = {
           },
         ]
       }
+      radar_market_history: {
+        Row: {
+          bars: NonNullable<Json>
+          close_date: string
+          source: string
+          ticker: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bars?: NonNullable<Json>
+          close_date: string
+          source?: string
+          ticker: string
+          updated_at?: string
+        }
+        Update: {
+          bars?: NonNullable<Json>
+          close_date?: string
+          source?: string
+          ticker?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

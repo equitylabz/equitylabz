@@ -2,19 +2,44 @@ import type { RadarPoint } from "./demo-radar";
 import { viewHistory, quadrantIndex, QUADRANT_STYLE } from "./radar-view-data";
 import type { WatchlistFeedItem } from "./watchlist-feed";
 import { isCoreEtf } from "./watchlist-data";
+import { mergeDailyBars } from "./radar-history";
+import { closeDateKey } from "./portfolio-closes";
 
 export const RADAR_WINDOWS = ["1D", "1W", "1M", "1Y"] as const;
 export type RadarWindow = (typeof RADAR_WINDOWS)[number];
 const windows = { "1D": 1, "1W": 5, "1M": 21, "1Y": 252 };
 const ranges = { "1W": "week", "1M": "month", "1Y": "year" } as const;
 
-// Connected price-only history cannot establish historical participation.
+// Historical participation needs matching dated volume; never reuse today's RVOL as window RVOL.
+function dailyObservation(point: RadarPoint, window: RadarWindow, quote: WatchlistFeedItem) {
+  const close = quote.closeDate ? closeDateKey(quote.closeDate) : null;
+  if (!quote.daily?.length || !close) return undefined;
+  const bars = mergeDailyBars([], quote.daily, close);
+  const count = windows[window];
+  const last = bars.at(-1);
+  const first = bars.at(-count-1);
+  if (!first || !last || last.date !== close) return undefined;
+  const span = (Date.parse(last.date)-Date.parse(first.date))/86400000;
+  const maxSpan = window === "1D" ? 10 : window === "1W" ? 12 : window === "1M" ? 45 : 390;
+  if (span > maxSpan) return undefined;
+  const evidence = bars.slice(-count-20);
+  if (evidence.some((bar,i) => i > 0 && (Date.parse(bar.date)-Date.parse(evidence[i-1]?.date ?? bar.date))/86400000 > 10)) return undefined;
+  const baseline = bars.slice(-count-20,-count);
+  const recent = bars.slice(-count);
+  const average = baseline.length === 20 ? baseline.reduce((n,b) => n+b.volume,0)/20 : 0;
+  const volume = average > 0 ? recent.reduce((n,b) => n+b.volume,0)/(count*average) : undefined;
+  return { point: { ...point, change:(last.price/first.price-1)*100, ...(volume === undefined ? {} : {volume}) }, windowVolume:volume !== undefined };
+}
 export function windowObservation(
   point: RadarPoint,
   window: RadarWindow,
   connected: boolean,
   quote?: WatchlistFeedItem,
 ) {
+  if (connected && quote) {
+    const daily = dailyObservation(point, window, quote);
+    if (daily) return daily;
+  }
   if (window === "1D") return { point, windowVolume: true };
   if (connected) {
     const history = quote?.history[ranges[window]];
@@ -92,5 +117,6 @@ export function radarNarrative(point: RadarPoint, connected: boolean, quote?: Wa
       : [],
   );
   const group = QUADRANT_STYLE[quadrantIndex(point)];
-  return `${moves.join(" · ")}. The last close sits in ${group?.name ?? "the observed quadrant"}; this describes participation, not a prediction. ${connected ? "Longer-window volume is not supplied, so sustained conviction cannot be established; missing price windows are omitted." : "All windows use fictional classroom price and volume history."}`;
+  const missingVolume = observations.some(o => o.observation && !o.observation.windowVolume);
+  return `${moves.join(" · ")}. The last close sits in ${group?.name ?? "the observed quadrant"}; this describes participation, not a prediction. ${connected ? missingVolume ? "Some windows lack historical volume; those price-only observations cannot establish sustained participation." : "Covered windows compare dated closes and volume; alignment is evidence to investigate, not a prediction. Missing windows are omitted." : "All windows use fictional classroom price and volume history."}`;
 }

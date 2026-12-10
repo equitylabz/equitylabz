@@ -1,3 +1,4 @@
+import { isDailyMarketBars, type DailyMarketBar } from "./radar-history";
 import { quote, sampleVolume } from "./demo-market";
 import { portfolioCloseLabel } from "./portfolio";
 import { isFinancials, isAnnouncement, type MarketFinancials, type CompanyAnnouncement } from "./market-evidence";
@@ -12,6 +13,7 @@ import {
 export type WatchlistNews = { date: string; headline: string; why: string; source?: string; url?: string };
 export type WatchlistFeedItem = {
   name?: string;
+  daily?: DailyMarketBar[];
   price: number;
   change: number;
   relativeVolume: number;
@@ -89,6 +91,7 @@ function isFeedItem(value: unknown): value is WatchlistFeedItem {
   return isNumber(item.price) && item.price >= 0 && isNumber(item.change) &&
     isNumber(item.relativeVolume) && item.relativeVolume >= 0 &&
     isNumber(item.volumeShares) && item.volumeShares >= 0 && isHistory(item.history) &&
+    (item.daily === undefined || isDailyMarketBars(item.daily)) &&
     (item.news == null || (typeof item.news.date === "string" && typeof item.news.headline === "string" &&
     typeof item.news.why === "string")) &&
     (item.financials == null || isFinancials(item.financials)) &&

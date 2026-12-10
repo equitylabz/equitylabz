@@ -26,3 +26,16 @@ describe("Nightly Close requested coverage", () => {
     expect(workflow.settings.timezone).toBe("Australia/Brisbane");
   });
 });
+
+describe('Yahoo daily price and volume retention', () => {
+  it('retains 84 date-keyed closing prices with their matching raw volumes', () => {
+    const script = workflow.nodes.find(n => n.name === 'Build payloads')?.parameters.jsCode ?? '';
+    const expression = script.match(/daily: (st\.bars\.slice\(-84\)\.map\(b => \(\{[^\n]+\}\)\)),/)?.[1];
+    if (!expression) throw new Error('Missing daily bar builder');
+    const bars = Array.from({length:100},(_,i)=>({date:`date-${i}`,close:10+i/1000,volume:100+i}));
+    const daily = new Function('st',`return ${expression}`)({bars}) as {date:string;price:number;volume:number}[];
+    expect(daily).toHaveLength(84);
+    expect(daily[0]).toEqual({date:'date-16',price:10.016,volume:116});
+    expect(daily.at(-1)).toEqual({date:'date-99',price:10.099,volume:199});
+  });
+});
