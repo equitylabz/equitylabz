@@ -26,6 +26,7 @@ import { diversificationBreakdown } from "@/lib/classroom-learning";
 import {
   allocationGap,
   holdingRows,
+  positionsMarketValue,
   isPortfolioFeed,
   money,
   portfolioCloseLabel,
@@ -251,6 +252,15 @@ function Holdings({
 }) {
   const rows = holdingRows(state, feed);
   if (!rows.length) return null;
+  const marketValue = positionsMarketValue(rows);
+  const positionSources = new Set(rows.map((row) => portfolioQuoteSource(feed, row.code, source)));
+  const valuationLabel = positionSources.size > 1
+    ? "MIXED · INCLUDES SAMPLE"
+    : sourceLabel(positionSources.values().next().value ?? source);
+  const returnText = marketValue.gain === undefined
+    ? "Gain / loss unavailable: a position’s buy price is missing."
+    : `${marketValue.gain >= 0 ? "+" : ""}${money(marketValue.gain)}${marketValue.gainPercent !== undefined ? ` (${marketValue.gainPercent >= 0 ? "+" : ""}${marketValue.gainPercent.toFixed(2)}%)` : " (percentage unavailable)"}`;
+  const returnTone = marketValue.gain !== undefined && marketValue.gain < 0 ? "text-destructive" : "text-primary";
   const guardrail = (row: (typeof rows)[number]) =>
     row.etf
       ? "Core ETF · company cap exempt"
@@ -258,8 +268,8 @@ function Holdings({
         ? `OVER CAP · ${row.weight.toFixed(1)}% > 20%`
         : `Within cap · ${row.weight.toFixed(1)}%`;
   return (
-    <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-6">
-      <h2 className="text-xl font-bold">Holdings</h2>
+    <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="your-holdings-title">
+      <h2 id="your-holdings-title" className="text-xl font-bold">Your Holdings</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Values, weights and returns use the displayed close and remaining filled buy lots.
       </p>
@@ -336,6 +346,23 @@ function Holdings({
               </tr>
             ))}
           </tbody>
+          <tfoot className="bg-tone-emerald-soft">
+            <tr className="align-top">
+              <th scope="row" colSpan={3} className="p-3">
+                <span className="block font-bold">Market value — total holdings</span>
+                <Badge variant="outline" className="mt-1">{valuationLabel}</Badge>
+              </th>
+              <td className="p-3 font-mono font-bold tabular-nums">{money(marketValue.value)}</td>
+              <td className={`p-3 font-mono font-bold tabular-nums ${returnTone}`}>
+                {returnText}
+                {marketValue.gain !== undefined ? <p className="mt-1 font-sans text-xs font-normal text-muted-foreground">since bought</p> : null}
+              </td>
+              <td colSpan={2} className="p-3 text-xs text-muted-foreground">
+                Excludes cash and pending orders.
+                {marketValue.cost !== undefined ? ` Remaining purchase cost: ${money(marketValue.cost)}.` : ""}
+              </td>
+            </tr>
+          </tfoot>
         </table>
       </div>
       <div className="mt-4 space-y-3 md:hidden">
@@ -383,7 +410,25 @@ function Holdings({
             </p>
           </article>
         ))}
+        <section className="rounded-xl border bg-tone-emerald-soft p-4" aria-label="Market value — total holdings">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <h3 className="font-bold">Market value — total holdings</h3>
+            <p className="font-mono font-bold tabular-nums">{money(marketValue.value)}</p>
+          </div>
+          <Badge variant="outline" className="mt-2">{valuationLabel}</Badge>
+          <p className={`mt-3 font-mono text-sm font-bold tabular-nums ${returnTone}`}>
+            {returnText}{marketValue.gain !== undefined ? " since bought" : ""}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Excludes cash and pending orders.
+            {marketValue.cost !== undefined ? ` Remaining purchase cost: ${money(marketValue.cost)}.` : ""}
+          </p>
+        </section>
       </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        Market value combines your holdings at the displayed close. Unrealised gain / loss excludes sold shares, fees and dividends.
+        {positionSources.size > 1 ? " Includes sample prices for uncovered holdings; check each ticker’s badge." : ""}
+      </p>
     </section>
   );
 }
