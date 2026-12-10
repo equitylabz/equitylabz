@@ -590,21 +590,9 @@ export function PortfolioDemo() {
         </div>
       </section>
       <PortfolioChart state={displayState} feed={feed} source={source} {...(observedHistory ? { observedHistory } : {})} />
-      <section className="surface-data rounded-2xl border p-4 sm:p-6" aria-labelledby="closing-history-title">
-        <h2 id="closing-history-title" className="text-lg font-bold">Daily closing record</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Recorded automatically after the weekday market run; no need to advance. Daily gain / loss compares your total value with the previous recorded close, not the market move before you bought.</p>
-        {mode === "mine" && closes.data?.length ? (
-          <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm">
-            <thead><tr>{["Close", "Portfolio value", "Daily gain / loss"].map(label => <th key={label} className="p-2">{label}</th>)}</tr></thead>
-            <tbody>{closes.data.slice(-10).reverse().map((point, index, points) => <tr key={point.close_date} className="border-t">
-              <td className="p-2">{point.close_label}</td><td className="p-2 font-mono">{money(point.equity)}</td>
-              <td className="p-2 font-mono">{closes.data?.length === points.length && index === points.length - 1 ? "First recorded close" : `${point.day_change >= 0 ? "+" : ""}${money(point.day_change)} (${point.day_percent.toFixed(2)}%)`}</td>
-            </tr>)}</tbody></table></div>
-        ) : <p className="mt-3 text-sm text-muted-foreground">{closes.isError ? "Closing history is temporarily unavailable; current holdings still use the displayed feed." : "Recording begins at the next nightly close. Earlier account history is not invented."}</p>}
-      </section>
+      <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} />
-      <Holdings state={displayState} feed={feed} source={source} />
       {Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).length ? <section className="space-y-4"><h2 className="text-xl font-bold">Evidence for your holdings</h2>{Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).map(([code]) => <CompanyEvidence key={code} code={code} quote={evidence.data.items[code]} source={evidence.data.items[code] ? evidence.source : "sample"} />)}</section> : null}
       {mode === "mine" ? (
         <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
