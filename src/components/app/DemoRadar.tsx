@@ -559,7 +559,12 @@ export function RadarDemo() {
         comparisonPoints={connected ? liveUniverse : viewUniverse(day)}
       />
       {points.length ? (
-        <div className="overflow-x-auto">
+        <details className="group rounded-xl border bg-card">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <span>Covered observations <span className="font-normal text-muted-foreground">({points.length})</span></span>
+            <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="overflow-x-auto border-t p-4">
           <table className="w-full text-left text-sm">
             <caption className="mb-3 text-left font-semibold">
               {connected
@@ -645,7 +650,8 @@ export function RadarDemo() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </details>
       ) : null}
       <section className="space-y-3 border-t pt-4">
         <Label htmlFor="radar-replay">Replay · {sessionLabel(day)}</Label>
