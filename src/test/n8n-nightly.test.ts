@@ -10,8 +10,8 @@ describe("Nightly Close requested coverage", () => {
   const rows = new Function(script)() as { json: { symbol: string } }[];
   const requested = new Set(rows.map((row) => row.json.symbol));
 
-  it("requests all 96 trading instruments", () => {
-    expect(WATCHLIST_ITEMS).toHaveLength(96);
+  it("requests all 128 trading instruments", () => {
+    expect(WATCHLIST_ITEMS).toHaveLength(128);
     for (const item of WATCHLIST_ITEMS) expect(requested.has(`${item.code}.AX`)).toBe(true);
   });
   it("requests the separate Radar teaching catalog without duplicates", () => {

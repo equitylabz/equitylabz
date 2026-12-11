@@ -21,14 +21,14 @@ const vas = WATCHLIST_ITEMS.find((item) => item.code === "VAS")!;
 const bhpQuote = { price: bhp.price, change: bhp.change, relativeVolume: bhp.relativeVolume, volumeShares: bhp.volumeShares };
 
 describe("Watchlist discovery universe", () => {
-  it("shows exactly 64 companies and 32 ETFs, with eight groups each", () => {
+  it("shows exactly 64 companies and 64 ETFs, with eight groups each", () => {
     expect(WATCHLIST_COMPANIES).toHaveLength(64);
-    expect(WATCHLIST_ETFS).toHaveLength(32);
-    expect(INSTRUMENTS).toHaveLength(96);
+    expect(WATCHLIST_ETFS).toHaveLength(64);
+    expect(INSTRUMENTS).toHaveLength(128);
     expect(COMPANY_SECTORS).toHaveLength(8);
     expect(ETF_CATEGORIES).toHaveLength(8);
     for (const [sector] of COMPANY_SECTORS) expect(WATCHLIST_COMPANIES.filter((item) => item.sector === sector)).toHaveLength(8);
-    for (const [category] of ETF_CATEGORIES) expect(WATCHLIST_ETFS.filter((item) => item.sector === category)).toHaveLength(4);
+    for (const [category] of ETF_CATEGORIES) expect(WATCHLIST_ETFS.filter((item) => item.sector === category)).toHaveLength(8);
     expect(WATCHLIST_ITEMS.some((item) => item.code === "ASM" || item.code === "VML")).toBe(false);
   });
   it("keeps every supplied ETF and its exact FUM label", () => {

@@ -16,7 +16,7 @@ export const NAV: NavItem[] = [
   { to: "/dashboard", label: "Get Started", hint: "How to play, sandbox rules, market pulse", icon: Compass, tone: "emerald" },
   { to: "/competition", label: "Teacherboard", hint: "Your classes, codes & defenses", icon: School, tone: "amber" },
   { to: "/equityed", label: "Equity Literacy", hint: "The 10-module micro-course", icon: GraduationCap, tone: "teal" },
-  { to: "/watchlist", label: "Watchlist", hint: "64 companies + 32 ETFs to investigate", icon: Eye, tone: "sky" },
+  { to: "/watchlist", label: "Watchlist", hint: "64 companies + 64 ETFs to investigate", icon: Eye, tone: "sky" },
   { to: "/portfolio", label: "Portfolio", hint: "Your $10,000 practice portfolio", icon: PieChart, tone: "navy" },
   { to: "/radar", label: "ASX Radar", hint: "Price vs. volume quadrants & sectors", icon: RadarQuadrantIcon, tone: "emerald" },
   { to: "/competition", label: "Competition", hint: "Balanced Mastery leaderboard", icon: Trophy, tone: "amber" },

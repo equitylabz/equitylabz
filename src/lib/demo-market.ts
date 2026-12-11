@@ -10,7 +10,7 @@ export type Instrument = {
   etf: boolean;
 };
 
-/** The 64-company + 32-ETF classroom universe. All built-in quotes are fictional samples. */
+/** The 64-company + 64-ETF classroom universe. All built-in quotes are fictional samples. */
 export const INSTRUMENTS: Instrument[] = WATCHLIST_ITEMS.map((item) => ({
   code: item.code,
   name: item.name,
