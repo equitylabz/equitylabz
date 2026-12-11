@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { forceCollide, forceSimulation, forceX, forceY, type SimulationNodeDatum } from "d3-force";
 import { type RadarPoint } from "@/lib/demo-radar";
 import { quadrantIndex, QUADRANT_STYLE } from "@/lib/radar-view-data";
@@ -31,6 +31,7 @@ export function RadarChart({
 }: Props) {
   const id = useId().replace(/:/g, "");
   const gesture = useRef<Gesture | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
   const priceExtent = Math.max(4, Math.ceil(Math.max(...points.map((p) => Math.abs(p.change)), 0)));
   const volumeExtent = Math.max(2.5, Math.ceil(Math.max(...points.map((p) => p.volume), 0)));
   const split = 402;
@@ -78,7 +79,7 @@ export function RadarChart({
   }, [points, priceExtent, volumeExtent, split]);
 
   return (
-    <div className={`surface-data overflow-x-auto rounded-2xl border shadow-card ${moving ? "" : "radar-paused"}`}>
+    <div className={`overflow-x-auto rounded-2xl border border-white/80 bg-white/92 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#131A2A]/92 ${moving ? "" : "radar-paused"}`}>
       <svg
         viewBox="0 0 960 580"
         role="group"
@@ -93,39 +94,48 @@ export function RadarChart({
               <stop offset="100%" stopColor={`var(--radar-${q.key})`} stopOpacity="0.35" />
             </radialGradient>
           ))}
+          <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
         </defs>
-        <rect x="70" y="75" width={split - 70} height="215" fill="var(--radar-drift-soft)" />
+        <rect x="70" y="75" width={split - 70} height="215" className="fill-emerald-500/[0.04]" />
         <rect
           x={split}
           y="75"
           width={900 - split}
           height="215"
-          fill="var(--radar-expansion-soft)"
+          className="fill-cyan-500/[0.04]"
         />
         <rect
           x="70"
           y="290"
           width={split - 70}
           height="215"
-          fill="var(--radar-consolidation-soft)"
+          className="fill-slate-500/[0.03]"
         />
         <rect
           x={split}
           y="290"
           width={900 - split}
           height="215"
-          fill="var(--radar-pressure-soft)"
+          className="fill-rose-500/[0.04]"
         />
-        <g stroke="var(--border)">
+        <g stroke="var(--border)" strokeOpacity="0.45">
           {[-0.75, -0.5, -0.25, 0.25, 0.5, 0.75].map((v) => (
             <path key={v} d={`M70 ${290 - v * 215}H900`} />
           ))}
         </g>
         <path
           d={`M70 290H900M${split} 75V505`}
-          stroke="var(--muted-foreground)"
-          strokeDasharray="5 5"
+          strokeWidth="1"
+          className="stroke-slate-300/80 dark:stroke-slate-700/80"
         />
+        <g className="fill-slate-500 dark:fill-slate-400" fontSize="11" fontWeight="500">
+          <text x="76" y="284">← Lower Relative Volume</text>
+          <text x="894" y="284" textAnchor="end">Higher Relative Volume →</text>
+          <text x={split + 6} y="88">Price Momentum ↑</text>
+          <text x={split + 6} y="500">↓</text>
+        </g>
         <g fontSize="14" fontWeight="700">
           <text x="86" y="58" fill="var(--radar-drift)">
             Steady Uptrend
@@ -162,10 +172,19 @@ export function RadarChart({
             ))}
         </g>
         {[...nodes]
-          .sort((a, b) => Number(a.point.code === selected) - Number(b.point.code === selected))
+          .sort((a, b) => {
+            const lift = (n: Node) =>
+              n.point.code === selected ? 2 : n.point.code === hovered ? 1 : 0;
+            return lift(a) - lift(b) || (b.r ?? 0) - (a.r ?? 0);
+          })
           .map((node) => {
             const p = node.point;
             const active = p.code === selected;
+            const highlighted = active || p.code === hovered;
+            const compact = node.r < 15;
+            const pct = `${p.change >= 0 ? "+" : ""}${p.change.toFixed(1)}%`;
+            const label = p.code.length > 8 ? "SECTOR" : p.code;
+            const labelSize = Math.max(7, Math.min(compact ? 9.5 : 11, (node.r * 2 * 0.92) / (label.length * 0.62)));
             const q = QUADRANT_STYLE[node.quadrant];
             if (!q) return null;
             const color = `var(--radar-${q.key})`;
@@ -202,6 +221,10 @@ export function RadarChart({
                 aria-label={`Inspect ${p.name}`}
                 aria-pressed={active}
                 opacity={selected && !active ? 0.25 : 1}
+                onPointerEnter={() => setHovered(p.code)}
+                onPointerLeave={() => setHovered((h) => (h === p.code ? null : h))}
+                onFocus={() => setHovered(p.code)}
+                onBlur={() => setHovered((h) => (h === p.code ? null : h))}
                 onPointerDown={(e) => {
                   if (e.button !== 0) return;
                   gesture.current = {
@@ -259,33 +282,59 @@ export function RadarChart({
                         className={held.includes(p.code) ? "radar-held-ring" : ""}
                       />
                     ) : null}
+                    {highlighted ? (
+                      <circle
+                        r={node.r + 3}
+                        fill="none"
+                        stroke="#10B981"
+                        strokeWidth="5"
+                        strokeOpacity="0.35"
+                        filter={`url(#${id}-glow)`}
+                      />
+                    ) : null}
+                    {highlighted ? (
+                      <circle r={node.r + 3} fill="none" stroke="#10B981" strokeWidth="2.5" />
+                    ) : null}
                     <circle
                       r={node.r}
-                      fill={`url(#${id}-${q.key})`}
-                      stroke={color}
-                      strokeWidth={active ? 2.5 : 1.5}
+                      fill={color}
+                      fillOpacity={0.72}
+                      strokeWidth="1.5"
+                      className="stroke-white dark:stroke-[#0F172A]"
                     />
                     <text
                       textAnchor="middle"
-                      y="-5"
-                      fontSize={p.code.length > 5 ? 12 : 15}
+                      dominantBaseline={compact ? "central" : undefined}
+                      y={compact ? 0 : -2}
+                      fontSize={labelSize}
                       fontWeight="700"
+                      className="font-mono tabular-nums"
                       fill="var(--foreground)"
                       pointerEvents="none"
                     >
-                      {p.code.length > 8 ? "SECTOR" : p.code}
+                      {label}
                     </text>
-                    <text
-                      textAnchor="middle"
-                      y="15"
-                      fontSize="12"
-                      fontWeight="600"
-                      fill="var(--foreground)"
-                      pointerEvents="none"
-                    >
-                      {p.change >= 0 ? "+" : ""}
-                      {p.change.toFixed(1)}%
-                    </text>
+                    {compact ? null : (
+                      <text
+                        textAnchor="middle"
+                        y="10"
+                        fontSize="9"
+                        fontWeight="600"
+                        className="font-mono tabular-nums"
+                        fill="var(--foreground)"
+                        pointerEvents="none"
+                      >
+                        {pct}
+                      </text>
+                    )}
+                    {compact && highlighted ? (
+                      <g transform={`translate(0 ${-node.r - 16})`} pointerEvents="none">
+                        <rect x="-24" y="-10" width="48" height="18" rx="5" className="fill-slate-900 dark:fill-white" />
+                        <text textAnchor="middle" y="3" fontSize="10" fontWeight="700" className="fill-white font-mono tabular-nums dark:fill-slate-900">
+                          {pct}
+                        </text>
+                      </g>
+                    ) : null}
                   </g>
                 </g>
               </g>
