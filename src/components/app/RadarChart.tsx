@@ -89,9 +89,9 @@ export function RadarChart({
         <defs>
           {QUADRANT_STYLE.map((q) => (
             <radialGradient id={`${id}-${q.key}`} key={q.key}>
-              <stop offset="0%" stopColor={`var(--radar-${q.key})`} stopOpacity="0" />
-              <stop offset="55%" stopColor={`var(--radar-${q.key})`} stopOpacity="0.04" />
-              <stop offset="100%" stopColor={`var(--radar-${q.key})`} stopOpacity="0.35" />
+              <stop offset="0%" stopColor={`var(--radar-${q.key})`} stopOpacity="0.06" />
+              <stop offset="55%" stopColor={`var(--radar-${q.key})`} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={`var(--radar-${q.key})`} stopOpacity="0.8" />
             </radialGradient>
           ))}
           <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
@@ -181,10 +181,10 @@ export function RadarChart({
             const p = node.point;
             const active = p.code === selected;
             const highlighted = active || p.code === hovered;
-            const compact = node.r < 15;
+            const compact = node.r < 24;
             const pct = `${p.change >= 0 ? "+" : ""}${p.change.toFixed(1)}%`;
             const label = p.code.length > 8 ? "SECTOR" : p.code;
-            const labelSize = Math.max(7, Math.min(compact ? 9.5 : 11, (node.r * 2 * 0.92) / (label.length * 0.62)));
+            const labelSize = Math.max(7, Math.min(compact ? 11 : 13, (node.r * 2 * 0.92) / (label.length * 0.62)));
             const q = QUADRANT_STYLE[node.quadrant];
             if (!q) return null;
             const color = `var(--radar-${q.key})`;
@@ -295,12 +295,12 @@ export function RadarChart({
                     {highlighted ? (
                       <circle r={node.r + 3} fill="none" stroke="#10B981" strokeWidth="2.5" />
                     ) : null}
+                    <circle r={node.r + 2.5} fill="none" stroke={color} strokeWidth="5" strokeOpacity="0.18" pointerEvents="none" />
                     <circle
                       r={node.r}
-                      fill={color}
-                      fillOpacity={0.72}
-                      strokeWidth="1.5"
-                      className="stroke-white dark:stroke-[#0F172A]"
+                      fill={`url(#${id}-${q.key})`}
+                      stroke={color}
+                      strokeWidth="2"
                     />
                     <text
                       textAnchor="middle"
@@ -317,8 +317,8 @@ export function RadarChart({
                     {compact ? null : (
                       <text
                         textAnchor="middle"
-                        y="10"
-                        fontSize="9"
+                        y="12"
+                        fontSize="10.5"
                         fontWeight="600"
                         className="font-mono tabular-nums"
                         fill="var(--foreground)"

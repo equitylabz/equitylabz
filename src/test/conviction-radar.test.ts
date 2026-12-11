@@ -17,18 +17,18 @@ describe("Conviction Radar observations and safety preview", () => {
     expect(isRadarDrag(60)).toBe(true);
   });
   it("sizes bubbles by absolute percentage movement, equally for rises and falls", () => {
-    expect(radarRadius(4, 4)).toBe(26);
+    expect(radarRadius(4, 4)).toBe(34);
     expect(radarRadius(-4, 4)).toBe(radarRadius(4, 4));
     expect(radarRadius(2, 4)).toBeGreaterThan(radarRadius(1, 4));
     expect(radarRadius(-2, 4)).toBeGreaterThan(radarRadius(-1, 4));
-    expect(radarRadius(0, 4)).toBe(11);
-    expect(radarRadius(2, 4) ** 2).toBeCloseTo((11 ** 2 + 26 ** 2) / 2);
+    expect(radarRadius(0, 4)).toBe(22);
+    expect(radarRadius(2, 4) ** 2).toBeCloseTo((22 ** 2 + 34 ** 2) / 2);
   });
   it("keeps readable sizes for flat or invalid observations", () => {
-    expect(radarRadius(0, 0)).toBe(11);
-    expect(radarRadius(Number.NaN, 4)).toBe(11);
-    expect(radarRadius(1, Number.POSITIVE_INFINITY)).toBe(11);
-    expect(radarRadius(10, 4)).toBe(26);
+    expect(radarRadius(0, 0)).toBe(22);
+    expect(radarRadius(Number.NaN, 4)).toBe(22);
+    expect(radarRadius(1, Number.POSITIVE_INFINITY)).toBe(22);
+    expect(radarRadius(10, 4)).toBe(34);
   });
   it("recalculates sample week and year price direction and participation", () => {
     const week = windowObservation(point, "1W", false);

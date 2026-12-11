@@ -72,8 +72,8 @@ export function windowObservation(
 
 // Use absolute percentage movement: equal rises and falls have equal bubble sizes.
 // A minimum radius preserves ticker readability; area grows with movement magnitude.
-export const RADAR_MIN_RADIUS = 11;
-export const RADAR_MAX_RADIUS = 26;
+export const RADAR_MIN_RADIUS = 22;
+export const RADAR_MAX_RADIUS = 34;
 export function radarRadius(change: number, maximumMovement: number) {
   if (!Number.isFinite(change) || !Number.isFinite(maximumMovement) || maximumMovement <= 0)
     return RADAR_MIN_RADIUS;
