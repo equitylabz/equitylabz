@@ -557,6 +557,7 @@ export function RadarDemo() {
           else navigate({ to: "/portfolio", hash: "order-ticket" });
         }}
         comparisonPoints={connected ? liveUniverse : viewUniverse(day)}
+        quoteFor={connected ? (code: string) => market.data.items[code] : undefined}
       />
       {points.length ? (
         <details className="group rounded-xl border bg-card">

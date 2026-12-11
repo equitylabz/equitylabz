@@ -45,6 +45,7 @@ type Props = {
   onWatchlist: () => void;
   onTrade: () => void;
   comparisonPoints: RadarPoint[];
+  quoteFor?: ((code: string) => WatchlistFeedItem | undefined) | undefined;
 };
 const percent = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
 
@@ -69,6 +70,8 @@ export function RadarInformation(props: Props) {
   const newsQuery = encodeURIComponent(`"${p.name}" ASX ${p.code}`);
   const alternatives = props.comparisonPoints.filter((point) => point.code !== p.code && point.price > 0);
   const comparison = alternatives.find((point) => point.code === comparisonCode) ?? alternatives[0];
+  const charted = comparing ? comparison : undefined;
+  const chartedQuote = charted ? props.quoteFor?.(charted.code) : undefined;
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
@@ -294,13 +297,20 @@ export function RadarInformation(props: Props) {
           props.source !== "sample" && props.quote ? (
             <section className="border-y py-4">
               <h3 className="mb-3 font-bold">Connected closing-price history</h3>
-              <WatchlistChart code={p.code} item={props.quote} />
+              <WatchlistChart
+                code={p.code}
+                item={props.quote}
+                compare={charted && chartedQuote ? { code: charted.code, item: chartedQuote } : undefined}
+              />
+              {charted && !chartedQuote ? (
+                <p className="mt-2 text-xs text-muted-foreground">No connected price history was supplied for {charted.code}, so it is not drawn.</p>
+              ) : null}
               <p className="mt-2 text-xs text-muted-foreground">
                 Daily share-volume history was not supplied; no sample volume bars are substituted.
               </p>
             </section>
           ) : props.source === "sample" ? (
-            <StockPriceChart key={p.code} point={p} />
+            <StockPriceChart key={p.code} point={p} compare={charted} />
           ) : null
         ) : null}
         <section className="radar-learning-note border-l-2 p-3">
@@ -362,7 +372,7 @@ export function RadarInformation(props: Props) {
   );
 }
 
-function StockPriceChart({ point }: { point: RadarPoint }) {
+function StockPriceChart({ point, compare }: { point: RadarPoint; compare?: RadarPoint | undefined }) {
   const gradientId = useId().replace(/:/g, "");
   const [hovered, setHovered] = useState<number | null>(null);
   const history = viewHistory(point, 30);
@@ -370,12 +380,29 @@ function StockPriceChart({ point }: { point: RadarPoint }) {
   const prices = history.map((h) => h.price);
   const low = Math.min(...prices);
   const high = Math.max(...prices);
-  const padding = Math.max((high - low) * 0.15, high * 0.001);
-  const min = low - padding;
-  const max = high + padding;
+  const otherHistory = compare ? viewHistory(compare, 30) : [];
+  const relative = otherHistory.length >= 2;
+  const base = history[0]?.price || 1;
+  const otherBase = otherHistory[0]?.price || 1;
+  const own = (price: number) => (relative ? (price / base - 1) * 100 : price);
+  const other = (price: number) => (price / otherBase - 1) * 100;
+  const scaleValues = relative
+    ? [...prices.map(own), ...otherHistory.map((h) => other(h.price))]
+    : prices;
+  const scaleLow = Math.min(...scaleValues);
+  const scaleHigh = Math.max(...scaleValues);
+  const padding = Math.max((scaleHigh - scaleLow) * 0.15, relative ? 0.2 : high * 0.001);
+  const min = scaleLow - padding;
+  const max = scaleHigh + padding;
   const maxVolume = Math.max(...history.map((h) => h.shares), 1);
   const x = (i: number) => 12 + (i * 506) / Math.max(history.length - 1, 1);
-  const y = (price: number) => 202 - ((price - min) / (max - min)) * 172;
+  const y = (price: number) => 202 - ((own(price) - min) / (max - min)) * 172;
+  const yValue = (value: number) => 202 - ((value - min) / (max - min)) * 172;
+  const otherX = (i: number) => 12 + (i * 506) / Math.max(otherHistory.length - 1, 1);
+  const otherLine = relative
+    ? `M${otherHistory.map((h, i) => `${otherX(i)} ${yValue(other(h.price))}`).join(" L")}`
+    : "";
+  const otherSelected = otherHistory[Math.min(hovered ?? otherHistory.length - 1, otherHistory.length - 1)];
   const selectedIndex = hovered ?? history.length - 1;
   const selected = history[selectedIndex] ?? point;
   const coordinates = history.map((h, i) => `${x(i)} ${y(h.price)}`);
@@ -416,13 +443,21 @@ function StockPriceChart({ point }: { point: RadarPoint }) {
         <span className="text-muted-foreground">{sessionLabel(selected.day)}</span>
         <span className="font-semibold tabular-nums">
           {money(selected.price)} · {selected.shares.toLocaleString("en-AU")} shares
+          {relative && compare && otherSelected ? ` · ${compare.code} ${money(otherSelected.price)}` : ""}
         </span>
       </div>
+      {relative && compare ? (
+        <p className="mt-2 flex flex-wrap gap-4 text-xs font-semibold">
+          <span className="flex items-center gap-1.5"><span className="w-5 border-t-[3px]" style={{ borderColor: "var(--chart-4)" }} />{point.code} {percent(own(point.price))}</span>
+          <span className="flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed" style={{ borderColor: "var(--radar-pressure)" }} />{compare.code} {percent(other(compare.price))}</span>
+          <span className="font-normal text-muted-foreground">% change since the first day shown</span>
+        </p>
+      ) : null}
       <svg
         viewBox="0 0 600 335"
         className="mt-2 w-full"
         role="img"
-        aria-label={`${point.code} 30-day sample price area chart and daily share volume`}
+        aria-label={relative && compare ? `${point.code} and ${compare.code} 30-day sample percentage change comparison, with ${point.code} daily share volume` : `${point.code} 30-day sample price area chart and daily share volume`}
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -434,9 +469,9 @@ function StockPriceChart({ point }: { point: RadarPoint }) {
           const value = min + ((max - min) * t) / 4;
           return (
             <g key={t}>
-              <path d={`M12 ${y(value)}H530`} stroke="var(--border)" strokeDasharray="3 3" />
-              <text x="540" y={y(value) + 4} fontSize="12" fill="var(--muted-foreground)">
-                {value.toFixed(2)}
+              <path d={`M12 ${yValue(value)}H530`} stroke="var(--border)" strokeDasharray="3 3" />
+              <text x="540" y={yValue(value) + 4} fontSize="12" fill="var(--muted-foreground)">
+                {relative ? `${value > 0 ? "+" : ""}${value.toFixed(1)}%` : value.toFixed(2)}
               </text>
             </g>
           );
@@ -451,6 +486,9 @@ function StockPriceChart({ point }: { point: RadarPoint }) {
         ))}
         <path d={`${line} L${x(history.length - 1)} 202 L12 202 Z`} fill={`url(#${gradientId})`} />
         <path d={line} fill="none" stroke="var(--chart-4)" strokeWidth="3" strokeLinejoin="round" />
+        {relative ? (
+          <path d={otherLine} fill="none" stroke="var(--radar-pressure)" strokeWidth="2.5" strokeDasharray="6 4" strokeLinejoin="round" />
+        ) : null}
         <path
           d="M530 30V202M12 202H530M12 315H530"
           stroke="var(--muted-foreground)"
@@ -524,7 +562,7 @@ function StockPriceChart({ point }: { point: RadarPoint }) {
           fontWeight="700"
           fill="var(--primary-foreground)"
         >
-          {selected.price.toFixed(2)}
+          {relative ? `${own(selected.price) >= 0 ? "+" : ""}${own(selected.price).toFixed(1)}%` : selected.price.toFixed(2)}
         </text>
         <rect
           x="7"
