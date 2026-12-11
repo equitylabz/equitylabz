@@ -1,0 +1,82 @@
+import { describe, it, expect } from 'vitest';
+import { rotationFromBars, tickerRotation, sectorEvidence, rotationSignals, type RotationStep, type LensObservation } from '@/lib/conviction-lens';
+import { radarQuote } from '@/lib/demo-radar';
+import { sampleWatchlistFeed } from '@/lib/watchlist-feed';
+import type { DailyMarketBar } from '@/lib/radar-history';
+
+const point = radarQuote('BHP',0)!;
+const base = sampleWatchlistFeed(0).items['BHP']!;
+const bars: DailyMarketBar[] = Array.from({length:65},(_,i) => {
+  const date = new Date('2026-08-03T00:00:00Z');
+  let n=0; while(n<i) { date.setUTCDate(date.getUTCDate()+1); if(date.getUTCDay()!==0 && date.getUTCDay()!==6) n++; }
+  return {date:date.toISOString().slice(0,10),price:100+i,volume:100};
+});
+const quote = {...base,daily:bars,closeDate:bars.at(-1)!.date};
+const observations: LensObservation[] = ['1D','1W','1M'].map(window => ({window:window as LensObservation['window'],point:{...point,change:2,volume:0.8},participation:true}));
+const steps = (quadrants:number[]): RotationStep[] => quadrants.map((quadrant,i) => ({date:bars[i]!.date,quadrant,change:quadrant<2?2:-2,volume:quadrant===0||quadrant===3?1.2:0.8}));
+describe('Ticker rotation journey',()=>{
+  it('recomputes the rolling weekly return and independent twenty-session baseline at each dated close',()=>{
+    const journey = rotationFromBars(bars,'1W');
+    expect(journey).toHaveLength(21);
+    expect(journey.at(-1)?.date).toBe(bars.at(-1)?.date);
+    expect(journey.at(-1)?.change).toBeCloseTo((164/159-1)*100);
+    expect(journey.at(-1)?.volume).toBe(1);
+    expect(journey.at(-2)?.change).toBeCloseTo((163/158-1)*100);
+    expect(journey.at(-1)?.quadrant).toBe(0);
+  });
+  it('uses twenty-one sessions for monthly rotation, not three timeframe points as successive stages',()=>{
+    const journey=rotationFromBars(bars,'1M');
+    expect(journey.at(-1)?.change).toBeCloseTo((164/143-1)*100);
+    expect(journey.length).toBeGreaterThan(3);
+  });
+  it('refuses insufficient baseline, missing volume, stale closes and future history',()=>{
+    expect(rotationFromBars(bars.slice(-25),'1M')).toEqual([]);
+    expect(rotationFromBars(bars.map(b=>({...b,volume:0})),'1D')).toEqual([]);
+    expect(tickerRotation(point,true,{...quote,closeDate:'2026-12-10'},'1W')).toEqual([]);
+    const atOldClose = tickerRotation(point,true,{...quote,closeDate:bars[50]!.date},'1W');
+    expect(atOldClose.at(-1)?.date).toBe(bars[50]!.date);
+  });
+  it('preserves backward moves and does not force the four-stage hypothesis',()=>{
+    const reversal=bars.map((b,i)=>({...b,price:i>=60?130-(i-60):b.price,volume:i>=60?200:100}));
+    const journey=rotationFromBars(reversal,'1D');
+    expect(journey.at(-1)?.quadrant).toBe(3);
+    expect(journey.some(s=>s.quadrant===0)).toBe(true);
+  });
+});
+describe('Explainable research filters',()=>{
+  it('flags a recent weaker-to-steady transition only while the latest close remains steady',()=>{
+    expect(rotationSignals(steps([3,2,1]),observations,false).emerging).toBe(true);
+    expect(rotationSignals(steps([3,2,1,3]),observations,false).emerging).toBe(false);
+    expect(rotationSignals(steps([0,1]),observations,false).emerging).toBe(false);
+  });
+  it('requires three observed steady closes for holding its pattern',()=>{
+    expect(rotationSignals(steps([2,1,1,1]),observations,false).holding).toBe(true);
+    expect(rotationSignals(steps([1,1]),observations,false).holding).toBe(false);
+  });
+  it('keeps expansion separate and missing evidence out of mixed and dated filters',()=>{
+    expect(rotationSignals(steps([1,0]),observations,false).expansion).toBe(true);
+    expect(rotationSignals([],observations,true).sector).toBe(false);
+    expect(rotationSignals([],observations.map(o=>({...o,participation:false})),false).mixed).toBe(false);
+    expect(rotationSignals(steps([1]),observations.map((o,i)=>({...o,point:{...o.point!,change:i===2?-2:2}})),false).mixed).toBe(true);
+  });
+});
+describe('Sector evidence',()=>{
+  it('excludes the ticker, other sectors and unavailable peers, reporting true coverage',()=>{
+    const peers=[point,...['A','B','C','D'].map(code=>({...point,code})),{...point,code:'OTHER',sector:'Other'}];
+    const quotes={BHP:quote,A:quote,B:quote,C:quote};
+    const evidence=sectorEvidence(point,peers,true,quotes)[1]!;
+    expect(evidence.covered).toBe(3);
+    expect(evidence.total).toBe(4);
+    expect(evidence.rising).toBe(3);
+    expect(evidence.supported).toBe(true);
+    expect(evidence.median).toBeCloseTo((164/159-1)*100);
+  });
+  it('requires at least three covered same-close peers and does not count flat prices as rising',()=>{
+    const peers=['A','B','C'].map(code=>({...point,code}));
+    expect(sectorEvidence(point,peers,true,{BHP:quote,A:quote,B:quote})[1]?.supported).toBe(false);
+    expect(sectorEvidence(point,peers,true,{BHP:quote,A:quote,B:quote,C:{...quote,closeDate:bars[50]!.date}})[1]?.covered).toBe(2);
+    const flat={...quote,daily:bars.map(b=>({...b,price:100}))};
+    const e=sectorEvidence(point,peers,true,{BHP:quote,A:flat,B:flat,C:flat})[1]!;
+    expect(e.rising).toBe(0);expect(e.supported).toBe(false);
+  });
+});

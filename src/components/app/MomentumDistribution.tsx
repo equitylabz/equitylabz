@@ -1,94 +1,92 @@
-import { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, ScanLine } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ArrowRight, ScanLine, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { convictionGroups, tickerEvidence, evidenceVerdict, LENS_WINDOWS, type LensWindow } from '@/lib/conviction-lens';
+import { tickerEvidence, tickerRotation, sectorEvidence, rotationSignals, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
+import { QUADRANT_STYLE, quadrantIndex } from '@/lib/radar-view-data';
+import { WATCHLIST_ITEMS } from '@/lib/watchlist-data';
 import type { RadarPoint } from '@/lib/demo-radar';
 import type { WatchlistFeedItem } from '@/lib/watchlist-feed';
 
 const percent = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
-type Props = { points: RadarPoint[]; selected: string; onSelect: (code: string) => void;
-  connected: boolean; quotes: Record<string, WatchlistFeedItem>; window: LensWindow; onWindowChange: (window: LensWindow) => void };
-function PriceStrip({ value, background }: { value: number; background?: number }) {
-  const width = (n: number) => Math.min(Math.abs(n) / 15, 1) * 48;
-  return <div className="relative my-2 h-2 rounded-full bg-background" aria-hidden="true">
-    <span className="absolute left-1/2 top-0 h-2 border-l border-muted-foreground/50" />
-    {background !== undefined ? <span className="absolute top-0 h-2 rounded-full bg-muted-foreground/25" style={{ left: `${background >= 0 ? 50 : 50-width(background)}%`, width: `${width(background)}%` }} /> : null}
-    <span className="quadrant-bar absolute top-0 h-2 rounded-full" style={{ left: `${value >= 0 ? 50 : 50-width(value)}%`, width: `${width(value)}%` }} />
-  </div>;
-}
-function VolumeStrip({ value }: { value: number }) {
-  return <div className="relative my-2 h-2 rounded-full bg-background" aria-hidden="true">
-    <span className="quadrant-bar absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(value/3,1)*100}%` }} />
-    <span className="absolute top-0 h-2 border-l border-foreground" style={{ left: '33.333%' }} />
-  </div>;
-}
-export function MomentumDistribution({ points, selected, onSelect, connected, quotes, window, onWindowChange }: Props) {
-  const groups = convictionGroups(points, connected, quotes);
-  const [active, setActive] = useState<number | null>(null);
-  const [focused, setFocused] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
-  const focusWindow = LENS_WINDOWS.indexOf(window);
-  const group = active === null ? undefined : groups[active];
-  const cohort = group?.windows[focusWindow];
-  const ticker = points.find(p => p.code === (focused ?? selected)) ?? points[0];
-  const observations = ticker ? tickerEvidence(ticker, connected, quotes[ticker.code]) : [];
-  const verdict = evidenceVerdict(observations);
-  return <section aria-labelledby="momentum-title" className="space-y-4 border-b pb-6">
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-xs font-semibold uppercase tracking-widest text-primary">Price × participation × time</p>
-        <h2 id="momentum-title" className="mt-1 flex items-center gap-2 text-2xl font-bold"><ScanLine className="size-6 text-primary" />Conviction Lens</h2>
-        <p className="mt-1 text-sm text-muted-foreground">A daily move is a question. Test whether its evidence holds across time.</p></div>
-      <div role="group" aria-label="Lens focus window" className="flex gap-1 rounded-xl border bg-card p-1">
-        {LENS_WINDOWS.map(w => <Button key={w} size="sm" variant={window === w ? 'default' : 'ghost'} aria-pressed={window === w} aria-label={`Focus ${w} evidence`} onClick={() => onWindowChange(w)}>{w}</Button>)}
+const shortDate = (date: string) => `${Number(date.slice(8,10))} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(date.slice(5,7))-1] ?? ''}`;
+type Props = { points: RadarPoint[]; peers: RadarPoint[]; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onNews: () => void;
+  connected: boolean; quotes: Record<string, WatchlistFeedItem>; window: LensWindow; onWindowChange: (window: LensWindow) => void;
+  filter: RotationFilter; onFilterChange: (filter: RotationFilter) => void };
+
+export function MomentumDistribution({ points, peers, selected, onFocus, onSelect, onNews, connected, quotes, window, onWindowChange, filter, onFilterChange }: Props) {
+  const id = useId();
+  const [inspected, setInspected] = useState<number | null>(null);
+  const candidates = points.filter(p => p.price > 0).map(point => {
+    const observations = tickerEvidence(point,connected,quotes[point.code]);
+    const steps = tickerRotation(point,connected,quotes[point.code],window);
+    const sector = sectorEvidence(point,peers,connected,quotes);
+    const signals = rotationSignals(steps,observations,sector.find(s => s.window === window)?.supported ?? false);
+    return {point,observations,steps,sector,signals};
+  }).sort((a,b) => a.point.code.localeCompare(b.point.code));
+  const visible = candidates.filter(c => filter === 'all' || c.signals[filter]);
+  const chosen = candidates.find(c => c.point.code === selected) ?? candidates[0];
+  const ticker = chosen?.point;
+  const steps = chosen?.steps ?? [];
+  const inspectionIndex = Math.min(inspected ?? steps.length-1,steps.length-1);
+  const step = steps[inspectionIndex];
+  const etf = WATCHLIST_ITEMS.find(p => p.code === ticker?.code)?.etf;
+  const context = etf ? 'ETF category' : 'Classroom sector';
+  const x = (i: number) => 155 + i*520/Math.max(steps.length-1,1);
+  const y = (q: number) => 24+(3-q)*38;
+  const colour = (q: number) => `var(--radar-${q === 1 ? 'drift' : QUADRANT_STYLE[q]?.key ?? 'pressure'})`;
+  return <section id="rotation-lens" tabIndex={-1} aria-labelledby="rotation-title" className="scroll-mt-6 space-y-5 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6 focus-visible:outline-2 focus-visible:outline-ring">
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Conviction Lens · ticker × sector × time</p>
+        <h2 id="rotation-title" className="mt-1 flex items-center gap-2 text-2xl font-bold"><ScanLine className="size-6 text-primary" />Rotation Lens</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground">Find a pattern worth investigating—not a signal to buy. Test one ticker against its peers and its own history.</p></div>
+      <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold">{connected ? 'Yahoo closing evidence' : 'Fictional classroom evidence'}</span>
+    </header>
+    <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold">Filter your research candidates</h3><span className="text-xs text-muted-foreground">{visible.length} of {candidates.length} tickers · alphabetical, not ranked</span></div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Rotation research filters">{ROTATION_FILTERS.map(([value,label]) => <Button key={value} size="sm" variant={filter === value ? 'default' : 'outline'} aria-pressed={filter === value} onClick={() => onFilterChange(value)}>{label}<span className="font-mono text-xs opacity-75">{value === 'all' ? candidates.length : candidates.filter(c => c.signals[value]).length}</span></Button>)}</div>
+      <p className="text-xs text-muted-foreground">{filter === 'all' ? 'Select a ticker, then examine its dated journey and sector context.' : filter === 'emerging' ? 'In Steady Uptrend now, after entering from a weaker quadrant within the last five observed closes.' : filter === 'holding' ? 'Steady Uptrend at each of the last three observed closes; lower volume does not prove sustainability.' : filter === 'sector' ? 'Ticker price is rising and more than half of at least three covered peers are rising, with a positive peer median.' : filter === 'mixed' ? 'Complete evidence, but direction or quadrant differs between 1D, 1W and 1M.' : 'Rising price with at least usual volume. Investigate the move; expansion is not necessarily a better entry.'} Dated filters use the selected {window} rolling window.</p>
+      <label htmlFor={`${id}-ticker`} className="block text-xs font-semibold">Lens ticker</label>
+      <select id={`${id}-ticker`} className="h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm" value={ticker?.code ?? ''} onChange={e => {onFocus(e.target.value);setInspected(null);}}>
+        {ticker && !visible.some(c => c.point.code === ticker.code) ? <option value={ticker.code}>{ticker.code} · selected ticker (outside this filter)</option> : null}
+        {visible.map(c => <option key={c.point.code} value={c.point.code}>{c.point.code} · {c.point.name}</option>)}
+        {!ticker ? <option value="">No covered tickers</option> : null}
+      </select>
+      {visible.length === 0 ? <p role="status" className="text-sm text-muted-foreground">No tickers meet this filter with the available evidence. Your selected ticker stays visible for investigation.</p> : null}
+    </div>
+    {chosen && ticker ? <>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-xl font-bold">{ticker.code} <span className="text-sm font-normal text-muted-foreground">{ticker.name}</span></h3><p className="mt-1 text-xs text-muted-foreground">{context}: {ticker.sector} · {connected ? quotes[ticker.code]?.closeDate ?? 'Close date unavailable' : 'Sample close'}</p></div>
+        <div role="group" aria-label="Rotation window" className="flex gap-1 rounded-xl border border-border p-1">{LENS_WINDOWS.map(w => <Button key={w} size="sm" variant={window === w ? 'default' : 'ghost'} aria-pressed={window === w} aria-label={`Focus ${w} evidence`} onClick={() => {onWindowChange(w);setInspected(null);}}>{w}</Button>)}</div></div>
+      <div className="rounded-xl border border-border bg-background/70 p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">Dated rotation journey · {window}</h4><span className="text-xs text-muted-foreground">{steps.length} observed closes · up to 21 shown</span></div>
+        <p className="mt-1 text-xs text-muted-foreground">One rolling {window === '1D' ? '1-session' : window === '1W' ? '5-session' : '21-session'} observation at each close. Read left to right; reversals and skipped stages are retained.</p>
+        {steps.length ? <>
+          <div className="mt-3 overflow-x-auto"><svg viewBox="0 0 720 166" className="min-w-[600px] w-full" role="img" aria-label={`${ticker.code} dated ${window} quadrant rotation`}>
+            {ROTATION_STAGES.map(q => <g key={q}><rect x="145" y={y(q)-13} width="550" height="26" rx="8" fill={colour(q)} opacity="0.09" /><text x="0" y={y(q)+4} fontSize="11" fontWeight="600" fill="var(--foreground)">{q === 0 ? 'High expansion' : q === 1 ? 'Steady uptrend' : q === 2 ? 'Consolidation' : 'Selling pressure'}</text></g>)}
+            <path d={steps.map((s,i) => `${i === 0 ? 'M' : 'L'}${x(i)},${y(s.quadrant)}`).join(' ')} stroke="var(--muted-foreground)" strokeWidth="2" fill="none" strokeOpacity="0.5" />
+            {steps.map((s,i) => <circle key={s.date} cx={x(i)} cy={y(s.quadrant)} r={inspectionIndex === i ? 7 : 4} fill={colour(s.quadrant)} stroke="var(--card)" strokeWidth="2"><title>{`${shortDate(s.date)} · ${QUADRANT_STYLE[s.quadrant]?.name} · ${percent(s.change)} · ${s.volume.toFixed(2)}×`}</title></circle>)}
+            <text x="155" y="160" fontSize="11" fill="var(--muted-foreground)">{shortDate(steps[0]!.date)}</text><text x="675" y="160" textAnchor="end" fontSize="11" fill="var(--muted-foreground)">{shortDate(steps.at(-1)!.date)}</text>
+          </svg></div>
+          <label htmlFor={`${id}-date`} className="block text-xs font-semibold">Inspect rotation close</label><input id={`${id}-date`} type="range" min="0" max={steps.length-1} value={inspectionIndex} onChange={e => setInspected(Number(e.target.value))} className="mt-2 w-full accent-primary" />
+          {step ? <p role="status" className={`radar-${QUADRANT_STYLE[step.quadrant]?.key} mt-2 rounded-lg border border-border p-3 text-sm`}><strong className="quadrant-ink">{shortDate(step.date)} · {QUADRANT_STYLE[step.quadrant]?.name}</strong><span className="ml-2 font-mono">{percent(step.change)} · {step.volume.toFixed(2)}× volume</span></p> : null}
+        </> : <p className="mt-4 rounded-lg bg-muted p-4 text-sm text-muted-foreground">Dated rotation unavailable. Matching closes and a complete 20-session volume baseline are needed; no journey is inferred from today’s quadrant.</p>}
+        <p className="mt-3 text-xs text-muted-foreground">Selling pressure → consolidation → steady uptrend → expansion is a hypothesis to test—not an inevitable cycle.</p>
       </div>
-    </div>
-    <p className="text-xs text-muted-foreground">{connected ? 'Yahoo closing observations' : 'Fictional classroom observations'} · {points.length} instruments in this view. Groups are reclassified in each window; breadth is their share of covered instruments, not the whole ASX.</p>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {groups.map((g,index) => <button type="button" key={g.key} className={`momentum-card radar-${g.key} min-w-0 rounded-xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-ring`} data-active={active === index} aria-expanded={active === index} aria-controls="momentum-stocks" aria-label={`Test ${g.name}`} onClick={() => {setActive(active === index ? null : index);setShowAll(false);}}>
-        <span className="quadrant-ink block min-h-12 text-sm font-bold"><span className="mr-2 text-xs opacity-60">0{index+1}</span>{g.name}</span>
-        <span className="mt-3 grid grid-cols-3 gap-2">
-          {g.windows.map(column => <span key={column.window} className={`min-w-0 rounded-lg p-1.5 ${window === column.window ? 'bg-card/80 ring-1 ring-border' : ''}`}>
-            <span className="block text-center text-xs font-bold">{column.window}</span>
-            {column.covered ? <>
-              <span className="mt-3 block text-[10px] text-muted-foreground">Price</span><span className="quadrant-ink block font-mono text-xs font-semibold">{column.stocks.length ? percent(column.price) : '—'}</span>
-              <PriceStrip value={column.price} />
-              <span className="mt-3 block text-[10px] text-muted-foreground">RVOL</span><span className="block font-mono text-xs">{column.stocks.length ? `${column.volume.toFixed(2)}×` : '—'}</span>
-              <VolumeStrip value={column.volume} />
-              <span className="mt-3 block text-[10px] text-muted-foreground">Breadth</span><span className="quadrant-ink block font-mono text-sm font-bold">{Math.round(column.breadth)}%</span>
-              <span className="mt-1 flex flex-wrap gap-0.5" aria-hidden="true">{Array.from({length:10},(_,i) => <span key={i} className={`size-1.5 rounded-full ${i < Math.round(column.breadth/10) ? 'quadrant-bar' : 'bg-muted-foreground/20'}`} />)}</span>
-              <span className="mt-2 block text-[10px] text-muted-foreground">{column.stocks.length}/{column.covered} covered</span>
-            </> : <span className="mt-4 block text-xs text-muted-foreground">History unavailable</span>}
-          </span>)}
-        </span>
-        <span className="quadrant-ink mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-semibold">{active === index ? 'Close instruments' : 'Test this pattern'}{active === index ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}</span>
-      </button>)}
-    </div>
-    <div id="momentum-stocks">
-      {group && cohort ? <div className={`radar-${group.key} rounded-xl border bg-card p-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="quadrant-ink font-bold">{group.name} · {window}</h3>{cohort.stocks.length > 8 ? <Button variant="ghost" size="sm" onClick={() => setShowAll(v => !v)}>{showAll ? 'Show fewer' : 'Show all'}</Button> : null}</div>
-        <p className="mt-1 text-xs text-muted-foreground">Select an instrument to compare its three windows. No order is placed.</p>
-        <div className="mt-3 flex flex-wrap gap-2">{(showAll ? cohort.stocks : cohort.stocks.slice(0,8)).map(p => <Button key={p.code} size="sm" variant={ticker?.code === p.code ? 'default' : 'outline'} aria-label={`Test ${p.code} across time`} onClick={() => setFocused(p.code)}>{p.code} <span className="font-mono">{percent(p.change)}</span></Button>)}</div>
-        {!cohort.stocks.length ? <p className="mt-3 text-sm text-muted-foreground">{cohort.covered ? 'No instruments in this quadrant for this window.' : 'Dated price and volume history is not available for this window.'}</p> : null}
-      </div> : null}
-    </div>
-    {ticker ? <div className="rounded-xl border bg-card p-4 sm:p-5" aria-label="Ticker evidence comparison">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Test this move</p><h3 className="mt-1 text-xl font-bold">{ticker.code} <span className="text-sm font-normal text-muted-foreground">{ticker.name}</span></h3></div><span className="rounded-full border bg-secondary px-3 py-1 text-xs font-semibold" role="status">{verdict}</span></div>
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">{observations.map(o => {
-        const point = o.point;
-        const g = groups.find(g => g.windows[LENS_WINDOWS.indexOf(o.window)]?.stocks.some(p => p.code === ticker.code));
-        const peers = g?.windows[LENS_WINDOWS.indexOf(o.window)];
-        return <div key={o.window} className={`rounded-xl border p-3 ${g ? `radar-${g.key}` : ''} ${window === o.window ? 'bg-secondary' : 'bg-muted/30'}`}>
-          <div className="flex items-center justify-between"><strong className="text-sm">{o.window}</strong><span className="text-[10px] text-muted-foreground">{o.window === '1D' ? 'Last close' : o.window === '1W' ? '5 sessions' : '21 sessions'}</span></div>
-          {point ? <><div className="mt-3 flex items-center justify-between text-xs"><span>Price change</span><strong className="font-mono">{percent(point.change)}</strong></div><PriceStrip value={point.change} {...(peers ? {background:peers.price} : {})} />
-            <div className="mt-3 flex items-center justify-between text-xs"><span>Participation</span><strong className="font-mono">{o.participation ? `${point.volume.toFixed(2)}×` : 'Unavailable'}</strong></div>{o.participation ? <VolumeStrip value={point.volume} /> : null}
-            <p className="mt-3 text-xs text-muted-foreground">{peers ? `${Math.round(peers.breadth)}% of ${peers.covered} covered instruments share this quadrant.` : 'No verified window-volume comparison.'}</p>
-          </> : <p className="mt-4 text-sm text-muted-foreground">Not enough dated history.</p>}
-        </div>;
+      <div className="grid gap-3 md:grid-cols-3" aria-label="Ticker and sector evidence">{chosen.observations.map(o => {
+        const peer = chosen.sector.find(s => s.window === o.window);
+        const q = o.point && o.participation ? QUADRANT_STYLE[quadrantIndex(o.point)] : undefined;
+        return <article key={o.window} className={`${q ? `radar-${q.key}` : ''} min-w-0 rounded-xl border border-border p-4 ${window === o.window ? 'ring-2 ring-primary/40' : ''}`}>
+          <div className="flex items-center justify-between"><h4 className="font-bold">{o.window}</h4><span className="text-xs text-muted-foreground">{o.window === '1D' ? 'Last close' : o.window === '1W' ? '5 sessions' : '21 sessions'}</span></div>
+          <p className="quadrant-ink mt-3 min-h-10 text-sm font-bold">{q?.name ?? 'Incomplete quadrant evidence'}</p>
+          <dl className="mt-2 space-y-2 text-xs"><div className="flex justify-between gap-2"><dt>Ticker price</dt><dd className="font-mono font-bold">{o.point ? percent(o.point.change) : 'Unavailable'}</dd></div><div className="flex justify-between gap-2"><dt>Participation</dt><dd className="font-mono font-bold">{o.point && o.participation ? `${o.point.volume.toFixed(2)}×` : 'Unavailable'}</dd></div></dl>
+          <div className="mt-4 border-t border-border pt-3"><p className="text-xs font-bold">{etf ? 'Category peers' : 'Sector peers'} · excluding {ticker.code}</p><p className="mt-2 text-xs text-muted-foreground">{peer?.covered ?? 0} of {peer?.total ?? 0} peers covered</p>
+            {peer?.covered ? <><div className="mt-2 flex justify-between gap-2 text-xs"><span>Peer median</span><strong className="font-mono">{percent(peer.median ?? 0)}</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{width:`${peer.rising/peer.covered*100}%`}} /></div><p className="mt-2 text-xs">{peer.rising}/{peer.covered} rising · {peer.advancing}/{peer.covered} in uptrend or expansion</p><p className="mt-2 text-xs font-semibold">{peer.supported ? 'Peer improvement is broad' : peer.covered < 3 ? 'Too few peers to assess broad support' : 'Broad improvement not established'}</p></> : <p className="mt-2 text-xs text-muted-foreground">Peer evidence unavailable for this window.</p>}
+          </div>
+        </article>;
       })}</div>
-      <p className="mt-4 text-sm font-medium">What strengthens your thesis—and what evidence would make you reconsider?</p>
-      <p className="mt-1 text-xs text-muted-foreground">{verdict === 'Evidence aligns' ? 'Price direction and above-usual participation align across all three windows. This is evidence to investigate, not a prediction.' : verdict === 'Direction holds · lighter activity' ? 'Direction persists, but activity is below usual in every window. Persistence alone does not show strong participation.' : verdict === 'Direction has reversed' ? 'The direction differs across windows. Investigate timing and disclosures before explaining the move.' : verdict === 'Not enough history' ? 'Missing price or volume history prevents a complete comparison. No confidence score is inferred.' : 'Direction or participation differs across windows. A reasoned decision to make no change is equally valid.'}</p>
-      <Button variant="outline" size="sm" className="mt-3" onClick={() => onSelect(ticker.code)} aria-label={`Open ${ticker.code} ticker information`}>Open ticker information<ArrowRight className="size-4" /></Button>
-    </div> : null}
-    <details className="rounded-lg border bg-card px-4 py-3"><summary className="cursor-pointer text-xs font-semibold">How to read the evidence</summary><p className="mt-2 text-xs leading-relaxed text-muted-foreground">1W = 5 trading sessions; 1M = 21. Price bars extend from zero and cap visually at ±15%; exact values remain shown. RVOL compares average daily volume in the window with the preceding 20 sessions; the marker is 1× and bars cap at 3×. Grey price bars show the quadrant average. Breadth uses only instruments with both price and volume coverage; changing coverage can change the percentage. Unadjusted Yahoo closes can be affected by splits and distributions. These observations do not identify causes, prove sustainability or recommend a trade.</p></details>
+      <div className="rounded-xl border border-primary/25 bg-secondary p-4"><h4 className="font-bold">Build a reasoned thesis</h4><div className="mt-3 grid gap-3 sm:grid-cols-2">{[
+        ['Observe', 'Which dated transition improved or weakened the pattern?'],['Support', 'Does weekly/monthly evidence and the sector support the daily move?'],['Challenge', 'Could news, a distribution or a company-specific event contradict it?'],['Reconsider', 'What change would make you review your decision?'],
+      ].map(([title,question]) => <div key={title}><p className="text-xs font-bold uppercase tracking-wide text-primary">{title}</p><p className="mt-1 text-sm">{question}</p></div>)}</div><p className="mt-4 text-xs text-muted-foreground">Steady Uptrend is a research candidate, not a purchase recommendation. Keeping your portfolio unchanged is equally valid. No conviction score or order is generated.</p><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => onSelect(ticker.code)}>Open pre-purchase review<ArrowRight className="size-4" /></Button><Button variant="outline" size="sm" onClick={onNews}><Newspaper className="size-4" />Check company news</Button></div></div>
+    </> : <p className="text-sm text-muted-foreground">Select a view with covered individual tickers to investigate their rotation.</p>}
+    <details className="rounded-lg border border-border px-4 py-3"><summary className="cursor-pointer text-xs font-semibold">How rotation and filters are calculated</summary><p className="mt-2 text-xs leading-relaxed text-muted-foreground">1D, 1W and 1M end at the same close; they are not successive stages. Journey markers recompute the selected window at each historical close. Price is the window return; RVOL is average volume divided by the preceding 20-session average. Quadrants use zero price change and 1× volume boundaries, exactly as Radar does. Sector-supported requires a rising ticker, at least three same-date covered peers, more than half rising and a positive peer median. Sector labels are classroom classifications; ETF categories are not economic sectors. Missing evidence never qualifies a dated filter. Unadjusted closes can be affected by splits and distributions. Price and volume do not establish causes, sustainability or future returns.</p></details>
   </section>;
 }

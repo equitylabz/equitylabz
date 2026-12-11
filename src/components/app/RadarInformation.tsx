@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   BriefcaseBusiness,
   Check,
@@ -7,6 +7,7 @@ import {
   Plus,
   Newspaper,
   ExternalLink,
+  ScanLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +45,8 @@ type Props = {
   sinceBuy: number | undefined;
   onWatchlist: () => void;
   onTrade: () => void;
+  onRotation: () => void;
+  initialSection: "review" | "news";
   comparisonPoints: RadarPoint[];
   quoteFor?: ((code: string) => WatchlistFeedItem | undefined) | undefined;
 };
@@ -53,6 +56,12 @@ export function RadarInformation(props: Props) {
   const [comparing, setComparing] = useState(false);
   const [comparisonCode, setComparisonCode] = useState("");
   const comparisonId = useId();
+  const newsRef = useRef<HTMLDivElement>(null);
+  const rotationRequested = useRef(false);
+  function focusNews() {
+    newsRef.current?.focus({ preventScroll: true });
+    newsRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+  }
   const { point: p } = props;
   if (!p) return null;
   const index = quadrantIndex(p);
@@ -75,6 +84,12 @@ export function RadarInformation(props: Props) {
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
+        onOpenAutoFocus={(event) => {
+          if (props.initialSection === "news") { event.preventDefault(); focusNews(); }
+        }}
+        onCloseAutoFocus={(event) => {
+          if (rotationRequested.current) { event.preventDefault(); rotationRequested.current = false; props.onRotation(); }
+        }}
         className={`radar-${q.key} radar-information flex h-dvh w-full flex-col gap-5 overflow-y-auto p-5 sm:w-[540px] sm:max-w-[540px] sm:p-6`}
       >
         <DialogHeader className="text-left pr-6">
@@ -145,6 +160,10 @@ export function RadarInformation(props: Props) {
             <GitCompareArrows className="shrink-0" />
             Compare
           </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Ticker investigation shortcuts">
+          <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={() => { rotationRequested.current = true; props.onOpenChange(false); }}><ScanLine className="shrink-0" />Rotation Lens</Button>
+          <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={focusNews}><Newspaper className="shrink-0" />Company News</Button>
         </div>
         {!props.tradable ? (
           <p className="text-xs text-muted-foreground">
@@ -327,6 +346,7 @@ export function RadarInformation(props: Props) {
             session · excludes fees and realised returns
           </p>
         )}
+        <div ref={newsRef} tabIndex={-1} role="region" aria-label={`${p.code} company news`} className="scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
         {props.source !== "sample" ? (
           <CompanyEvidence code={p.code} quote={props.quote} source={props.source} />
         ) : (
@@ -367,6 +387,7 @@ export function RadarInformation(props: Props) {
             </p>
           </section>
         )}
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -14,6 +14,7 @@ import { demoXp } from "@/lib/demo-engine";
 import { CompetitionViews } from "@/components/app/CompetitionViews";
 
 const searchSchema = z.object({
+  rotation: z.string().optional(),
   cohort: z
     .string()
     .regex(/^\d{6}$/)

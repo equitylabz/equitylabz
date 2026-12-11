@@ -6,7 +6,7 @@
 
 ## Radar observations
 - Keep timeframe calculations and hypothetical exposure previews in conviction-radar; price-only connected history never establishes window volume or verified index membership. Why: students must distinguish observations from unsupported conviction claims.
-- Conviction Lens grouping and verdicts live in conviction-lens; breadth uses covered instruments per window and never becomes a buy score. Why: missing coverage must not imply market-wide support.
+- Conviction Lens rotation, research filters and peer evidence live in conviction-lens; journeys recompute dated rolling quadrants and peers exclude the selected ticker, using same-close covered observations. Why: overlapping windows are not a chronology and missing coverage must not imply sector support.
 - Radar history uses date-keyed rolling Yahoo bars in radar-history, persisted by the verified nightly handler and read through the authenticated feed; preserve supplied raw closing precision and omit incomplete price-volume quadrants. Why: cross-window comparisons need matching historical volume, not today's RVOL.
 
 ## Simulation close

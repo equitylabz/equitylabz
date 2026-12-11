@@ -3,6 +3,9 @@ import { pageHead } from "@/lib/head";
 import { RadarDemo } from "@/components/app/DemoRadar";
 
 export const Route = createFileRoute("/_authenticated/radar")({
+  validateSearch: (search: Record<string, unknown>): { rotation?: string } => ({
+    ...(typeof search["rotation"] === "string" ? { rotation: search["rotation"] } : {}),
+  }),
   head: () =>
     pageHead(
       "ASX Conviction Radar",

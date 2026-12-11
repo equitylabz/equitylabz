@@ -8,3 +8,5 @@
 - [x] Conviction Lens — four 1D/1W/1M evidence cards and ticker testing verified on laptop/phone, including dark mode and real Yahoo coverage.
 - [x] Radar daily history — active n8n workflow updated; 201 ticker histories backfilled and retained in Cloud; window/baseline/coverage tests passed.
 - [ ] Publish Radar history update — app publication is needed for future scheduled Cloud retention; next scheduled run of the updated Yahoo workflow remains unverified.
+
+- [x] Rotation Lens redesign — dated ticker journey, peer evidence and URL research filters; review/news shortcuts verified in guest and signed-in Yahoo views, laptop/phone/dark mode; 214 tests passed.

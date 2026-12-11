@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { DemoLink as Link } from "./DemoLink";
 import {
   ArrowRight,
@@ -57,6 +57,7 @@ import {
 } from "@/lib/conviction-radar";
 import { ETF_CATEGORIES, WATCHLIST_ETFS } from "@/lib/watchlist-data";
 import { sourceLabel, averageBuyPrice } from "@/lib/portfolio";
+import { ROTATION_FILTERS, type RotationFilter } from "@/lib/conviction-lens";
 
 type Mode = "top40" | "holdings" | "active" | "search" | "sectors" | "compare" | "etfs";
 const sectorLabel = (sector: string) =>
@@ -70,12 +71,15 @@ const percent = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}%`
 export function RadarDemo() {
   const { state, setState, ready, setTradeCode, guest } = useDemo();
   const navigate = useNavigate();
+  const routeSearch = useSearch({ strict: false });
+  const rotationFilter: RotationFilter = ROTATION_FILTERS.find(([value]) => value === routeSearch.rotation)?.[0] ?? "all";
   const [mode, setMode] = useState<Mode>("top40");
   const [replay, setReplay] = useState<number | null>(null);
   const [selected, setSelected] = useState("");
   const [compare, setCompare] = useState("BHP");
   const [search, setSearch] = useState("");
   const [informationOpen, setInformationOpen] = useState(false);
+  const [informationSection, setInformationSection] = useState<"review" | "news">("review");
   const [sector, setSector] = useState<string>("Financials");
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
@@ -180,7 +184,21 @@ export function RadarDemo() {
       : undefined;
   function inspect(code: string) {
     setSelected(code);
+    setInformationSection("review");
     setInformationOpen(true);
+  }
+  function openNews() {
+    setInformationSection("news");
+    setInformationOpen(true);
+  }
+  function focusRotation() {
+    const lens = document.getElementById("rotation-lens");
+    lens?.focus({ preventScroll: true });
+    lens?.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+  function filterRotation(value: RotationFilter) {
+    if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", rotation: value }) });
+    else navigate({ to: "/radar", search: prev => ({ ...prev, rotation: value }) });
   }
   function switchMode(next: Mode) {
     setInformationOpen(false);
@@ -531,12 +549,14 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution points={basePoints} selected={chosen?.code ?? ""} onSelect={inspect} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} />
+      <MomentumDistribution points={basePoints} peers={connected ? liveUniverse : [...viewUniverse(day), ...WATCHLIST_ETFS.flatMap(item => { const p = viewQuote(item.code,day); return p ? [p] : []; })]} selected={chosen?.code ?? ""} onFocus={setSelected} onSelect={inspect} onNews={openNews} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
         point={chosen}
         open={informationOpen}
         onOpenChange={setInformationOpen}
+        onRotation={focusRotation}
+        initialSection={informationSection}
         held={held.includes(chosen?.code ?? "")}
         saved={saved}
         tradable={isInstrument}
