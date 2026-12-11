@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Learning briefs — six clearly labelled sections in shared news/announcement cards; guest and signed-in cached news verified on laptop/phone; source gaps preserved, no outbound links, 231 tests passed. Existing summaries retained; future changed stories use the richer factual prompt.
+
 - [x] In-app ticker intelligence — expandable cards verified across Radar, Watchlist, Portfolio and Dashboard Pulse, laptop/phone/dark views; 59 supplied stories cached, repeat sync generated zero; no verified announcements supplied.
 - [ ] Publish in-app ticker intelligence — publish before the new hourly summary schedule can reach its new handler; n8n continues supplying its existing nightly headlines, not newly fetched hourly stories.
 

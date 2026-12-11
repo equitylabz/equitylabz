@@ -23,4 +23,5 @@
 ## In-app ticker intelligence
 - TickerIntelligenceCards is the shared news/announcement reader across Radar, Watchlist, Morning Pulse and Portfolio; sources and dates are static text. Why: students do not need outbound news or ASX navigation.
 - ticker-intelligence owns source-only fallbacks and validation; missing releases stay unavailable, and press coverage never becomes an official ASX announcement. Why: summarisation must not invent facts or coverage.
+- learningBrief adds separately labelled educational context and investigation prompts to source summaries, including older caches, without changing fingerprints. Why: richer reading must not fabricate reporting or regenerate unchanged stories.
 - A verified hourly sync claims changed source fingerprints in ticker_intelligence_cache before streaming Gateway inference; student reads only attach matching cached summaries. Permanent credit/policy failures pause ticker_intelligence_control. Why: one shared generation per changed story, bounded storage, no repeated click costs or unsafe retries.

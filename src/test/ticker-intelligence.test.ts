@@ -1,8 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { announcementCategory, completeEducationalSummary, cleanIntelligenceText, fallbackIntelligence, intelligenceFingerprint, validatedIntelligence } from '@/lib/ticker-intelligence';
+import { announcementCategory, completeEducationalSummary, cleanIntelligenceText, fallbackIntelligence, intelligenceFingerprint, learningBrief, validatedIntelligence } from '@/lib/ticker-intelligence';
 import { sampleWatchlistFeed } from '@/lib/watchlist-feed';
 const quote = sampleWatchlistFeed(0).items['BHP']!;
 describe('school-safe ticker intelligence',()=>{
+  it('keeps reported evidence unchanged and adds distinct educational investigation sections',()=>{
+    const card = {...fallbackIntelligence('BHP',quote).news, summary:'Revenue rose 5% in the supplied quarter.'};
+    const brief = learningBrief(card,true);
+    expect(brief.happened).toBe(card.summary);
+    expect(brief.matters).toContain('not the same as profit');
+    expect(brief.radar).toContain('windows overlap');
+    expect(brief.reflection).toContain('unchanged is a valid response');
+    expect(brief.connection).toContain('do not prove a common cause');
+  });
+  it('explains relevant concepts without turning a proposed takeover into a completed event',()=>{
+    const card = {...fallbackIntelligence('BHP',quote).news,summary:'A takeover was proposed.'};
+    expect(learningBrief(card,true).matters).toContain('not a completed transaction');
+    expect(learningBrief({...card,summary:'Dividend update'},true).matters).toContain('not an extra guaranteed return');
+    expect(learningBrief({...card,summary:'Interest rates changed'},true).matters).toContain('does not establish a particular effect');
+    expect(learningBrief({...card,summary:'A valuation opinion and copper spending update'},true).matters).toContain('estimate based on assumptions');
+  });
+  it('preserves unavailable and fictional coverage in expanded briefs',()=>{
+    expect(learningBrief(fallbackIntelligence('BHP').news,true).limits).toContain('not a report of an event');
+    expect(learningBrief(fallbackIntelligence('BHP',quote,true).news,true).limits).toContain('fictional classroom');
+    expect(learningBrief(fallbackIntelligence('BHP',quote).announcement,false).limits).toContain('Coverage is unavailable');
+  });
   it('does not invent news or ASX coverage when neither is supplied',()=>{
     const data = fallbackIntelligence('BHP');
     expect(data.news.available).toBe(false); expect(data.announcement.available).toBe(false);

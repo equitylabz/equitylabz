@@ -10,6 +10,24 @@ export const intelligenceCardSchema = z.object({
 export const tickerIntelligenceSchema = z.object({ news: intelligenceCardSchema, announcement: intelligenceCardSchema });
 export type IntelligenceCard = z.infer<typeof intelligenceCardSchema>;
 export type TickerIntelligence = z.infer<typeof tickerIntelligenceSchema>;
+/** Teaching context is not additional reporting; it also works with older cached briefs. */
+export function learningBrief(card: IntelligenceCard, news: boolean) {
+  const text = `${card.summary} ${card.category}`;
+  let concept = 'A company update can change the questions investors ask about future income, costs or uncertainty. A headline alone cannot show the size or duration of any effect. Separate what the source actually reports from what you think might follow.';
+  if (/interest rate|borrowing|inflation/i.test(text)) concept = 'Interest rates influence borrowing costs for businesses and households. Inflation describes changes in the general price level, not a single share price. These concepts can affect costs and demand differently across industries; the supplied story does not establish a particular effect on this ticker.';
+  else if (/dividend|agm/i.test(text)) concept = 'A dividend is a distribution to shareholders, not an extra guaranteed return. Its amount, eligibility date and payment date matter. An AGM is a meeting where shareholders consider company matters. Check which details are actually supplied before drawing conclusions about income or governance.';
+  else if (/merger|acquisition|takeover/i.test(text)) concept = 'A merger or acquisition combines businesses or transfers ownership. Students can investigate the proposed price, funding, approvals and integration risks. A proposal is not a completed transaction, and possible benefits are not confirmed outcomes. Do not assume the headline explains the share-price response.';
+  else if (/quarter|revenue|profit|earnings|cash flow|production/i.test(text)) concept = 'Revenue is income from sales; profit is what remains after relevant expenses. Cash flow tracks money entering and leaving the business, so it is not the same as profit. A production update describes output, not necessarily earnings. Comparisons need matching periods and any supplied figures.';
+  else if (/valuation|capital expenditure|spending|investment/i.test(text)) concept = 'A valuation is an estimate based on assumptions, not an agreed future share price. Business spending may support future capacity but also uses cash and can carry execution risk. Ask which assumptions and funding details are supplied. An opinion about value is not evidence of a guaranteed return.';
+  return {
+    happened: card.summary,
+    matters: concept,
+    connection: 'Ask whether this story concerns this company alone or an issue shared by its sector. Compare covered peers at the same close. Similar price moves may suggest a shared pattern, but do not prove a common cause or that the move will continue.',
+    radar: 'Compare the story date with the ticker’s 1D, 1W and 1M price and relative-volume evidence in the Rotation Lens. Does the pattern persist across closes, reverse, or lack volume support? Remember these windows overlap; they are not three successive events.',
+    reflection: 'What is confirmed, what is your interpretation, and what remains unknown? Does this change your existing thesis? State what evidence you would review next and what would make you reconsider. Keeping your portfolio unchanged is a valid response.',
+    limits: !card.available ? 'Coverage is unavailable. These investigation prompts are general learning context, not a report of an event.' : card.basis === 'sample' ? 'This is a fictional classroom scenario, not current company reporting. Use it to practise separating facts, interpretations and unanswered questions.' : news ? 'This brief uses only the supplied headline and excerpt, not an independently reviewed full article. Educational context is general, not additional facts about the company. Coverage may omit important details or later updates.' : 'This brief uses only the supplied release text. A company press release is not an official ASX disclosure unless its supplied source identifies it as such. Missing terms, figures or approvals cannot be inferred.',
+  };
+}
 export function cleanIntelligenceText(text: string | undefined): string {
   return (text ?? '').replace(/<[^>]*>/g, '').replace(/(?:https?:\/\/|www\.)\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 1600);
 }

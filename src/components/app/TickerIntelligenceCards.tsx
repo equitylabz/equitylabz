@@ -3,13 +3,14 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Newspaper, FileCheck2 } from 'lucide-react';
 import type { WatchlistFeedItem } from '@/lib/watchlist-feed';
 import type { FeedSource } from '@/lib/portfolio';
-import { fallbackIntelligence, validatedIntelligence, type IntelligenceCard } from '@/lib/ticker-intelligence';
+import { fallbackIntelligence, learningBrief, validatedIntelligence, type IntelligenceCard } from '@/lib/ticker-intelligence';
 
 function SummaryCard({ title, card, news }: { title: string; card: IntelligenceCard; news: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const reduced = useReducedMotion();
   const Icon = news ? Newspaper : FileCheck2;
+  const brief = learningBrief(card, news);
   return <section aria-label={title} className="min-w-0 rounded-xl border bg-card/85 p-3 backdrop-blur-md">
     <header className="flex items-start gap-2">
       <span className="rounded-lg bg-tone-violet-soft p-2 text-tone-violet"><Icon className="size-4" strokeWidth={2.5} /></span>
@@ -18,10 +19,17 @@ function SummaryCard({ title, card, news }: { title: string; card: IntelligenceC
     {!news && card.available ? <span className="mt-2 inline-block rounded-full bg-tone-teal-soft px-2 py-1 font-mono text-[10px] text-tone-teal">{card.category}</span> : null}
     <p className="mt-2 text-[10px] font-semibold text-muted-foreground">{card.basis === 'sample' ? 'Fictional classroom scenario' : !card.available ? 'Coverage unavailable' : card.basis === 'ai' ? 'AI educational summary · supplied text only' : 'Headline / excerpt brief · full text not supplied'}</p>
     <motion.div layout={!reduced} transition={{ duration: reduced ? 0 : .2 }}>
-      <p id={id} className={`mt-2 break-words text-xs leading-relaxed ${open ? '' : 'line-clamp-2'}`}>{card.summary}</p>
-      {open ? <motion.p initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} className="mt-3 rounded-lg bg-tone-violet-soft p-2 text-xs leading-relaxed"><strong className="text-tone-violet">{news ? 'Radar Context' : 'Why It Matters'}: </strong>{card.context}</motion.p> : null}
+      {!open ? <p id={id} className="mt-2 line-clamp-2 break-words text-sm leading-relaxed">{card.summary}</p> : <motion.div id={id} initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} className="mt-3 space-y-4 break-words text-sm leading-relaxed">
+        <div className="rounded-lg bg-tone-violet-soft p-3"><p className="font-bold text-tone-violet">Learning Brief</p><p className="mt-1 text-xs">Read the evidence → investigate the pattern → reflect on your thesis.</p></div>
+        <div><h4 className="font-bold">What happened</h4><p className="mt-1">{brief.happened}</p></div>
+        <div><h4 className="font-bold">Why it matters</h4><p className="text-xs font-semibold text-muted-foreground">Educational context · not additional reporting</p><p className="mt-1">{brief.matters}</p></div>
+        <div><h4 className="font-bold">Ticker & sector connection</h4><p className="mt-1">{brief.connection}</p></div>
+        <div className="rounded-lg border p-3"><h4 className="font-bold text-tone-violet">Check the Radar</h4><p className="mt-1">{brief.radar}</p><p className="mt-2 text-xs text-muted-foreground">{card.context}</p></div>
+        <div><h4 className="font-bold">Your reflection</h4><p className="mt-1">{brief.reflection}</p><p className="mt-2 text-xs text-muted-foreground">Discussion prompt only · no submission or XP award here.</p></div>
+        <div className="border-t pt-3"><h4 className="font-bold">Evidence limits</h4><p className="mt-1 text-xs text-muted-foreground">{brief.limits}</p><p className="mt-2 text-xs text-muted-foreground">Source: {card.source} · Date: {card.date}</p></div>
+      </motion.div>}
     </motion.div>
-    <button type="button" aria-label={`${open ? 'Show less' : 'Read more'} ${title}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mt-1 block min-h-9 ml-auto rounded px-2 text-xs font-bold text-tone-violet focus-visible:outline-2 focus-visible:outline-ring">{open ? 'Show less' : '...more'}</button>
+    <button type="button" aria-label={`${open ? 'Show less' : 'Read more'} ${title}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="mt-2 block min-h-11 ml-auto rounded px-2 text-sm font-bold text-tone-violet focus-visible:outline-2 focus-visible:outline-ring">{open ? 'Show less' : 'Read learning brief · …more'}</button>
   </section>;
 }
 export function TickerIntelligenceCards({ code, quote, source }: { code: string; quote?: WatchlistFeedItem | undefined; source: FeedSource }) {
