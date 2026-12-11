@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { announcementCategory, completeEducationalSummary, cleanIntelligenceText, fallbackIntelligence, intelligenceFingerprint, learningBrief, validatedIntelligence } from '@/lib/ticker-intelligence';
+import { announcementCategory, completeEducationalSummary, cleanIntelligenceText, fallbackIntelligence, generatedNewsCard, hasSubstantiveText, intelligenceFingerprint, learningBrief, suppliedArticles, suppliedNewsExcerpt, validatedIntelligence } from '@/lib/ticker-intelligence';
 import { sampleWatchlistFeed } from '@/lib/watchlist-feed';
 const quote = sampleWatchlistFeed(0).items['BHP']!;
 describe('school-safe ticker intelligence',()=>{
+  it('does not treat the workflow’s generic caution as source reporting',()=>{
+    expect(suppliedNewsExcerpt({date:'2026-12-10',headline:'Update',why:'Read the original report and compare it with company disclosures. This headline does not prove what caused the daily price move.'})).toBe('');
+  });
+  it('deduplicates every supplied article by headline and date, preserving separate stories',()=>{
+    const news={date:'2026-12-10',headline:'Quarterly update',why:'',excerpt:'Revenue was reported.'};
+    const articles=suppliedArticles({...quote,news,newsArticles:[news,{...news,headline:'Second story'}]});
+    expect(articles.filter(a => a.kind === 'news')).toHaveLength(2);
+    expect(articles[0]?.excerpt).toBe('Revenue was reported.');
+  });
+  it('requires sufficient source text and at least ten generated sentences for full depth',()=>{
+    const source=Array.from({length:10},(_,i)=>`Reported item ${i} includes a dated operational observation with measured production details and specified financial terms for this reporting period.`).join(' ');
+    const article={kind:'news' as const,headline:'Operational report',source:'Company newsroom',date:'2026-12-10',excerpt:source};
+    const generated={summary:source,context:'Compare the dated close.',matters:'Check costs.',connection:'Check company operations.',reflection:'What evidence challenges your thesis?',sufficient:true};
+    expect(hasSubstantiveText(source)).toBe(true);
+    expect(generatedNewsCard('BHP',article,generated).depth).toBe('full');
+    expect(generatedNewsCard('BHP',article,{...generated,summary:source.split('. ').slice(0,9).join('. ')}).basis).toBe('excerpt');
+    expect(generatedNewsCard('BHP',{...article,excerpt:'Only a headline.'},generated).depth).toBe('limited');
+    expect(generatedNewsCard('BHP',{...article,excerpt:''},generated).basis).toBe('excerpt');
+  });
   it('keeps reported evidence unchanged and adds distinct educational investigation sections',()=>{
     const card = {...fallbackIntelligence('BHP',quote).news, summary:'Revenue rose 5% in the supplied quarter.'};
     const brief = learningBrief(card,true);
@@ -55,6 +74,8 @@ describe('school-safe ticker intelligence',()=>{
     const data = fallbackIntelligence('BHP');
     expect(validatedIntelligence({...data,news:{...data.news,summary:'You should buy now.'}})).toBeUndefined();
     expect(validatedIntelligence({...data,news:{...data.news,context:'https://example.org'}})).toBeUndefined();
+    expect(validatedIntelligence({...data,news:{...data.news,depth:'full',summary:'Only one sentence.'}})).toBeUndefined();
+    expect(validatedIntelligence({...data,articles:[{kind:'news',card:{...data.news,learning:{matters:'You should buy now.',connection:'Check evidence.',reflection:'What changed?'}}}]})).toBeUndefined();
   });
   it('reuses fingerprints for identical source text and invalidates for different tickers, dates or headlines',async()=>{
     const original = await intelligenceFingerprint('BHP',quote);

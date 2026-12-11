@@ -200,7 +200,7 @@ function Home() {
       <div id="market-pulse" ref={pulseRef} hidden={!pulseOpen} className="scroll-mt-4">
         {ready ? (
           <PulsePanel
-            intelligence={evidence.loading ? <p className="text-sm">Loading supplied company news…</p> : <div className="@container space-y-4 text-foreground"><h3 className="font-bold text-home-on-navy">Company news & disclosures · read inside Equitylabz</h3>{(watch.length ? watch : Object.keys(evidence.data.items).filter(code => evidence.data.items[code]?.news)).filter(code => evidence.data.items[code]).sort((a,b) => Math.abs(evidence.data.items[b]?.change ?? 0)-Math.abs(evidence.data.items[a]?.change ?? 0)).slice(0,3).map(code => <TickerIntelligenceCards key={code} code={code} quote={evidence.data.items[code]} source={evidence.source} />)}</div>}
+            intelligence={evidence.loading ? <p className="text-sm">Loading supplied company news…</p> : <div className="@container space-y-4 text-foreground"><h3 className="font-bold text-home-on-navy">Company news · read inside Equitylabz</h3>{(watch.length ? watch : Object.keys(evidence.data.items).filter(code => evidence.data.items[code]?.news)).filter(code => evidence.data.items[code]).sort((a,b) => Math.abs(evidence.data.items[b]?.change ?? 0)-Math.abs(evidence.data.items[a]?.change ?? 0)).slice(0,3).map(code => <TickerIntelligenceCards key={code} code={code} quote={evidence.data.items[code]} source={evidence.source} quotes={evidence.data.items} />)}</div>}
             pulse={pulse.data}
             live={pulse.source === "live"}
             label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}

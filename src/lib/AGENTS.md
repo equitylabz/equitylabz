@@ -21,7 +21,8 @@
 - Health submission verifies the current protected feed in portfolio-health.functions before the service-only save RPC; cached historical reviews retain the owner-recorded-close RPC path. Why: a delayed chart record must not block a genuine morning review or let clients invent reward dates.
 
 ## In-app ticker intelligence
-- TickerIntelligenceCards is the shared news/announcement reader across Radar, Watchlist, Morning Pulse and Portfolio; sources and dates are static text. Why: students do not need outbound news or ASX navigation.
+- TickerIntelligenceCards shares headline-led company news and decision-lab reading across Radar, Watchlist, Morning Pulse and Portfolio; disclosures are hidden while subscription access is absent. Why: students stay in-app without implying announcement coverage.
 - ticker-intelligence owns source-only fallbacks and validation; missing releases stay unavailable, and press coverage never becomes an official ASX announcement. Why: summarisation must not invent facts or coverage.
-- learningBrief adds separately labelled educational context and investigation prompts to source summaries, including older caches, without changing fingerprints. Why: richer reading must not fabricate reporting or regenerate unchanged stories.
+- ticker-news derives personal ticker unions, title-level company relevance and same-close market/peer observations; PersonalTickerNews shares their reader across Portfolio and Watchlist. Why: news relevance follows each learner without storing reading choices or altering trades.
+- Source fingerprints include bounded per-article evidence; full summaries require substantive input and ten generated sentences, with teaching context separate. Why: thin headlines cannot become invented long-form reporting.
 - A verified hourly sync claims changed source fingerprints in ticker_intelligence_cache before streaming Gateway inference; student reads only attach matching cached summaries. Permanent credit/policy failures pause ticker_intelligence_control. Why: one shared generation per changed story, bounded storage, no repeated click costs or unsafe retries.

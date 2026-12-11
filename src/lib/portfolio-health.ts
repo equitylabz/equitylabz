@@ -79,7 +79,7 @@ export function portfolioHealthEvents(
   ) {
     for (const row of rows) {
       const item = news.items[row.code];
-      const candidates = [...(item?.announcements ?? []), ...(item?.news ? [item.news] : [])];
+      const candidates = [...(item?.newsArticles ?? []), ...(item?.news ? [item.news] : [])];
       for (const story of candidates) {
         const url = safeMarketUrl(story.url);
         const published =

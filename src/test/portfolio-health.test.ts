@@ -102,6 +102,10 @@ describe("Portfolio Health Check", () => {
       ).some((e) => e.kind === "news"),
     ).toBe(false);
   });
+  it('excludes announcement-derived alerts while company disclosures are paused',()=>{
+    const item={price:9.1,change:-9,relativeVolume:1,volumeShares:1,history:{week:[],month:[],year:[]},announcements:[{date:'2026-12-09',headline:'Company release',source:'Company newsroom',url:'https://example.org/release'}]};
+    expect(portfolioHealthEvents(state,feed,'live',{...news,items:{NST:item}},'live').some(e=>e.kind === 'news')).toBe(false);
+  });
   it("awards 25 XP with the same identity for all events in one market close", () => {
     expect(HEALTH_XP).toBe(25);
     const keys = portfolioHealthEvents(state, feed, "live", news, "live").map((event) =>

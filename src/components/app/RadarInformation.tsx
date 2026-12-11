@@ -79,6 +79,10 @@ export function RadarInformation(props: Props) {
   const comparison = alternatives.find((point) => point.code === comparisonCode) ?? alternatives[0];
   const charted = comparing ? comparison : undefined;
   const chartedQuote = charted ? props.quoteFor?.(charted.code) : undefined;
+  const peerQuotes = Object.fromEntries(props.comparisonPoints.flatMap(point => {
+    const quote = props.quoteFor?.(point.code);
+    return quote ? [[point.code,quote]] : [];
+  }));
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
@@ -283,7 +287,7 @@ export function RadarInformation(props: Props) {
           ) : null}
         </dl>
         <div ref={newsRef} tabIndex={-1} role="region" aria-label={`${p.code} company news`} className="@container scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
-          <CompanyEvidence key={p.code} code={p.code} quote={props.quote} source={props.source} />
+          <CompanyEvidence key={p.code} code={p.code} quote={props.quote} source={props.source} quotes={peerQuotes} />
         </div>
         <section className="space-y-2 border-l-2 border-primary bg-secondary p-3">
           <h3 className="font-bold">What if you added $1,000?</h3>

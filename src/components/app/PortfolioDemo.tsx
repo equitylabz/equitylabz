@@ -19,7 +19,7 @@ import { ThesisJournal } from "./ThesisJournal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { CompanyEvidence } from "./CompanyEvidence";
+import { PersonalTickerNews } from './PersonalTickerNews';
 import { BentoIcon, type BentoKind } from "./BrandIcons";
 import { isWatchlistFeed, sampleWatchlistFeed, type WatchlistFeed } from "@/lib/watchlist-feed";
 import { useMarketFeed } from "@/hooks/use-market-feed";
@@ -596,7 +596,7 @@ export function PortfolioDemo() {
       <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
-      {Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).length ? <section className="space-y-4"><h2 className="text-xl font-bold">Evidence for your holdings</h2>{Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).map(([code]) => <CompanyEvidence key={code} code={code} quote={evidence.data.items[code]} source={evidence.source} />)}</section> : null}
+      <PersonalTickerNews feed={evidence.data} source={evidence.source} holdings={displayState.holdings} loading={evidence.loading} />
       {mode === "mine" ? (
         <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
       ) : (

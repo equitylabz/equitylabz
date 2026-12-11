@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Personalised company newsroom — holdings/watchlist ticker selection, company-named headline priority, same-close market/sector evidence and interactive thesis lab verified in account Portfolio, Watchlist, Radar and Dashboard; laptop/phone/dark checks and 241 tests passed.
+- [x] ASX announcements paused — shared cards removed, generation disabled and announcement-derived health alerts excluded; no stored account data removed.
+- [x] Yahoo article retention — active n8n builder retains five independently matched stories per ticker for thirty days; weekday 5:30pm Brisbane schedule unchanged. Last successful run replay restored news only, including two dated WHC stories, without changing market observations.
+- [ ] News depth/coverage — saved Yahoo responses contain headlines, no article excerpts; ten-sentence factual summaries need permitted substantive source text. IXJ, NDQ and MIN still have no matched stories. No restricted scraping or invented reporting.
+- [ ] Next nightly news run — activated version verified, but its first scheduled execution has not happened yet.
+
 - [x] Learning briefs — six clearly labelled sections in shared news/announcement cards; guest and signed-in cached news verified on laptop/phone; source gaps preserved, no outbound links, 231 tests passed. Existing summaries retained; future changed stories use the richer factual prompt.
 
 - [x] In-app ticker intelligence — expandable cards verified across Radar, Watchlist, Portfolio and Dashboard Pulse, laptop/phone/dark views; 59 supplied stories cached, repeat sync generated zero; no verified announcements supplied.

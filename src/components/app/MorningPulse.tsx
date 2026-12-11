@@ -76,7 +76,7 @@ export function MorningPulse() {
                 : "No saved tickers yet. Your personal sample impact appears when you add a company or fund."}
             </p>
           </div>
-          {mover ? <div className="@container"><TickerIntelligenceCards key={mover.code} code={mover.code} quote={watchlist.data.items[mover.code]} source={watchlist.source} /></div> : <p className="text-xs text-muted-foreground">Save a ticker to see its news and announcement summaries here.</p>}
+          {mover ? <div className="@container"><TickerIntelligenceCards key={mover.code} code={mover.code} quote={watchlist.data.items[mover.code]} source={watchlist.source} quotes={watchlist.data.items} /></div> : <p className="text-xs text-muted-foreground">Save a ticker to see its company news here.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Button

@@ -10,7 +10,7 @@ import {
   type WatchlistRange,
 } from "./watchlist-data";
 
-export type WatchlistNews = { date: string; headline: string; why: string; source?: string; url?: string };
+export type WatchlistNews = { date: string; headline: string; why: string; excerpt?: string; source?: string; url?: string };
 export type WatchlistFeedItem = {
   intelligence?: import("./ticker-intelligence").TickerIntelligence;
   name?: string;
@@ -22,6 +22,7 @@ export type WatchlistFeedItem = {
   averageVolumeShares?: number;
   history: Record<WatchlistRange, { label: string; price: number }[]>;
   news?: WatchlistNews | null;
+  newsArticles?: WatchlistNews[];
   financials?: MarketFinancials | null;
   announcements?: CompanyAnnouncement[];
   closeDate?: string;
@@ -95,6 +96,7 @@ function isFeedItem(value: unknown): value is WatchlistFeedItem {
     (item.daily === undefined || isDailyMarketBars(item.daily)) &&
     (item.news == null || (typeof item.news.date === "string" && typeof item.news.headline === "string" &&
     typeof item.news.why === "string")) &&
+    (item.newsArticles === undefined || (Array.isArray(item.newsArticles) && item.newsArticles.length <= 5 && item.newsArticles.every(n => typeof n.date === 'string' && typeof n.headline === 'string' && typeof n.why === 'string' && (n.excerpt === undefined || typeof n.excerpt === 'string')))) &&
     (item.financials == null || isFinancials(item.financials)) &&
     (item.announcements === undefined || (Array.isArray(item.announcements) && item.announcements.every(isAnnouncement)));
 }

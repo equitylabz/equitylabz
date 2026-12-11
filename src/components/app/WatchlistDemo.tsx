@@ -28,6 +28,7 @@ import { WatchlistChart } from "./WatchlistChart";
 import { WatchlistOrderDialog } from "./WatchlistOrderDialog";
 import { CompanyEvidence } from "./CompanyEvidence";
 import { BentoIcon } from "./BrandIcons";
+import { PersonalTickerNews } from './PersonalTickerNews';
 
 const FILTER_OPTIONS: { key: keyof WatchlistFilters; label: string }[] = [
   { key: "movers", label: "Biggest movers" },
@@ -105,6 +106,8 @@ export function WatchlistDemo() {
       <div className="relative mt-5"><Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><Input type="search" aria-label="Search by company, ETF, ticker, sector or keyword" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Try gold, bank, supermarket, rare earths or VAS…" className="h-14 rounded-xl border-2 bg-card pl-12 pr-12 text-base text-foreground" />{search ? <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center text-foreground"><X className="size-5" /></button> : null}</div>
       <p className="mt-3 text-xs leading-relaxed text-home-on-navy-muted">ASX 200 {feed.data.index.level.toLocaleString("en-AU")} · {feed.data.index.change >= 0 ? "+" : ""}{feed.data.index.change.toFixed(2)}%. {feed.source === "sample" ? "Labelled SAMPLE fallback: Thu 3 Dec 2026, 9,121.6, +0.61%." : feed.source === "cached" ? "Last valid saved feed; check the close date above." : "Valid payload received from the connected end-of-day feed."}</p>
     </section>
+
+    <PersonalTickerNews feed={feed.data} source={feed.source} loading={feed.loading} />
 
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Discovery filters">
       {FILTER_OPTIONS.map((option) => <Button key={option.key} type="button" variant={filters[option.key] ? "default" : "outline"} aria-pressed={filters[option.key]} onClick={() => setFilters((old) => ({ ...old, [option.key]: !old[option.key] }))} className="min-h-11">{option.label}</Button>)}
