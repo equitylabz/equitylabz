@@ -1,28 +1,20 @@
 import { useId, useState } from 'react';
 import { ArrowRight, ScanLine, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { tickerEvidence, tickerRotation, rotationDisplaySteps, sectorEvidence, rotationSignals, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
+import { rotationCandidates, rotationDisplaySteps, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
 import { QUADRANT_STYLE, quadrantIndex } from '@/lib/radar-view-data';
 import { WATCHLIST_ITEMS } from '@/lib/watchlist-data';
-import type { RadarPoint } from '@/lib/demo-radar';
 import type { WatchlistFeedItem } from '@/lib/watchlist-feed';
 
 const percent = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
 const shortDate = (date: string) => `${Number(date.slice(8,10))} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(date.slice(5,7))-1] ?? ''}`;
-type Props = { points: RadarPoint[]; peers: RadarPoint[]; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onNews: () => void;
+type Props = { candidates: ReturnType<typeof rotationCandidates>; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onNews: () => void;
   connected: boolean; quotes: Record<string, WatchlistFeedItem>; window: LensWindow; onWindowChange: (window: LensWindow) => void;
   filter: RotationFilter; onFilterChange: (filter: RotationFilter) => void };
 
-export function MomentumDistribution({ points, peers, selected, onFocus, onSelect, onNews, connected, quotes, window, onWindowChange, filter, onFilterChange }: Props) {
+export function MomentumDistribution({ candidates, selected, onFocus, onSelect, onNews, connected, quotes, window, onWindowChange, filter, onFilterChange }: Props) {
   const id = useId();
   const [inspected, setInspected] = useState<number | null>(null);
-  const candidates = points.filter(p => p.price > 0).map(point => {
-    const observations = tickerEvidence(point,connected,quotes[point.code]);
-    const steps = tickerRotation(point,connected,quotes[point.code],window);
-    const sector = sectorEvidence(point,peers,connected,quotes);
-    const signals = rotationSignals(steps,observations,sector.find(s => s.window === window)?.supported ?? false);
-    return {point,observations,steps,sector,signals};
-  }).sort((a,b) => a.point.code.localeCompare(b.point.code));
   const visible = candidates.filter(c => filter === 'all' || c.signals[filter]);
   const chosen = candidates.find(c => c.point.code === selected) ?? candidates[0];
   const ticker = chosen?.point;
@@ -46,7 +38,8 @@ export function MomentumDistribution({ points, peers, selected, onFocus, onSelec
     </header>
     <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold">Filter your research candidates</h3><span className="text-xs text-muted-foreground">{visible.length} of {candidates.length} tickers · alphabetical, not ranked</span></div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Rotation research filters">{ROTATION_FILTERS.map(([value,label]) => <Button key={value} size="sm" variant={filter === value ? 'default' : 'outline'} aria-pressed={filter === value} onClick={() => onFilterChange(value)}>{label}<span className="font-mono text-xs opacity-75">{value === 'all' ? candidates.length : candidates.filter(c => c.signals[value]).length}</span></Button>)}</div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Rotation research filters">{ROTATION_FILTERS.map(([value,label]) => <Button key={value} size="sm" variant="outline" className="rotation-research-tab" aria-pressed={filter === value} onClick={() => onFilterChange(value)}>{label}<span className="font-mono text-xs opacity-75">{value === 'all' ? candidates.length : candidates.filter(c => c.signals[value]).length}</span></Button>)}</div>
+      <p className="flex items-center gap-2 text-xs font-semibold text-tone-violet"><span className="size-3 shrink-0 rounded-full border-2 border-tone-violet" aria-hidden="true" />Purple circles on Radar mark tickers matching the selected research filter.</p>
       <p className="text-xs text-muted-foreground">{filter === 'all' ? 'Select a ticker, then examine its dated journey and sector context.' : filter === 'emerging' ? 'In Steady Uptrend now, after entering from a weaker quadrant within the last five observed closes.' : filter === 'holding' ? 'Steady Uptrend at each of the last three observed closes; lower volume does not prove sustainability.' : filter === 'sector' ? 'Ticker price is rising and more than half of at least three covered peers are rising, with a positive peer median.' : filter === 'mixed' ? 'Complete evidence, but direction or quadrant differs between 1D, 1W and 1M.' : 'Rising price with at least usual volume. Investigate the move; expansion is not necessarily a better entry.'} Dated filters use the selected {window} rolling window.</p>
       <label htmlFor={`${id}-ticker`} className="block text-xs font-semibold">Lens ticker</label>
       <select id={`${id}-ticker`} className="h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm" value={ticker?.code ?? ''} onChange={e => {onFocus(e.target.value);setInspected(null);}}>

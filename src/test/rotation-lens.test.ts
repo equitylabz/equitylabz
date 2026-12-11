@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rotationFromBars, rotationDisplaySteps, tickerRotation, sectorEvidence, rotationSignals, type RotationStep, type LensObservation } from '@/lib/conviction-lens';
+import { rotationCandidates, rotationFromBars, rotationDisplaySteps, tickerRotation, sectorEvidence, rotationSignals, type RotationStep, type LensObservation } from '@/lib/conviction-lens';
 import { radarQuote } from '@/lib/demo-radar';
 import { sampleWatchlistFeed } from '@/lib/watchlist-feed';
 import type { DailyMarketBar } from '@/lib/radar-history';
@@ -66,6 +66,13 @@ describe('Ticker rotation journey',()=>{
   });
 });
 describe('Explainable research filters',()=>{
+  it('shares the same covered candidates and existing signals for research counts and Radar circles',()=>{
+    const candidates=rotationCandidates([point,{...point,code:'EMPTY',price:0}],[],true,{BHP:quote},'1W');
+    expect(candidates.map(c=>c.point.code)).toEqual(['BHP']);
+    expect(candidates[0]?.signals.expansion).toBe(true);
+    expect(candidates[0]?.signals.sector).toBe(false);
+    expect(rotationCandidates([point],[],true,{},'1W')[0]?.signals.expansion).toBe(false);
+  });
   it('flags a recent weaker-to-steady transition only while the latest close remains steady',()=>{
     expect(rotationSignals(steps([3,2,1]),observations,false).emerging).toBe(true);
     expect(rotationSignals(steps([3,2,1,3]),observations,false).emerging).toBe(false);

@@ -11,6 +11,7 @@ type Props = {
   held?: string[];
   moving?: boolean;
   window?: RadarWindow;
+  researchMatches?: string[];
 };
 type Node = SimulationNodeDatum & {
   point: RadarPoint;
@@ -28,6 +29,7 @@ export function RadarChart({
   held = [],
   moving = true,
   window = "1D",
+  researchMatches = [],
 }: Props) {
   const id = useId().replace(/:/g, "");
   const gesture = useRef<Gesture | null>(null);
@@ -180,6 +182,7 @@ export function RadarChart({
           .map((node) => {
             const p = node.point;
             const active = p.code === selected;
+            const researchMatch = researchMatches.includes(p.code);
             const highlighted = active || p.code === hovered;
             const compact = node.r < 24;
             const pct = `${p.change >= 0 ? "+" : ""}${p.change.toFixed(1)}%`;
@@ -220,7 +223,7 @@ export function RadarChart({
                 tabIndex={0}
                 aria-label={`Inspect ${p.name}`}
                 aria-pressed={active}
-                opacity={selected && !active ? 0.25 : 1}
+                opacity={selected && !active && !researchMatch ? 0.25 : 1}
                 onPointerEnter={() => setHovered(p.code)}
                 onPointerLeave={() => setHovered((h) => (h === p.code ? null : h))}
                 onFocus={() => setHovered(p.code)}
@@ -273,6 +276,7 @@ export function RadarChart({
                 </title>
                 <g className="radar-drag-layer">
                   <g className="radar-bubble-motion">
+                    {researchMatch ? <circle r={node.r + 8} fill="none" stroke="var(--tone-violet)" strokeWidth="3" pointerEvents="none" data-research-match={p.code}><title>{`${p.code} matches the selected research filter`}</title></circle> : null}
                     {active || held.includes(p.code) ? (
                       <circle
                         r={node.r + 4}

@@ -463,3 +463,19 @@
 .deck-act-2 { --deck-accent: var(--act-amber); --deck-ink: var(--tone-amber); --deck-soft: var(--tone-amber-soft); }
 .deck-act-3 { --deck-accent: var(--act-emerald); --deck-ink: var(--tone-emerald); --deck-soft: var(--tone-emerald-soft); }
 .deck-act-4 { --deck-accent: var(--act-gold); --deck-ink: var(--tone-amber); --deck-soft: var(--tone-emerald-soft); }
+
+.rotation-research-tab {
+  background: var(--tone-violet-soft);
+  color: var(--tone-violet);
+  border-color: color-mix(in oklch, var(--tone-violet) 35%, transparent);
+}
+.rotation-research-tab:hover {
+  background: color-mix(in oklch, var(--tone-violet) 15%, var(--tone-violet-soft));
+  color: var(--tone-violet);
+}
+.rotation-research-tab[aria-pressed="true"] {
+  background: var(--tone-violet);
+  color: var(--card);
+  border-color: var(--tone-violet);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--tone-violet) 20%, transparent);
+}

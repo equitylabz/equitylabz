@@ -57,7 +57,7 @@ import {
 } from "@/lib/conviction-radar";
 import { ETF_CATEGORIES, WATCHLIST_ETFS } from "@/lib/watchlist-data";
 import { sourceLabel, averageBuyPrice } from "@/lib/portfolio";
-import { ROTATION_FILTERS, type RotationFilter } from "@/lib/conviction-lens";
+import { rotationCandidates, ROTATION_FILTERS, type RotationFilter } from "@/lib/conviction-lens";
 
 type Mode = "top40" | "holdings" | "active" | "search" | "sectors" | "compare" | "etfs";
 const sectorLabel = (sector: string) =>
@@ -155,6 +155,10 @@ export function RadarDemo() {
   const missingWindowVolume = connected && windowObservations.some(o => o && !o.windowVolume);
   const quadrantPoints = missingWindowVolume ? windowObservations.flatMap(o => o?.windowVolume ? [o.point] : []) : windowPoints;
   const points = windowPoints;
+  const rotationPeers = connected ? liveUniverse : [...viewUniverse(day), ...WATCHLIST_ETFS.flatMap(item => { const p = viewQuote(item.code,day); return p ? [p] : []; })];
+  const researchCandidates = rotationCandidates(basePoints,rotationPeers,connected,market.data.items,window === "1Y" ? "1M" : window);
+  const researchMatches = researchCandidates
+    .filter(c => rotationFilter === "all" || c.signals[rotationFilter]).map(c => c.point.code);
   const chosen = basePoints.find((p) => p.code === selected) ?? basePoints[0];
   const isInstrument = chosen ? INSTRUMENTS.some((p) => p.code === chosen.code) : false;
   const holdingPrices = Object.fromEntries(
@@ -508,6 +512,7 @@ export function RadarDemo() {
           onSelect={inspect}
           held={held}
           moving={moving}
+          researchMatches={researchMatches}
         />
       ) : (
         <section className="border-y py-8">
@@ -549,7 +554,7 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution points={basePoints} peers={connected ? liveUniverse : [...viewUniverse(day), ...WATCHLIST_ETFS.flatMap(item => { const p = viewQuote(item.code,day); return p ? [p] : []; })]} selected={chosen?.code ?? ""} onFocus={setSelected} onSelect={inspect} onNews={openNews} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
+      <MomentumDistribution candidates={researchCandidates} selected={chosen?.code ?? ""} onFocus={setSelected} onSelect={inspect} onNews={openNews} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
         point={chosen}

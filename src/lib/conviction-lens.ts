@@ -50,6 +50,16 @@ export type RotationFilter = typeof ROTATION_FILTERS[number][0];
 export type RotationStep = { date: string; change: number; volume: number; quadrant: number };
 export const ROTATION_STAGES = [3, 2, 1, 0] as const;
 
+export function rotationCandidates(points: RadarPoint[], peers: RadarPoint[], connected: boolean, quotes: Record<string, WatchlistFeedItem>, window: LensWindow) {
+  return points.filter(p => p.price > 0).map(point => {
+    const observations = tickerEvidence(point,connected,quotes[point.code]);
+    const steps = tickerRotation(point,connected,quotes[point.code],window);
+    const sector = sectorEvidence(point,peers,connected,quotes);
+    const signals = rotationSignals(steps,observations,sector.find(s => s.window === window)?.supported ?? false);
+    return {point,observations,steps,sector,signals};
+  }).sort((a,b) => a.point.code.localeCompare(b.point.code));
+}
+
 /** Display range follows the pill without shortening history used by research filters. */
 export function rotationDisplaySteps(steps: RotationStep[], window: LensWindow): RotationStep[] {
   return steps.slice(-(window === '1D' ? 1 : window === '1W' ? 5 : 21));

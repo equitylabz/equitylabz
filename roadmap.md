@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Purple research filters — all six tab counts match Radar circles in guest and signed-in views; ETFs and light/dark visuals verified.
+
 - [x] Rotation Lens time clarity — date axis follows the pill (1/5/21 closes); guest and signed-in ranges and inspection verified; research-filter history unchanged.
 
 - [ ] Teacher account setup — bernsteinosnat@gmail.com is not registered yet; once it signs up, grant teacher and admin so approvals work, then create a class and give its code to CairnsStudent_1.
