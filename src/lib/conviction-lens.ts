@@ -43,8 +43,9 @@ export function convictionGroups(points: RadarPoint[], connected: boolean, quote
 }
 
 export const ROTATION_FILTERS = [
-  ['all', 'All tickers'], ['emerging', 'Emerging uptrend'], ['holding', 'Holding its pattern'],
-  ['sector', 'Sector-supported'], ['mixed', 'Mixed evidence'], ['expansion', 'Expansion to investigate'],
+  ['emerging', 'Emerging uptrend'], ['holding', 'Holding its pattern'],
+  ['sector', 'Sector-supported'], ['expansion', 'Expansion to investigate'],
+  ['pressure', 'Under pressure'],
 ] as const;
 export type RotationFilter = typeof ROTATION_FILTERS[number][0];
 export type RotationStep = { date: string; change: number; volume: number; quadrant: number };
@@ -130,5 +131,6 @@ export function rotationSignals(steps: RotationStep[], observations: LensObserva
     sector:sectorSupported && latest !== undefined && latest.change > 0,
     mixed:complete && (new Set(directions).size > 1 || new Set(quadrants).size > 1),
     expansion:latest?.quadrant === 0,
+    pressure:latest !== undefined && latest.change < 0 && latest.volume >= 1,
   };
 }

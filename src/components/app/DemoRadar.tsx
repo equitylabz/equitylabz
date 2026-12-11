@@ -72,7 +72,7 @@ export function RadarDemo() {
   const { state, setState, ready, setTradeCode, guest } = useDemo();
   const navigate = useNavigate();
   const routeSearch = useSearch({ strict: false });
-  const rotationFilter: RotationFilter = ROTATION_FILTERS.find(([value]) => value === routeSearch.rotation)?.[0] ?? "all";
+  const rotationFilter: RotationFilter = ROTATION_FILTERS.find(([value]) => value === routeSearch.rotation)?.[0] ?? "emerging";
   const [mode, setMode] = useState<Mode>("top40");
   const [replay, setReplay] = useState<number | null>(null);
   const [selected, setSelected] = useState("");
@@ -158,7 +158,7 @@ export function RadarDemo() {
   const rotationPeers = connected ? liveUniverse : [...viewUniverse(day), ...WATCHLIST_ETFS.flatMap(item => { const p = viewQuote(item.code,day); return p ? [p] : []; })];
   const researchCandidates = rotationCandidates(basePoints,rotationPeers,connected,market.data.items,window === "1Y" ? "1M" : window);
   const researchMatches = researchCandidates
-    .filter(c => rotationFilter === "all" || c.signals[rotationFilter]).map(c => c.point.code);
+    .filter(c => c.signals[rotationFilter]).map(c => c.point.code);
   const chosen = basePoints.find((p) => p.code === selected) ?? basePoints[0];
   const isInstrument = chosen ? INSTRUMENTS.some((p) => p.code === chosen.code) : false;
   const holdingPrices = Object.fromEntries(

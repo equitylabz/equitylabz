@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Focused research filters — All tickers/Mixed evidence removed; Under pressure and purple matches verified in guest/account views; 23 focused tests passed.
+
 - [x] Purple research filters — all six tab counts match Radar circles in guest and signed-in views; ETFs and light/dark visuals verified.
 
 - [x] Rotation Lens time clarity — date axis follows the pill (1/5/21 closes); guest and signed-in ranges and inspection verified; research-filter history unchanged.

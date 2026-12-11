@@ -66,6 +66,15 @@ describe('Ticker rotation journey',()=>{
   });
 });
 describe('Explainable research filters',()=>{
+  it('marks Under pressure only for a falling price with at least usual volume and available dated evidence',()=>{
+    const observation = (change: number, volume: number) => [{date:'2026-12-10',change,volume,quadrant:3}];
+    expect(rotationSignals(observation(-2,1),observations,false).pressure).toBe(true);
+    expect(rotationSignals(observation(-2,1.4),observations,false).pressure).toBe(true);
+    expect(rotationSignals(observation(-2,0.99),observations,false).pressure).toBe(false);
+    expect(rotationSignals(observation(0,1.4),observations,false).pressure).toBe(false);
+    expect(rotationSignals(observation(2,1.4),observations,false).pressure).toBe(false);
+    expect(rotationSignals([],observations,false).pressure).toBe(false);
+  });
   it('shares the same covered candidates and existing signals for research counts and Radar circles',()=>{
     const candidates=rotationCandidates([point,{...point,code:'EMPTY',price:0}],[],true,{BHP:quote},'1W');
     expect(candidates.map(c=>c.point.code)).toEqual(['BHP']);
