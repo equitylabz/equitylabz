@@ -15,6 +15,17 @@ const quote = {...base,daily:bars,closeDate:bars.at(-1)!.date};
 const observations: LensObservation[] = ['1D','1W','1M'].map(window => ({window:window as LensObservation['window'],point:{...point,change:2,volume:0.8},participation:true}));
 const steps = (quadrants:number[]): RotationStep[] => quadrants.map((quadrant,i) => ({date:bars[i]!.date,quadrant,change:quadrant<2?2:-2,volume:quadrant===0||quadrant===3?1.2:0.8}));
 describe('Ticker rotation journey',()=>{
+  it('changes the lookback for each pill while keeping the same dated chart span when history is sufficient',()=>{
+    const journeys = (['1D','1W','1M'] as const).map(window => rotationFromBars(bars,window));
+    for (const journey of journeys) {
+      expect(journey).toHaveLength(21);
+      expect(journey[0]?.date).toBe(bars[44]?.date);
+      expect(journey.at(-1)?.date).toBe(bars[64]?.date);
+    }
+    expect(journeys[0]?.at(-1)?.change).toBeCloseTo((164/163-1)*100);
+    expect(journeys[1]?.at(-1)?.change).toBeCloseTo((164/159-1)*100);
+    expect(journeys[2]?.at(-1)?.change).toBeCloseTo((164/143-1)*100);
+  });
   it('recomputes the rolling weekly return and independent twenty-session baseline at each dated close',()=>{
     const journey = rotationFromBars(bars,'1W');
     expect(journey).toHaveLength(21);
