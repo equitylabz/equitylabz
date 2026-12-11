@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { ArrowRight, ScanLine, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { tickerEvidence, tickerRotation, sectorEvidence, rotationSignals, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
+import { tickerEvidence, tickerRotation, rotationDisplaySteps, sectorEvidence, rotationSignals, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
 import { QUADRANT_STYLE, quadrantIndex } from '@/lib/radar-view-data';
 import { WATCHLIST_ITEMS } from '@/lib/watchlist-data';
 import type { RadarPoint } from '@/lib/demo-radar';
@@ -26,16 +26,16 @@ export function MomentumDistribution({ points, peers, selected, onFocus, onSelec
   const visible = candidates.filter(c => filter === 'all' || c.signals[filter]);
   const chosen = candidates.find(c => c.point.code === selected) ?? candidates[0];
   const ticker = chosen?.point;
-  const steps = chosen?.steps ?? [];
+  const steps = rotationDisplaySteps(chosen?.steps ?? [], window);
   const inspectionIndex = Math.min(inspected ?? steps.length-1,steps.length-1);
   const step = steps[inspectionIndex];
   const etf = WATCHLIST_ITEMS.find(p => p.code === ticker?.code)?.etf;
   const context = etf ? 'ETF category' : 'Classroom sector';
-  const x = (i: number) => 155 + i*520/Math.max(steps.length-1,1);
+  const x = (i: number) => steps.length === 1 ? 415 : 155 + i*520/Math.max(steps.length-1,1);
   const y = (q: number) => 24+(3-q)*38;
   const colour = (q: number) => `var(--radar-${q === 1 ? 'drift' : QUADRANT_STYLE[q]?.key ?? 'pressure'})`;
   const sessions = window === '1D' ? 1 : window === '1W' ? 5 : 21;
-  const dateTicks = [...new Set([0, ...steps.flatMap((_, i) => i % 5 === 0 ? [i] : []), steps.length - 1])]
+  const dateTicks = steps.length <= 5 ? steps.map((_, i) => i) : [...new Set([0, ...steps.flatMap((_, i) => i % 5 === 0 ? [i] : []), steps.length - 1])]
     .filter(i => i >= 0 && (i === steps.length - 1 || steps.length - 1 - i >= 3 || i === 0));
   return <section id="rotation-lens" tabIndex={-1} aria-labelledby="rotation-title" className="scroll-mt-6 space-y-5 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6 focus-visible:outline-2 focus-visible:outline-ring">
     <header className="flex flex-wrap items-start justify-between gap-3">
@@ -60,19 +60,19 @@ export function MomentumDistribution({ points, peers, selected, onFocus, onSelec
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-xl font-bold">{ticker.code} <span className="text-sm font-normal text-muted-foreground">{ticker.name}</span></h3><p className="mt-1 text-xs text-muted-foreground">{context}: {ticker.sector} · {connected ? quotes[ticker.code]?.closeDate ?? 'Close date unavailable' : 'Sample close'}</p></div>
         <div role="group" aria-label="Rotation window" className="flex flex-wrap gap-1 rounded-xl border border-border p-1">{LENS_WINDOWS.map(w => <Button key={w} size="sm" variant={window === w ? 'default' : 'ghost'} aria-pressed={window === w} aria-label={`Focus ${w} evidence`} onClick={() => {onWindowChange(w);setInspected(null);}}>{w}<span className="text-[10px] opacity-75">{w === '1D' ? '1 session' : w === '1W' ? '5 sessions' : '21 sessions'}</span></Button>)}</div></div>
       <div className="rounded-xl border border-border bg-background/70 p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">Dated rotation journey · {window}</h4><span className="text-xs text-muted-foreground">{steps.length} observed closes · up to 21 shown</span></div>
-        <p className="mt-1 text-xs text-muted-foreground">Each dot compares the previous {sessions === 1 ? 'session' : `${sessions} trading sessions`} at that date. The pills change the lookback—not the chart’s date range. Read left to right; reversals and skipped stages are retained.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">Dated rotation journey · {window}</h4><span className="text-xs text-muted-foreground">{steps.length} observed {steps.length === 1 ? 'close' : 'closes'} · {window === '1D' ? 'latest close' : `last ${sessions} trading closes`}</span></div>
+        <p className="mt-1 text-xs text-muted-foreground">The date axis shows {window === '1D' ? 'the latest trading close (end-of-day, not intraday)' : `the last ${sessions} trading closes`}. Each dot compares the previous {sessions === 1 ? 'session' : `${sessions} trading sessions`} at that date. {window === '1D' ? 'Choose 1W or 1M to see a dated journey.' : 'Read left to right; reversals and skipped stages are retained.'}</p>
         {steps.length ? <>
           <label htmlFor={`${id}-date`} className="mt-3 block text-xs font-semibold">Inspect rotation close</label>
           <div className="mt-2 overflow-x-auto"><div className="min-w-[600px]"><svg viewBox="0 0 720 212" className="w-full" role="img" aria-label={`${ticker.code} dated ${window} quadrant rotation`}>
             {ROTATION_STAGES.map(q => <g key={q}><rect x="145" y={y(q)-13} width="550" height="26" rx="8" fill={colour(q)} opacity="0.09" /><text x="0" y={y(q)+4} fontSize="11" fontWeight="600" fill="var(--foreground)">{q === 0 ? 'High expansion' : q === 1 ? 'Steady uptrend' : q === 2 ? 'Consolidation' : 'Selling pressure'}</text></g>)}
-            {dateTicks.map(i => <g key={i} aria-hidden="true"><line x1={x(i)} x2={x(i)} y1="10" y2="168" stroke="var(--border)" strokeDasharray="3 4" /><line x1={x(i)} x2={x(i)} y1="168" y2="174" stroke="var(--muted-foreground)" /><text x={x(i)} y="189" textAnchor={i === 0 ? 'start' : i === steps.length - 1 ? 'end' : 'middle'} fontSize="11" fill="var(--foreground)">{shortDate(steps[i]!.date)}</text></g>)}
+            {dateTicks.map(i => <g key={i} aria-hidden="true"><line x1={x(i)} x2={x(i)} y1="10" y2="168" stroke="var(--border)" strokeDasharray="3 4" /><line x1={x(i)} x2={x(i)} y1="168" y2="174" stroke="var(--muted-foreground)" /><text x={x(i)} y="189" textAnchor={steps.length === 1 ? 'middle' : i === 0 ? 'start' : i === steps.length - 1 ? 'end' : 'middle'} fontSize="11" fill="var(--foreground)">{shortDate(steps[i]!.date)}</text></g>)}
             <line x1="155" x2="675" y1="168" y2="168" stroke="var(--muted-foreground)" strokeWidth="1.5" />
             <text x="415" y="207" textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">Trading closes · oldest → latest · non-trading days omitted</text>
             {step ? <line x1={x(inspectionIndex)} x2={x(inspectionIndex)} y1="10" y2="174" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="4 3" /> : null}
             <path d={steps.map((s,i) => `${i === 0 ? 'M' : 'L'}${x(i)},${y(s.quadrant)}`).join(' ')} stroke="var(--muted-foreground)" strokeWidth="2" fill="none" strokeOpacity="0.5" />
             {steps.map((s,i) => <circle key={s.date} cx={x(i)} cy={y(s.quadrant)} r={inspectionIndex === i ? 7 : 4} fill={colour(s.quadrant)} stroke="var(--card)" strokeWidth="2"><title>{`${shortDate(s.date)} · ${QUADRANT_STYLE[s.quadrant]?.name} · ${percent(s.change)} · ${s.volume.toFixed(2)}×`}</title></circle>)}
-          </svg><input id={`${id}-date`} type="range" min="0" max={steps.length-1} value={inspectionIndex} aria-valuetext={step ? `${shortDate(step.date)} · ${QUADRANT_STYLE[step.quadrant]?.name}` : 'No close'} onChange={e => setInspected(Number(e.target.value))} className="mt-2 accent-primary" style={{marginLeft:'21.53%',width:'72.22%'}} /></div></div>
+          </svg><input id={`${id}-date`} type="range" min="0" max={steps.length-1} value={inspectionIndex} disabled={steps.length === 1} aria-valuetext={step ? `${shortDate(step.date)} · ${QUADRANT_STYLE[step.quadrant]?.name}` : 'No close'} onChange={e => setInspected(Number(e.target.value))} className="mt-2 accent-primary" style={{marginLeft:'21.53%',width:'72.22%'}} /></div></div>
           {step ? <p role="status" className={`radar-${QUADRANT_STYLE[step.quadrant]?.key} mt-2 rounded-lg border border-border p-3 text-sm`}><strong className="quadrant-ink">{shortDate(step.date)} · {QUADRANT_STYLE[step.quadrant]?.name}</strong><span className="ml-2 font-mono">{percent(step.change)} · {step.volume.toFixed(2)}× volume</span></p> : null}
         </> : <p className="mt-4 rounded-lg bg-muted p-4 text-sm text-muted-foreground">Dated rotation unavailable. Matching closes and a complete 20-session volume baseline are needed; no journey is inferred from today’s quadrant.</p>}
         <p className="mt-3 text-xs text-muted-foreground">Selling pressure → consolidation → steady uptrend → expansion is a hypothesis to test—not an inevitable cycle.</p>

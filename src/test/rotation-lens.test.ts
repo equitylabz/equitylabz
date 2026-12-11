@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rotationFromBars, tickerRotation, sectorEvidence, rotationSignals, type RotationStep, type LensObservation } from '@/lib/conviction-lens';
+import { rotationFromBars, rotationDisplaySteps, tickerRotation, sectorEvidence, rotationSignals, type RotationStep, type LensObservation } from '@/lib/conviction-lens';
 import { radarQuote } from '@/lib/demo-radar';
 import { sampleWatchlistFeed } from '@/lib/watchlist-feed';
 import type { DailyMarketBar } from '@/lib/radar-history';
@@ -15,6 +15,17 @@ const quote = {...base,daily:bars,closeDate:bars.at(-1)!.date};
 const observations: LensObservation[] = ['1D','1W','1M'].map(window => ({window:window as LensObservation['window'],point:{...point,change:2,volume:0.8},participation:true}));
 const steps = (quadrants:number[]): RotationStep[] => quadrants.map((quadrant,i) => ({date:bars[i]!.date,quadrant,change:quadrant<2?2:-2,volume:quadrant===0||quadrant===3?1.2:0.8}));
 describe('Ticker rotation journey',()=>{
+  for (const [window, count] of [['1D', 1], ['1W', 5], ['1M', 21]] as const) {
+    it(`shows only the latest ${count} trading closes on the ${window} date axis`,()=>{
+      const history = rotationFromBars(bars,window);
+      const displayed = rotationDisplaySteps(history,window);
+      expect(displayed).toHaveLength(count);
+      expect(displayed[0]?.date).toBe(bars[65-count]?.date);
+      expect(displayed.at(-1)?.date).toBe(bars[64]?.date);
+      expect(history).toHaveLength(21);
+      expect(rotationDisplaySteps([],window)).toEqual([]);
+    });
+  }
   it('changes the lookback for each pill while keeping the same dated chart span when history is sufficient',()=>{
     const journeys = (['1D','1W','1M'] as const).map(window => rotationFromBars(bars,window));
     for (const journey of journeys) {

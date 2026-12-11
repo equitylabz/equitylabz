@@ -50,6 +50,11 @@ export type RotationFilter = typeof ROTATION_FILTERS[number][0];
 export type RotationStep = { date: string; change: number; volume: number; quadrant: number };
 export const ROTATION_STAGES = [3, 2, 1, 0] as const;
 
+/** Display range follows the pill without shortening history used by research filters. */
+export function rotationDisplaySteps(steps: RotationStep[], window: LensWindow): RotationStep[] {
+  return steps.slice(-(window === '1D' ? 1 : window === '1W' ? 5 : 21));
+}
+
 /** Historical quadrants use a rolling window at each dated close, not 1D→1W→1M as a timeline. */
 export function rotationFromBars(bars: DailyMarketBar[], window: LensWindow): RotationStep[] {
   const count = window === '1D' ? 1 : window === '1W' ? 5 : 21;
