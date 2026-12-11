@@ -250,15 +250,7 @@ export function DeckVisual({ slide }: { slide: DeckSlide }) {
       {slide.sources ? (
         <div className="mt-4 flex flex-wrap gap-3 text-[10px]">
           {slide.sources.map((source) => (
-            <a
-              key={source.url}
-              href={source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-deck-ink underline underline-offset-4"
-            >
-              {source.label} ↗
-            </a>
+            /(?:asx\.com|finance\.yahoo|news\.)/i.test(source.url) ? <span key={source.url} className="font-semibold text-deck-ink">{source.label} · external reading disabled</span> : <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-deck-ink underline underline-offset-4">{source.label} ↗</a>
           ))}
         </div>
       ) : null}

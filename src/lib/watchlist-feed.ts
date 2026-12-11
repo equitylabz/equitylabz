@@ -12,6 +12,7 @@ import {
 
 export type WatchlistNews = { date: string; headline: string; why: string; source?: string; url?: string };
 export type WatchlistFeedItem = {
+  intelligence?: import("./ticker-intelligence").TickerIntelligence;
   name?: string;
   daily?: DailyMarketBar[];
   price: number;

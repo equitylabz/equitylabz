@@ -9,7 +9,7 @@ export type MarketFinancials = {
   totalAssets?: number | null;
   expenseRatio?: number | null;
 };
-export type CompanyAnnouncement = { date: string; headline: string; source: string; url: string };
+export type CompanyAnnouncement = { date: string; headline: string; source: string; url: string; snippet?: string };
 export function safeMarketUrl(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   try {

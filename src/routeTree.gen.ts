@@ -24,6 +24,7 @@ import { Route as AuthenticatedRadarRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as ApiPublicCloseSimulationRouteImport } from './routes/api/public/close-simulation'
+import { Route as ApiPublicSyncTickerIntelligenceRouteImport } from './routes/api/public/sync-ticker-intelligence'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -101,6 +102,12 @@ const ApiPublicCloseSimulationRoute =
     path: '/api/public/close-simulation',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSyncTickerIntelligenceRoute =
+  ApiPublicSyncTickerIntelligenceRouteImport.update({
+    id: '/api/public/sync-ticker-intelligence',
+    path: '/api/public/sync-ticker-intelligence',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
+  '/api/public/sync-ticker-intelligence': typeof ApiPublicSyncTickerIntelligenceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -133,6 +141,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
+  '/api/public/sync-ticker-intelligence': typeof ApiPublicSyncTickerIntelligenceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -151,6 +160,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
+  '/api/public/sync-ticker-intelligence': typeof ApiPublicSyncTickerIntelligenceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watchlist'
     | '/api/public/close-simulation'
+    | '/api/public/sync-ticker-intelligence'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watchlist'
     | '/api/public/close-simulation'
+    | '/api/public/sync-ticker-intelligence'
   id:
     | '__root__'
     | '/'
@@ -202,6 +214,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/watchlist'
     | '/api/public/close-simulation'
+    | '/api/public/sync-ticker-intelligence'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -213,6 +226,7 @@ export interface RootRouteChildren {
   ForgotUsernameRoute: typeof ForgotUsernameRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicCloseSimulationRoute: typeof ApiPublicCloseSimulationRoute
+  ApiPublicSyncTickerIntelligenceRoute: typeof ApiPublicSyncTickerIntelligenceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -322,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCloseSimulationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sync-ticker-intelligence': {
+      id: '/api/public/sync-ticker-intelligence'
+      path: '/api/public/sync-ticker-intelligence'
+      fullPath: '/api/public/sync-ticker-intelligence'
+      preLoaderRoute: typeof ApiPublicSyncTickerIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -357,6 +378,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotUsernameRoute: ForgotUsernameRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicCloseSimulationRoute: ApiPublicCloseSimulationRoute,
+  ApiPublicSyncTickerIntelligenceRoute: ApiPublicSyncTickerIntelligenceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -32,6 +32,7 @@ import {
   SAMPLE_MACRO,
   feedMoverQuotes,
 } from "@/lib/market-feed";
+import { TickerIntelligenceCards } from "@/components/app/TickerIntelligenceCards";
 import { PortfolioAlerts } from "@/components/app/PortfolioAlerts";
 import { useDemo } from "@/components/app/DemoProvider";
 import { BentoIcon, type BentoKind } from "@/components/app/BrandIcons";
@@ -199,6 +200,7 @@ function Home() {
       <div id="market-pulse" ref={pulseRef} hidden={!pulseOpen} className="scroll-mt-4">
         {ready ? (
           <PulsePanel
+            intelligence={evidence.loading ? <p className="text-sm">Loading supplied company news…</p> : <div className="@container space-y-4 text-foreground"><h3 className="font-bold text-home-on-navy">Company news & disclosures · read inside Equitylabz</h3>{(watch.length ? watch : Object.keys(evidence.data.items).filter(code => evidence.data.items[code]?.news)).filter(code => evidence.data.items[code]).sort((a,b) => Math.abs(evidence.data.items[b]?.change ?? 0)-Math.abs(evidence.data.items[a]?.change ?? 0)).slice(0,3).map(code => <TickerIntelligenceCards key={code} code={code} quote={evidence.data.items[code]} source={evidence.source} />)}</div>}
             pulse={pulse.data}
             live={pulse.source === "live"}
             label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
@@ -488,7 +490,7 @@ function SectorRows({ label, lines }: { label: string; lines: { name: string; ch
   );
 }
 
-function PulsePanel({ pulse, live, label, read, onRead }: { pulse: ReturnType<typeof samplePulse>; live: boolean; label: string; read: boolean; onRead: () => void }) {
+function PulsePanel({ pulse, live, label, read, onRead, intelligence }: { intelligence: ReactNode; pulse: ReturnType<typeof samplePulse>; live: boolean; label: string; read: boolean; onRead: () => void }) {
   const box = "rounded-xl bg-home-navy-2 p-4";
   return (
     <section aria-labelledby="pulse-title" className="home-fade-in rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
@@ -509,6 +511,7 @@ function PulsePanel({ pulse, live, label, read, onRead }: { pulse: ReturnType<ty
         </div>
         <div className={box}><h3 className="font-bold text-home-amber">4 · The Wider Screen</h3><p className="mt-1 text-sm">{pulse.wider}</p></div>
       </div>
+      <div className="mt-4">{intelligence}</div>
       <div className="mt-4 rounded-xl border border-home-on-navy/20 p-4">
         <h3 className="font-bold">Teacher walk-through — 2 to 3 minutes, before the simulation starts</h3>
         <ol className="mt-2 space-y-2 text-sm">

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] In-app ticker intelligence — expandable cards verified across Radar, Watchlist, Portfolio and Dashboard Pulse, laptop/phone/dark views; 59 supplied stories cached, repeat sync generated zero; no verified announcements supplied.
+- [ ] Publish in-app ticker intelligence — publish before the new hourly summary schedule can reach its new handler; n8n continues supplying its existing nightly headlines, not newly fetched hourly stories.
+
 - [x] Focused research filters — All tickers/Mixed evidence removed; Under pressure and purple matches verified in guest/account views; 23 focused tests passed.
 
 - [x] Purple research filters — all six tab counts match Radar circles in guest and signed-in views; ETFs and light/dark visuals verified.

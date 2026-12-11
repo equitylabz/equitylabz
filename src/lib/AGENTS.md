@@ -19,3 +19,8 @@
 - Keep alert selection and completion checks in portfolio-health; only supplied covered quotes and recent dated HTTPS stories generate connected alerts. Why: both entry points must show the same event without inferred causes or fictional macro news.
 - Health-check awards use health:YYYY-MM-DD in the shared XP ledger through submit_portfolio_health_check, with server-verified market-close eligibility and one immutable submission per owner/date. Why: retries and multiple events cannot multiply rewards or change account portfolios.
 - Health submission verifies the current protected feed in portfolio-health.functions before the service-only save RPC; cached historical reviews retain the owner-recorded-close RPC path. Why: a delayed chart record must not block a genuine morning review or let clients invent reward dates.
+
+## In-app ticker intelligence
+- TickerIntelligenceCards is the shared news/announcement reader across Radar, Watchlist, Morning Pulse and Portfolio; sources and dates are static text. Why: students do not need outbound news or ASX navigation.
+- ticker-intelligence owns source-only fallbacks and validation; missing releases stay unavailable, and press coverage never becomes an official ASX announcement. Why: summarisation must not invent facts or coverage.
+- A verified hourly sync claims changed source fingerprints in ticker_intelligence_cache before streaming Gateway inference; student reads only attach matching cached summaries. Permanent credit/policy failures pause ticker_intelligence_control. Why: one shared generation per changed story, bounded storage, no repeated click costs or unsafe retries.

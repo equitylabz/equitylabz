@@ -8,6 +8,7 @@ import { termForDate } from "@/lib/economic-terms";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { isPulseFeed, samplePulse } from "@/lib/market-feed";
 import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { TickerIntelligenceCards } from "./TickerIntelligenceCards";
 import { sourceLabel } from "@/lib/portfolio";
 
 export function MorningPulse() {
@@ -75,6 +76,7 @@ export function MorningPulse() {
                 : "No saved tickers yet. Your personal sample impact appears when you add a company or fund."}
             </p>
           </div>
+          {mover ? <div className="@container"><TickerIntelligenceCards key={mover.code} code={mover.code} quote={watchlist.data.items[mover.code]} source={watchlist.source} /></div> : <p className="text-xs text-muted-foreground">Save a ticker to see its news and announcement summaries here.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Button

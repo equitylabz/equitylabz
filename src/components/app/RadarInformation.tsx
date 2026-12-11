@@ -6,7 +6,6 @@ import {
   GitCompareArrows,
   Plus,
   Newspaper,
-  ExternalLink,
   ScanLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -76,7 +75,6 @@ export function RadarInformation(props: Props) {
   const preview = props.holdingValues
     ? guardrailPreview(p.code, instrument?.etf ?? false, props.holdingValues, props.cash)
     : undefined;
-  const newsQuery = encodeURIComponent(`"${p.name}" ASX ${p.code}`);
   const alternatives = props.comparisonPoints.filter((point) => point.code !== p.code && point.price > 0);
   const comparison = alternatives.find((point) => point.code === comparisonCode) ?? alternatives[0];
   const charted = comparing ? comparison : undefined;
@@ -215,6 +213,7 @@ export function RadarInformation(props: Props) {
             <p className="text-xs text-muted-foreground">Price and volume describe activity, not which company to buy.</p>
           </section>
         ) : null}
+
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 sm:grid-cols-4">
           {[
             ["Closing price", p.price > 0 ? money(p.price) : "Basket average"],
@@ -283,6 +282,9 @@ export function RadarInformation(props: Props) {
             </div>
           ) : null}
         </dl>
+        <div ref={newsRef} tabIndex={-1} role="region" aria-label={`${p.code} company news`} className="@container scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+          <CompanyEvidence key={p.code} code={p.code} quote={props.quote} source={props.source} />
+        </div>
         <section className="space-y-2 border-l-2 border-primary bg-secondary p-3">
           <h3 className="font-bold">What if you added $1,000?</h3>
           {preview ? (
@@ -346,48 +348,7 @@ export function RadarInformation(props: Props) {
             session · excludes fees and realised returns
           </p>
         )}
-        <div ref={newsRef} tabIndex={-1} role="region" aria-label={`${p.code} company news`} className="scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
-        {props.source !== "sample" ? (
-          <CompanyEvidence code={p.code} quote={props.quote} source={props.source} />
-        ) : (
-          <section className="space-y-3 border-t pt-4">
-            <h3 className="flex items-center gap-2 font-bold">
-              <Newspaper className="size-4 quadrant-ink" />
-              News & company disclosures
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              No news feed is connected. These links search real, current sources; they do not
-              explain or validate this fictional close.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline">
-                <a
-                  href={`https://news.google.com/search?q=${newsQuery}&hl=en-AU&gl=AU&ceid=AU%3Aen`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {p.code} related news
-                  <ExternalLink />
-                </a>
-              </Button>
-              <Button asChild variant="ghost">
-                <a
-                  href={`https://www.google.com/search?q=${encodeURIComponent(`site:asx.com.au ${p.code} ${p.name} announcements`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ASX announcements
-                  <ExternalLink />
-                </a>
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Check the publication date, source and company identity. A headline is not a reason to
-              trade.
-            </p>
-          </section>
-        )}
-        </div>
+
       </DialogContent>
     </Dialog>
   );

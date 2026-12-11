@@ -16,7 +16,7 @@ import {
 } from "@/lib/portfolio-health";
 import { money, sourceLabel, type PortfolioFeed, type FeedSource } from "@/lib/portfolio";
 import type { WatchlistFeed } from "@/lib/watchlist-feed";
-import { safeMarketUrl } from "@/lib/market-evidence";
+import { TickerIntelligenceCards } from "./TickerIntelligenceCards";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -153,22 +153,9 @@ export function PortfolioHealthCheck({
               </p>
             ) : null}
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{selected.detail}</p>
-            {selected.url ? (
-              <a
-                className="mt-2 inline-block text-sm font-semibold underline"
-                href={safeMarketUrl(selected.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Read dated source · {selected.published}
-              </a>
-            ) : (
-              <p className="mt-2 text-xs text-muted-foreground">
-                {selected.kind === "movement"
-                  ? "No cause is inferred from the price move. Review the news events or explain the evidence gap."
-                  : "No dated market story is asserted for this review."}
-              </p>
-            )}
+            <p className="mt-2 font-mono text-xs text-muted-foreground">Source: {selected.kind === 'news' && selected.code ? news.items[selected.code]?.news?.source || 'Source not supplied' : 'Closing-price observation'} · {selected.published || feed.closeDate}</p>
+            {selected.code ? <div className="@container mt-3"><TickerIntelligenceCards key={selected.code} code={selected.code} quote={news.items[selected.code]} source={newsSource} /></div> : <p className="mt-2 text-xs text-muted-foreground">No cause is inferred from price movements; investigate supplied evidence and its gaps.</p>}
+
           </div>
           {saved ? (
             <section className="mt-4 rounded-xl border p-4" aria-label="Saved health reflection">

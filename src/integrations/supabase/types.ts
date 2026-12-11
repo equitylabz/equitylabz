@@ -278,6 +278,50 @@ export type Database = {
         }
         Relationships: []
       }
+      ticker_intelligence_cache: {
+        Row: {
+          fingerprint: string
+          intelligence: NonNullable<Json>
+          status: string
+          ticker: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          intelligence?: NonNullable<Json>
+          status?: string
+          ticker: string
+          updated_at?: string
+        }
+        Update: {
+          fingerprint?: string
+          intelligence?: NonNullable<Json>
+          status?: string
+          ticker?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ticker_intelligence_control: {
+        Row: {
+          id: boolean
+          paused: boolean
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          paused?: boolean
+          reason?: string | null
+        }
+        Update: {
+          id?: boolean
+          paused?: boolean
+          reason?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -332,6 +376,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_ticker_intelligence: {
+        Args: { p_fingerprint: string; p_intelligence: Json; p_ticker: string }
+        Returns: boolean
+      }
       claim_xp: { Args: { _keys: string[] }; Returns: number }
       endorse_portfolio_defense: {
         Args: { _endorsed: boolean; _student: string }

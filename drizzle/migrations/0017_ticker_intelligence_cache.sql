@@ -1,0 +1,12 @@
+CREATE TABLE public.ticker_intelligence_cache (ticker text PRIMARY KEY, fingerprint text NOT NULL, intelligence jsonb NOT NULL DEFAULT '{}'::jsonb, status text NOT NULL DEFAULT 'processing' CHECK (status IN ('processing','ready','fallback','blocked')), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.ticker_intelligence_cache TO authenticated;
+GRANT ALL ON public.ticker_intelligence_cache TO service_role;
+ALTER TABLE public.ticker_intelligence_cache ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Signed in learners read ticker summaries" ON public.ticker_intelligence_cache FOR SELECT TO authenticated USING (true);
+CREATE TABLE public.ticker_intelligence_control (id boolean PRIMARY KEY DEFAULT true CHECK(id), paused boolean NOT NULL DEFAULT false, reason text);
+GRANT ALL ON public.ticker_intelligence_control TO service_role;
+ALTER TABLE public.ticker_intelligence_control ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.ticker_intelligence_control(id) VALUES(true);
+CREATE FUNCTION public.claim_ticker_intelligence(p_ticker text, p_fingerprint text, p_intelligence jsonb) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE claimed text; BEGIN INSERT INTO public.ticker_intelligence_cache(ticker,fingerprint,intelligence,status) VALUES(p_ticker,p_fingerprint,p_intelligence,'processing') ON CONFLICT(ticker) DO UPDATE SET fingerprint=EXCLUDED.fingerprint,intelligence=EXCLUDED.intelligence,status='processing',updated_at=now() WHERE ticker_intelligence_cache.fingerprint<>EXCLUDED.fingerprint RETURNING ticker INTO claimed; RETURN claimed IS NOT NULL; END; $$;
+REVOKE ALL ON FUNCTION public.claim_ticker_intelligence(text,text,jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_ticker_intelligence(text,text,jsonb) TO service_role;

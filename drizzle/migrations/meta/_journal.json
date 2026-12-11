@@ -120,6 +120,13 @@
       "when": 1796888952467,
       "tag": "0016_retain_radar_price_volume_history",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796965829292,
+      "tag": "0017_ticker_intelligence_cache",
+      "breakpoints": true
     }
   ]
 }

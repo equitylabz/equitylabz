@@ -25,5 +25,7 @@ export const readMarketFeed = createServerFn({ method: "POST" })
     const feed: unknown = JSON.parse(text);
     if (!isWatchlistFeed(feed)) return text;
     const { attachRetainedRadarHistory } = await import("./radar-history.server");
-    return JSON.stringify(await attachRetainedRadarHistory(feed, context.supabase));
+    const enriched = await attachRetainedRadarHistory(feed, context.supabase);
+    const { attachTickerIntelligence } = await import("./ticker-intelligence.server");
+    return JSON.stringify(await attachTickerIntelligence(enriched, context.supabase));
   });

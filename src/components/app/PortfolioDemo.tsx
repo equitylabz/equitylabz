@@ -596,7 +596,7 @@ export function PortfolioDemo() {
       <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
-      {Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).length ? <section className="space-y-4"><h2 className="text-xl font-bold">Evidence for your holdings</h2>{Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).map(([code]) => <CompanyEvidence key={code} code={code} quote={evidence.data.items[code]} source={evidence.data.items[code] ? evidence.source : "sample"} />)}</section> : null}
+      {Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).length ? <section className="space-y-4"><h2 className="text-xl font-bold">Evidence for your holdings</h2>{Object.entries(displayState.holdings).filter(([, shares]) => shares > 0).map(([code]) => <CompanyEvidence key={code} code={code} quote={evidence.data.items[code]} source={evidence.source} />)}</section> : null}
       {mode === "mine" ? (
         <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
       ) : (
