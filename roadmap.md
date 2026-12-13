@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Replacement ticker-intelligence workflow — owner selected the proposed one-row-per-ticker n8n pipeline to replace the current Yahoo summary pipeline; Google News RSS and ASX announcement licensing are not yet obtained, so choose permitted substantive article/document sources and resolve branch joining, schema migration and safe cutover before building or deactivating the existing feed.
 - [x] Compact company intelligence reader — ticker open/close, two relevance-first articles, ten-sentence display maximum and thesis exercise removal verified in account Watchlist, Portfolio and ticker card; phone/dark checks and 246 tests passed.
 - [ ] Full Yahoo article access — requires verified permitted article text; keep headline/excerpt coverage honest, no unapproved scraping.
 
