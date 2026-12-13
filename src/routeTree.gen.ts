@@ -24,6 +24,7 @@ import { Route as AuthenticatedRadarRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as ApiPublicCloseSimulationRouteImport } from './routes/api/public/close-simulation'
+import { Route as ApiPublicSyncCompanyProfileRouteImport } from './routes/api/public/sync-company-profile'
 import { Route as ApiPublicSyncTickerIntelligenceRouteImport } from './routes/api/public/sync-ticker-intelligence'
 
 const IndexRoute = IndexRouteImport.update({
@@ -102,6 +103,12 @@ const ApiPublicCloseSimulationRoute =
     path: '/api/public/close-simulation',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSyncCompanyProfileRoute =
+  ApiPublicSyncCompanyProfileRouteImport.update({
+    id: '/api/public/sync-company-profile',
+    path: '/api/public/sync-company-profile',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSyncTickerIntelligenceRoute =
   ApiPublicSyncTickerIntelligenceRouteImport.update({
     id: '/api/public/sync-ticker-intelligence',
@@ -124,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
+  '/api/public/sync-company-profile': typeof ApiPublicSyncCompanyProfileRoute
   '/api/public/sync-ticker-intelligence': typeof ApiPublicSyncTickerIntelligenceRoute
 }
 export interface FileRoutesByTo {
@@ -141,6 +149,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
+  '/api/public/sync-company-profile': typeof ApiPublicSyncCompanyProfileRoute
   '/api/public/sync-ticker-intelligence': typeof ApiPublicSyncTickerIntelligenceRoute
 }
 export interface FileRoutesById {
@@ -160,6 +169,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
+  '/api/public/sync-company-profile': typeof ApiPublicSyncCompanyProfileRoute
   '/api/public/sync-ticker-intelligence': typeof ApiPublicSyncTickerIntelligenceRoute
 }
 export interface FileRouteTypes {
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watchlist'
     | '/api/public/close-simulation'
+    | '/api/public/sync-company-profile'
     | '/api/public/sync-ticker-intelligence'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watchlist'
     | '/api/public/close-simulation'
+    | '/api/public/sync-company-profile'
     | '/api/public/sync-ticker-intelligence'
   id:
     | '__root__'
@@ -214,6 +226,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/watchlist'
     | '/api/public/close-simulation'
+    | '/api/public/sync-company-profile'
     | '/api/public/sync-ticker-intelligence'
   fileRoutesById: FileRoutesById
 }
@@ -226,6 +239,7 @@ export interface RootRouteChildren {
   ForgotUsernameRoute: typeof ForgotUsernameRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicCloseSimulationRoute: typeof ApiPublicCloseSimulationRoute
+  ApiPublicSyncCompanyProfileRoute: typeof ApiPublicSyncCompanyProfileRoute
   ApiPublicSyncTickerIntelligenceRoute: typeof ApiPublicSyncTickerIntelligenceRoute
 }
 
@@ -336,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCloseSimulationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sync-company-profile': {
+      id: '/api/public/sync-company-profile'
+      path: '/api/public/sync-company-profile'
+      fullPath: '/api/public/sync-company-profile'
+      preLoaderRoute: typeof ApiPublicSyncCompanyProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sync-ticker-intelligence': {
       id: '/api/public/sync-ticker-intelligence'
       path: '/api/public/sync-ticker-intelligence'
@@ -378,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotUsernameRoute: ForgotUsernameRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicCloseSimulationRoute: ApiPublicCloseSimulationRoute,
+  ApiPublicSyncCompanyProfileRoute: ApiPublicSyncCompanyProfileRoute,
   ApiPublicSyncTickerIntelligenceRoute: ApiPublicSyncTickerIntelligenceRoute,
 }
 export const routeTree = rootRouteImport
