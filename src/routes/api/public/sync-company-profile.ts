@@ -21,14 +21,25 @@ function validSecret(given: string | null, expected: string | undefined) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+// n8n AI nodes wrap results in { output } or { data }, sometimes as a JSON string or a one-item array.
+function unwrap(body: unknown): unknown {
+  let v: unknown = Array.isArray(body) ? body[0] : body;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    if (o['output'] !== undefined) v = o['output']; else if (o['data'] !== undefined) v = o['data'];
+  }
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch { return null; } }
+  return Array.isArray(v) ? v[0] : v;
+}
+
 export const Route = createFileRoute('/api/public/sync-company-profile')({ server: { handlers: { POST: async ({ request }) => {
   if (!validSecret(request.headers.get('x-sync-secret'), process.env['N8N_SYNC_SECRET']))
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
-  const parsed = Profile.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: 'Invalid company profile.', issues: parsed.error.issues.map(i => i.path.join('.')) }, { status: 400 });
+  const parsed = Profile.safeParse(unwrap(await request.json().catch(() => null)));
+  if (!parsed.success) return Response.json({ success: false, error: 'Invalid company profile.', issues: parsed.error.issues.map(i => i.path.join('.')) }, { status: 400 });
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const row = { ...parsed.data, updated_at: new Date().toISOString() };
   const { error } = await supabaseAdmin.from('company_profiles').upsert(row as never, { onConflict: 'ticker' });
-  if (error) { console.error('company profile upsert failed', error.message); return Response.json({ error: 'Profile could not be saved.' }, { status: 500 }); }
+  if (error) { console.error('company profile upsert failed', error.message); return Response.json({ success: false, error: error.message }, { status: 400 }); }
   return Response.json({ success: true, ticker: row.ticker });
 } } } });
