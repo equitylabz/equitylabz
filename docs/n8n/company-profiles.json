@@ -1,0 +1,536 @@
+{
+  "id": "uuQ7rbRfrcRthg6R",
+  "name": "ASX Company Profiles – End of Trade",
+  "description": null,
+  "active": true,
+  "activeVersionId": "2b78a373-ce3b-4f0e-b868-922a02239ab1",
+  "createdAt": "2026-12-13T02:46:58.051Z",
+  "updatedAt": "2026-12-13T04:49:36.209Z",
+  "isArchived": false,
+  "versionId": "2b78a373-ce3b-4f0e-b868-922a02239ab1",
+  "versionCounter": 7,
+  "sourceWorkflowId": null,
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "id": "a536e5fa-efd4-43fd-b1e5-9468a2ad4a20",
+      "name": "Weekdays 5:15 PM Sydney",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 17 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e6778949-8128-47d1-8113-254686e09d60",
+      "name": "Ticker Universe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Complete Equitylabz Watchlist universe; current portfolio holdings are included.\n// Trading eligibility comes from this same Watchlist catalogue, so future holdings are covered.\nconst tickers = [\n  {\"ticker\": \"BHP\", \"company_name\": \"BHP Group Limited\", \"wiki_title\": \"BHP\", \"is_etf\": false, \"franking_pct\": \"100%\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"A global miner producing iron ore, copper and other resources.\", \"catalogue_keywords\": \"mining iron ore copper nickel potash resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"RIO\", \"company_name\": \"Rio Tinto Limited\", \"wiki_title\": \"Rio_Tinto_(corporation)\", \"is_etf\": false, \"franking_pct\": \"100%\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"A global miner with iron ore, aluminium and copper operations.\", \"catalogue_keywords\": \"mining iron ore aluminium copper resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"FMG\", \"company_name\": \"Fortescue\", \"wiki_title\": \"Fortescue\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"An iron-ore producer also investigating green-energy projects.\", \"catalogue_keywords\": \"mining iron ore green hydrogen resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"NST\", \"company_name\": \"Northern Star Resources\", \"wiki_title\": \"Northern_Star_Resources\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"A gold miner with operations in Australia and North America.\", \"catalogue_keywords\": \"gold mining resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"S32\", \"company_name\": \"South32\", \"wiki_title\": \"South32\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"A diversified producer of aluminium, alumina and other metals.\", \"catalogue_keywords\": \"mining aluminium alumina manganese resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"MIN\", \"company_name\": \"Mineral Resources\", \"wiki_title\": \"Mineral_Resources\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"A mining-services and lithium and iron-ore business.\", \"catalogue_keywords\": \"mining lithium iron ore services resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"EVN\", \"company_name\": \"Evolution Mining\", \"wiki_title\": \"Evolution_Mining\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"An Australian gold-mining company with several operating mines.\", \"catalogue_keywords\": \"gold mining resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"LYC\", \"company_name\": \"Lynas Rare Earths\", \"wiki_title\": \"Lynas_Rare_Earths\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Materials\", \"catalogue_description\": \"A producer of rare-earth materials used in magnets and technology.\", \"catalogue_keywords\": \"rare earths mining neodymium praseodymium resources\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"CBA\", \"company_name\": \"Commonwealth Bank of Australia\", \"wiki_title\": \"Commonwealth_Bank\", \"is_etf\": false, \"franking_pct\": \"100%\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"Australia's largest retail bank, providing accounts, loans and payments.\", \"catalogue_keywords\": \"bank banking mortgage lending deposits financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"NAB\", \"company_name\": \"National Australia Bank\", \"wiki_title\": \"National_Australia_Bank\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"A bank serving personal, business and institutional customers.\", \"catalogue_keywords\": \"bank banking business lending deposits financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"WBC\", \"company_name\": \"Westpac\", \"wiki_title\": \"Westpac\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"A major bank providing consumer and business financial services.\", \"catalogue_keywords\": \"bank banking mortgage lending deposits financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"ANZ\", \"company_name\": \"ANZ Group\", \"wiki_title\": \"ANZ_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"A banking group serving retail, business and institutional customers.\", \"catalogue_keywords\": \"bank banking mortgage lending deposits financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"MQG\", \"company_name\": \"Macquarie Group\", \"wiki_title\": \"Macquarie_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"A financial group with asset management, banking and infrastructure activities.\", \"catalogue_keywords\": \"bank investment asset management infrastructure financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"QBE\", \"company_name\": \"QBE Insurance\", \"wiki_title\": \"QBE_Insurance\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"An international general insurance and reinsurance business.\", \"catalogue_keywords\": \"insurance underwriting premiums financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"SUN\", \"company_name\": \"Suncorp\", \"wiki_title\": \"Suncorp\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"A general insurer behind several Australian and New Zealand brands.\", \"catalogue_keywords\": \"insurance underwriting premiums financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"IAG\", \"company_name\": \"Insurance Australia Group\", \"wiki_title\": \"Insurance_Australia_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Financials\", \"catalogue_description\": \"A general insurer providing motor, home and business cover.\", \"catalogue_keywords\": \"insurance underwriting premiums financial\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"CSL\", \"company_name\": \"CSL Limited\", \"wiki_title\": \"CSL_Limited\", \"is_etf\": false, \"franking_pct\": \"0%\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A biotechnology business developing plasma and other therapies.\", \"catalogue_keywords\": \"biotechnology plasma vaccines health medicine\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"COH\", \"company_name\": \"Cochlear\", \"wiki_title\": \"Cochlear\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A company making implantable hearing devices and related services.\", \"catalogue_keywords\": \"hearing implants medical devices health\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"RMD\", \"company_name\": \"ResMed\", \"wiki_title\": \"ResMed\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A maker of sleep-apnoea and respiratory-care devices and software.\", \"catalogue_keywords\": \"sleep apnoea respiratory medical devices health\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"SHL\", \"company_name\": \"Sonic Healthcare\", \"wiki_title\": \"Sonic_Healthcare\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A provider of pathology, laboratory and imaging services.\", \"catalogue_keywords\": \"pathology laboratory imaging health services\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"RHC\", \"company_name\": \"Ramsay Health Care\", \"wiki_title\": \"Ramsay_Health_Care\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"An operator of private hospitals and other health services.\", \"catalogue_keywords\": \"hospitals surgery health services\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"PME\", \"company_name\": \"Pro Medicus\", \"wiki_title\": \"Pro_Medicus\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A developer of medical-imaging software used by health providers.\", \"catalogue_keywords\": \"medical imaging software radiology health technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"TLX\", \"company_name\": \"Telix Pharmaceuticals\", \"wiki_title\": \"Telix_Pharmaceuticals\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A biotechnology company developing targeted imaging and therapeutic products.\", \"catalogue_keywords\": \"biotechnology radiopharmaceutical cancer imaging health\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"NEU\", \"company_name\": \"Neuren Pharmaceuticals\", \"wiki_title\": \"Neuren_Pharmaceuticals\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Health Care\", \"catalogue_description\": \"A biotechnology company developing treatments for neurological conditions.\", \"catalogue_keywords\": \"biotechnology neurological medicine health\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"WDS\", \"company_name\": \"Woodside Energy\", \"wiki_title\": \"Woodside_Energy\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"An energy producer with oil and liquefied natural gas operations.\", \"catalogue_keywords\": \"oil lng gas petroleum energy\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"STO\", \"company_name\": \"Santos\", \"wiki_title\": \"Santos\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"An oil and gas producer with operations in Australia and Asia.\", \"catalogue_keywords\": \"oil lng gas petroleum energy\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"WHC\", \"company_name\": \"Whitehaven Coal\", \"wiki_title\": \"Whitehaven_Coal\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"A coal producer supplying export and domestic markets.\", \"catalogue_keywords\": \"coal mining energy exports\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"YAL\", \"company_name\": \"Yancoal Australia\", \"wiki_title\": \"Yancoal_Australia\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"A coal producer with mines in Australia.\", \"catalogue_keywords\": \"coal mining energy exports\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"AMP\", \"company_name\": \"Ampol\", \"wiki_title\": \"Ampol\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"A fuel refiner, distributor and retailer across Australia and New Zealand.\", \"catalogue_keywords\": \"petrol fuel refining service stations energy\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"VEA\", \"company_name\": \"Viva Energy Group\", \"wiki_title\": \"Viva_Energy_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"A fuel supplier and convenience retailer operating service stations.\", \"catalogue_keywords\": \"petrol fuel refining service stations energy\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"KAR\", \"company_name\": \"Karoon Energy\", \"wiki_title\": \"Karoon_Energy\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"An oil producer with operations in South America and the United States.\", \"catalogue_keywords\": \"oil petroleum production energy\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"BPT\", \"company_name\": \"Beach Energy\", \"wiki_title\": \"Beach_Energy\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Energy\", \"catalogue_description\": \"An Australian oil and gas exploration and production business.\", \"catalogue_keywords\": \"oil gas exploration production energy\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"XRO\", \"company_name\": \"Xero Limited\", \"wiki_title\": \"Xero\", \"is_etf\": false, \"franking_pct\": \"0%\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"A provider of cloud accounting software for small businesses and advisers.\", \"catalogue_keywords\": \"software cloud accounting small business technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"WTC\", \"company_name\": \"WiseTech Global\", \"wiki_title\": \"WiseTech_Global\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"A developer of logistics and supply-chain software.\", \"catalogue_keywords\": \"software logistics supply chain technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"CPU\", \"company_name\": \"Computershare\", \"wiki_title\": \"Computershare\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"A provider of share-registry, employee-plan and financial administration services.\", \"catalogue_keywords\": \"share registry administration financial technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"TNE\", \"company_name\": \"TechnologyOne\", \"wiki_title\": \"TechnologyOne\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"A developer of enterprise software for organisations and government.\", \"catalogue_keywords\": \"software enterprise government technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"NXT\", \"company_name\": \"NEXTDC\", \"wiki_title\": \"NEXTDC\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"An operator of data centres used by organisations and cloud providers.\", \"catalogue_keywords\": \"data centres cloud infrastructure technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"CAR\", \"company_name\": \"CAR Group\", \"wiki_title\": \"CAR_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"An operator of online automotive marketplaces.\", \"catalogue_keywords\": \"online cars marketplace technology advertising\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"MP1\", \"company_name\": \"Megaport\", \"wiki_title\": \"Megaport\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"A provider of software-defined network connections between data centres and clouds.\", \"catalogue_keywords\": \"network cloud data centres technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"APX\", \"company_name\": \"Appen\", \"wiki_title\": \"Appen\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Information Technology\", \"catalogue_description\": \"A provider of data services used to train and evaluate artificial intelligence.\", \"catalogue_keywords\": \"artificial intelligence data training technology\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"WES\", \"company_name\": \"Wesfarmers Limited\", \"wiki_title\": \"Wesfarmers\", \"is_etf\": false, \"franking_pct\": \"100%\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A group owning Bunnings, Kmart and other retail and industrial businesses.\", \"catalogue_keywords\": \"retail bunnings kmart hardware shopping consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"ALL\", \"company_name\": \"Aristocrat Leisure\", \"wiki_title\": \"Aristocrat_Leisure\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A developer of gaming machines and digital games.\", \"catalogue_keywords\": \"games gaming entertainment consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"JBH\", \"company_name\": \"JB Hi-Fi\", \"wiki_title\": \"JB_Hi-Fi\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A retailer of consumer electronics, appliances and entertainment products.\", \"catalogue_keywords\": \"retail electronics appliances shopping consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"HVN\", \"company_name\": \"Harvey Norman\", \"wiki_title\": \"Harvey_Norman\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A retailer and franchisor selling furniture, bedding and electronics.\", \"catalogue_keywords\": \"retail furniture electronics shopping consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"ARB\", \"company_name\": \"ARB Corporation\", \"wiki_title\": \"ARB_Corporation\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A designer and distributor of four-wheel-drive accessories.\", \"catalogue_keywords\": \"4wd accessories automotive retail consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"BAP\", \"company_name\": \"Bapcor\", \"wiki_title\": \"Bapcor\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A distributor of automotive parts and workshop equipment.\", \"catalogue_keywords\": \"automotive car parts retail trade consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"DMP\", \"company_name\": \"Domino's Pizza Enterprises\", \"wiki_title\": \"Domino's_Pizza_Enterprises\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"A pizza franchise operator across Australia and international markets.\", \"catalogue_keywords\": \"pizza restaurants franchise food consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"PMV\", \"company_name\": \"Premier Investments\", \"wiki_title\": \"Premier_Investments\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Discretionary\", \"catalogue_description\": \"An investment company with retail brands and other holdings.\", \"catalogue_keywords\": \"retail fashion investment shopping consumer\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"WOW\", \"company_name\": \"Woolworths Group Limited\", \"wiki_title\": \"Woolworths_Group\", \"is_etf\": false, \"franking_pct\": \"100%\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A supermarket group selling food and everyday household goods.\", \"catalogue_keywords\": \"supermarket grocery food retail staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"COL\", \"company_name\": \"Coles Group\", \"wiki_title\": \"Coles_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A supermarket and liquor retailer serving Australian households.\", \"catalogue_keywords\": \"supermarket grocery food retail staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"TWE\", \"company_name\": \"Treasury Wine Estates\", \"wiki_title\": \"Treasury_Wine_Estates\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A wine producer and distributor with Australian and international brands.\", \"catalogue_keywords\": \"wine drinks alcohol consumer staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"EDV\", \"company_name\": \"Endeavour Group\", \"wiki_title\": \"Endeavour_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"An operator of liquor stores and hotels.\", \"catalogue_keywords\": \"liquor drinks hotels retail consumer staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"A2M\", \"company_name\": \"The a2 Milk Company\", \"wiki_title\": \"The_a2_Milk_Company\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A dairy company marketing milk and infant nutrition products.\", \"catalogue_keywords\": \"milk dairy infant nutrition consumer staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"BGA\", \"company_name\": \"Bega Group\", \"wiki_title\": \"Bega_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A food company producing dairy, spreads and packaged groceries.\", \"catalogue_keywords\": \"dairy cheese food spreads consumer staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"ING\", \"company_name\": \"Inghams Group\", \"wiki_title\": \"Inghams_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A poultry producer supplying food retailers and food-service customers.\", \"catalogue_keywords\": \"poultry chicken food consumer staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"MTS\", \"company_name\": \"Metcash\", \"wiki_title\": \"Metcash\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Consumer Staples\", \"catalogue_description\": \"A wholesale supplier supporting independent grocery, liquor and hardware stores.\", \"catalogue_keywords\": \"wholesale grocery liquor hardware retail consumer staples\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"TCL\", \"company_name\": \"Transurban\", \"wiki_title\": \"Transurban\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"An owner and operator of toll roads in Australia and North America.\", \"catalogue_keywords\": \"toll roads transport infrastructure industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"BXB\", \"company_name\": \"Brambles\", \"wiki_title\": \"Brambles\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"A logistics business supplying reusable pallets and containers.\", \"catalogue_keywords\": \"logistics pallets supply chain industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"QAN\", \"company_name\": \"Qantas Airways\", \"wiki_title\": \"Qantas_Airways\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"An airline group providing passenger and freight services.\", \"catalogue_keywords\": \"airline flights travel freight industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"ALQ\", \"company_name\": \"ALS Limited\", \"wiki_title\": \"ALS_Limited\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"A provider of laboratory testing, inspection and certification services.\", \"catalogue_keywords\": \"testing laboratory inspection industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"AZJ\", \"company_name\": \"Aurizon\", \"wiki_title\": \"Aurizon\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"A rail freight operator transporting bulk commodities and other goods.\", \"catalogue_keywords\": \"rail freight logistics coal industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"DOW\", \"company_name\": \"Downer EDI\", \"wiki_title\": \"Downer_EDI\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"A provider of transport, utilities and facilities services.\", \"catalogue_keywords\": \"engineering transport utilities services industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"RWC\", \"company_name\": \"Reliance Worldwide\", \"wiki_title\": \"Reliance_Worldwide\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"A manufacturer of plumbing and water-control products.\", \"catalogue_keywords\": \"plumbing water products manufacturing industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"MND\", \"company_name\": \"Monadelphous Group\", \"wiki_title\": \"Monadelphous_Group\", \"is_etf\": false, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Industrials\", \"catalogue_description\": \"An engineering company providing construction and maintenance services.\", \"catalogue_keywords\": \"engineering construction maintenance resources industrials\", \"catalogue_top_holdings\": null, \"catalogue_learning_focus\": null},\n  {\"ticker\": \"VAS\", \"company_name\": \"Vanguard Australian Shares Index ETF\", \"wiki_title\": \"Vanguard_Investments\", \"is_etf\": true, \"franking_pct\": \"~75%\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds bhp, cba, csl and other asx 300 companies.\", \"catalogue_keywords\": \"Australian Equities BHP, CBA, CSL and other ASX 300 companies etf fund\", \"catalogue_top_holdings\": \"BHP, CBA, CSL and other ASX 300 companies\", \"catalogue_learning_focus\": \"Learning how one broad Australian fund spreads company exposure.\"},\n  {\"ticker\": \"A200\", \"company_name\": \"Betashares Australia 200 ETF\", \"wiki_title\": \"Betashares\", \"is_etf\": true, \"franking_pct\": \"~78%\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds australia's largest 200 listed companies.\", \"catalogue_keywords\": \"Australian Equities Australia's largest 200 listed companies etf fund\", \"catalogue_top_holdings\": \"Australia's largest 200 listed companies\", \"catalogue_learning_focus\": \"Comparing a broad Australian core with individual companies.\"},\n  {\"ticker\": \"IOZ\", \"company_name\": \"iShares Core S&P/ASX 200 ETF\", \"wiki_title\": \"iShares_Core_S&P/ASX_200_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds companies in the s&p/asx 200 index.\", \"catalogue_keywords\": \"Australian Equities Companies in the S&P/ASX 200 Index etf fund\", \"catalogue_top_holdings\": \"Companies in the S&P/ASX 200 Index\", \"catalogue_learning_focus\": \"Studying index tracking and broad Australian diversification.\"},\n  {\"ticker\": \"STW\", \"company_name\": \"State Street SPDR S&P/ASX 200 ETF\", \"wiki_title\": \"State_Street_SPDR_S&P/ASX_200_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds companies in the s&p/asx 200 index.\", \"catalogue_keywords\": \"Australian Equities Companies in the S&P/ASX 200 Index etf fund\", \"catalogue_top_holdings\": \"Companies in the S&P/ASX 200 Index\", \"catalogue_learning_focus\": \"Comparing funds that track the same broad index.\"},\n  {\"ticker\": \"VGS\", \"company_name\": \"Vanguard MSCI Index International Shares ETF\", \"wiki_title\": \"MSCI_World\", \"is_etf\": true, \"franking_pct\": \"0%\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds large and mid-sized companies across developed markets.\", \"catalogue_keywords\": \"Global Equities Large and mid-sized companies across developed markets etf fund\", \"catalogue_top_holdings\": \"Large and mid-sized companies across developed markets\", \"catalogue_learning_focus\": \"Adding international developed-market exposure to a classroom core.\"},\n  {\"ticker\": \"IVV\", \"company_name\": \"iShares S&P 500 ETF\", \"wiki_title\": \"iShares_S&P_500_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds large companies in the us s&p 500 index.\", \"catalogue_keywords\": \"Global Equities Large companies in the US S&P 500 Index etf fund\", \"catalogue_top_holdings\": \"Large companies in the US S&P 500 Index\", \"catalogue_learning_focus\": \"Learning about broad US exposure and currency risk.\"},\n  {\"ticker\": \"QUAL\", \"company_name\": \"VanEck MSCI International Quality ETF\", \"wiki_title\": \"VanEck_MSCI_International_Quality_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds international companies selected using quality factors.\", \"catalogue_keywords\": \"Global Equities International companies selected using quality factors etf fund\", \"catalogue_top_holdings\": \"International companies selected using quality factors\", \"catalogue_learning_focus\": \"Investigating factor selection within international shares.\"},\n  {\"ticker\": \"VGAD\", \"company_name\": \"Vanguard MSCI Index International Shares (Hedged) ETF\", \"wiki_title\": \"Vanguard_MSCI_Index_International_Shares_(Hedged)_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds developed-market companies with aud currency hedging.\", \"catalogue_keywords\": \"Global Equities Developed-market companies with AUD currency hedging etf fund\", \"catalogue_top_holdings\": \"Developed-market companies with AUD currency hedging\", \"catalogue_learning_focus\": \"Comparing hedged and unhedged international exposure.\"},\n  {\"ticker\": \"AAA\", \"company_name\": \"Betashares Australian High Interest Cash ETF\", \"wiki_title\": \"Betashares_Australian_High_Interest_Cash_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds cash deposits with australian banks.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Cash deposits with Australian banks etf fund\", \"catalogue_top_holdings\": \"Cash deposits with Australian banks\", \"catalogue_learning_focus\": \"Learning about cash exposure, income and lower—but not zero—risk.\"},\n  {\"ticker\": \"VBND\", \"company_name\": \"Vanguard Global Aggregate Bond Index (Hedged) ETF\", \"wiki_title\": \"Vanguard_Global_Aggregate_Bond_Index_(Hedged)_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds global government and investment-grade bonds.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Global government and investment-grade bonds etf fund\", \"catalogue_top_holdings\": \"Global government and investment-grade bonds\", \"catalogue_learning_focus\": \"Exploring bonds, duration and currency hedging.\"},\n  {\"ticker\": \"SUBD\", \"company_name\": \"VanEck Australian Subordinated Debt ETF\", \"wiki_title\": \"VanEck_Australian_Subordinated_Debt_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds subordinated debt issued by australian banks.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Subordinated debt issued by Australian banks etf fund\", \"catalogue_top_holdings\": \"Subordinated debt issued by Australian banks\", \"catalogue_learning_focus\": \"Comparing credit risk and income with ordinary bonds and shares.\"},\n  {\"ticker\": \"VAF\", \"company_name\": \"Vanguard Australian Fixed Interest Index ETF\", \"wiki_title\": \"Vanguard_Australian_Fixed_Interest_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds australian government and investment-grade bonds.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Australian government and investment-grade bonds etf fund\", \"catalogue_top_holdings\": \"Australian government and investment-grade bonds\", \"catalogue_learning_focus\": \"Learning how bond prices can respond to interest rates.\"},\n  {\"ticker\": \"VAP\", \"company_name\": \"Vanguard Australian Property Securities Index ETF\", \"wiki_title\": \"Vanguard_Australian_Property_Securities_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds australian listed property trusts.\", \"catalogue_keywords\": \"Property ETF Australian listed property trusts etf fund\", \"catalogue_top_holdings\": \"Australian listed property trusts\", \"catalogue_learning_focus\": \"Investigating a focused Australian property satellite.\"},\n  {\"ticker\": \"RCAP\", \"company_name\": \"Resolution Capital Global Property Securities Fund (Active ETF)\", \"wiki_title\": \"Resolution_Capital_Global_Property_Securities_Fund_(Active_ETF)\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds actively selected global listed property companies.\", \"catalogue_keywords\": \"Property ETF Actively selected global listed property companies etf fund\", \"catalogue_top_holdings\": \"Actively selected global listed property companies\", \"catalogue_learning_focus\": \"Comparing active management with a property index fund.\"},\n  {\"ticker\": \"MVA\", \"company_name\": \"VanEck Australian Property ETF\", \"wiki_title\": \"VanEck_Australian_Property_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds australian listed property companies and trusts.\", \"catalogue_keywords\": \"Property ETF Australian listed property companies and trusts etf fund\", \"catalogue_top_holdings\": \"Australian listed property companies and trusts\", \"catalogue_learning_focus\": \"Studying property-sector concentration and interest-rate sensitivity.\"},\n  {\"ticker\": \"REIT\", \"company_name\": \"VanEck FTSE International Property (Hedged) ETF\", \"wiki_title\": \"VanEck_FTSE_International_Property_(Hedged)_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds international listed property with aud hedging.\", \"catalogue_keywords\": \"Property ETF International listed property with AUD hedging etf fund\", \"catalogue_top_holdings\": \"International listed property with AUD hedging\", \"catalogue_learning_focus\": \"Comparing global property exposure with Australian property.\"},\n  {\"ticker\": \"IFRA\", \"company_name\": \"VanEck FTSE Global Infrastructure (Hedged) ETF\", \"wiki_title\": \"VanEck_FTSE_Global_Infrastructure_(Hedged)_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds global listed infrastructure companies.\", \"catalogue_keywords\": \"Infrastructure Global listed infrastructure companies etf fund\", \"catalogue_top_holdings\": \"Global listed infrastructure companies\", \"catalogue_learning_focus\": \"Exploring infrastructure as a focused satellite with currency hedging.\"},\n  {\"ticker\": \"GLIN\", \"company_name\": \"iShares Core FTSE Global Infrastructure (AUD Hedged) ETF\", \"wiki_title\": \"iShares_Core_FTSE_Global_Infrastructure_(AUD_Hedged)_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds global infrastructure companies with aud hedging.\", \"catalogue_keywords\": \"Infrastructure Global infrastructure companies with AUD hedging etf fund\", \"catalogue_top_holdings\": \"Global infrastructure companies with AUD hedging\", \"catalogue_learning_focus\": \"Learning about infrastructure cash flows and concentration.\"},\n  {\"ticker\": \"MICH\", \"company_name\": \"Magellan Infrastructure Fund (Currency Hedged)\", \"wiki_title\": \"Magellan_Infrastructure_Fund_(Currency_Hedged)\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds actively selected global infrastructure companies.\", \"catalogue_keywords\": \"Infrastructure Actively selected global infrastructure companies etf fund\", \"catalogue_top_holdings\": \"Actively selected global infrastructure companies\", \"catalogue_learning_focus\": \"Comparing active infrastructure selection with index tracking.\"},\n  {\"ticker\": \"VBLD\", \"company_name\": \"Vanguard Global Infrastructure Index ETF\", \"wiki_title\": \"Vanguard_Global_Infrastructure_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds global listed infrastructure companies.\", \"catalogue_keywords\": \"Infrastructure Global listed infrastructure companies etf fund\", \"catalogue_top_holdings\": \"Global listed infrastructure companies\", \"catalogue_learning_focus\": \"Studying global infrastructure exposure and currency risk.\"},\n  {\"ticker\": \"NDQ\", \"company_name\": \"Betashares Nasdaq 100 ETF\", \"wiki_title\": \"NASDAQ-100\", \"is_etf\": true, \"franking_pct\": \"0%\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds large non-financial companies listed on nasdaq.\", \"catalogue_keywords\": \"Technology & Innovation Large non-financial companies listed on Nasdaq etf fund\", \"catalogue_top_holdings\": \"Large non-financial companies listed on Nasdaq\", \"catalogue_learning_focus\": \"Learning about concentrated technology and growth exposure.\"},\n  {\"ticker\": \"HACK\", \"company_name\": \"Betashares Global Cybersecurity ETF\", \"wiki_title\": \"Betashares_Global_Cybersecurity_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds global cybersecurity companies.\", \"catalogue_keywords\": \"Technology & Innovation Global cybersecurity companies etf fund\", \"catalogue_top_holdings\": \"Global cybersecurity companies\", \"catalogue_learning_focus\": \"Investigating a narrow cybersecurity theme and its concentration.\"},\n  {\"ticker\": \"ASIA\", \"company_name\": \"Betashares Asia Technology Tigers ETF\", \"wiki_title\": \"Betashares_Asia_Technology_Tigers_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds asian technology and online-platform companies.\", \"catalogue_keywords\": \"Technology & Innovation Asian technology and online-platform companies etf fund\", \"catalogue_top_holdings\": \"Asian technology and online-platform companies\", \"catalogue_learning_focus\": \"Comparing regional and technology concentration.\"},\n  {\"ticker\": \"ATEC\", \"company_name\": \"Betashares S&P/ASX Australian Technology ETF\", \"wiki_title\": \"Betashares_S&P/ASX_Australian_Technology_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds australian listed technology companies.\", \"catalogue_keywords\": \"Technology & Innovation Australian listed technology companies etf fund\", \"catalogue_top_holdings\": \"Australian listed technology companies\", \"catalogue_learning_focus\": \"Studying a focused local technology satellite.\"},\n  {\"ticker\": \"GOLD\", \"company_name\": \"Global X Physical Gold Structured\", \"wiki_title\": \"Global_X_Physical_Gold_Structured\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds physical gold bullion.\", \"catalogue_keywords\": \"Resources & Commodities Physical gold bullion etf fund\", \"catalogue_top_holdings\": \"Physical gold bullion\", \"catalogue_learning_focus\": \"Learning how a commodity differs from a company or bond.\"},\n  {\"ticker\": \"QAU\", \"company_name\": \"Betashares Gold Bullion Currency Hedged ETF\", \"wiki_title\": \"Betashares_Gold_Bullion_Currency_Hedged_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds physical gold with aud currency hedging.\", \"catalogue_keywords\": \"Resources & Commodities Physical gold with AUD currency hedging etf fund\", \"catalogue_top_holdings\": \"Physical gold with AUD currency hedging\", \"catalogue_learning_focus\": \"Separating gold-price movement from currency movement.\"},\n  {\"ticker\": \"MVR\", \"company_name\": \"VanEck Australian Resources ETF\", \"wiki_title\": \"VanEck_Australian_Resources_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds australian listed resource companies.\", \"catalogue_keywords\": \"Resources & Commodities Australian listed resource companies etf fund\", \"catalogue_top_holdings\": \"Australian listed resource companies\", \"catalogue_learning_focus\": \"Investigating resource-sector concentration as a satellite.\"},\n  {\"ticker\": \"QRE\", \"company_name\": \"Betashares Australian Resources Sector ETF\", \"wiki_title\": \"Betashares_Australian_Resources_Sector_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds australian resource-sector companies.\", \"catalogue_keywords\": \"Resources & Commodities Australian resource-sector companies etf fund\", \"catalogue_top_holdings\": \"Australian resource-sector companies\", \"catalogue_learning_focus\": \"Comparing a resources fund with one mining company.\"},\n  {\"ticker\": \"IXJ\", \"company_name\": \"iShares Global Healthcare ETF\", \"wiki_title\": \"iShares_Global_Healthcare_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds global pharmaceutical, biotechnology and health-care companies.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Global pharmaceutical, biotechnology and health-care companies etf fund\", \"catalogue_top_holdings\": \"Global pharmaceutical, biotechnology and health-care companies\", \"catalogue_learning_focus\": \"Exploring global health care as a focused satellite.\"},\n  {\"ticker\": \"MVB\", \"company_name\": \"VanEck Australian Banks ETF\", \"wiki_title\": \"VanEck_Australian_Banks_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds australian banks and financial companies.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Australian banks and financial companies etf fund\", \"catalogue_top_holdings\": \"Australian banks and financial companies\", \"catalogue_learning_focus\": \"Comparing a bank-sector fund with owning one bank.\"},\n  {\"ticker\": \"DRUG\", \"company_name\": \"Betashares Global Healthcare ETF (Currency Hedged)\", \"wiki_title\": \"Betashares_Global_Healthcare_ETF_(Currency_Hedged)\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds global health-care companies with aud hedging.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Global health-care companies with AUD hedging etf fund\", \"catalogue_top_holdings\": \"Global health-care companies with AUD hedging\", \"catalogue_learning_focus\": \"Learning how sector and currency choices interact.\"},\n  {\"ticker\": \"QFN\", \"company_name\": \"Betashares Australian Financials Sector ETF\", \"wiki_title\": \"Betashares_Australian_Financials_Sector_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds australian financial-sector companies.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Australian financial-sector companies etf fund\", \"catalogue_top_holdings\": \"Australian financial-sector companies\", \"catalogue_learning_focus\": \"Studying financial-sector concentration and fund overlap.\"},\n  {\"ticker\": \"VHY\", \"company_name\": \"Vanguard Australian Shares High Yield ETF\", \"wiki_title\": \"Vanguard_Australian_Shares_High_Yield_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds higher-dividend australian companies.\", \"catalogue_keywords\": \"Australian Equities Higher-dividend Australian companies etf fund\", \"catalogue_top_holdings\": \"Higher-dividend Australian companies\", \"catalogue_learning_focus\": \"Comparing dividend-focused selection with a broad index.\"},\n  {\"ticker\": \"MVW\", \"company_name\": \"VanEck Australian Equal Weight ETF\", \"wiki_title\": \"VanEck_Australian_Equal_Weight_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds australian companies held in equal weights.\", \"catalogue_keywords\": \"Australian Equities Australian companies held in equal weights etf fund\", \"catalogue_top_holdings\": \"Australian companies held in equal weights\", \"catalogue_learning_focus\": \"Learning how equal weighting changes concentration.\"},\n  {\"ticker\": \"VLC\", \"company_name\": \"Vanguard MSCI Australian Large Companies Index ETF\", \"wiki_title\": \"Vanguard_MSCI_Australian_Large_Companies_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds the largest australian listed companies.\", \"catalogue_keywords\": \"Australian Equities The largest Australian listed companies etf fund\", \"catalogue_top_holdings\": \"The largest Australian listed companies\", \"catalogue_learning_focus\": \"Studying how large-company funds concentrate in banks and miners.\"},\n  {\"ticker\": \"EX20\", \"company_name\": \"Betashares Australian Ex-20 Portfolio Diversifier ETF\", \"wiki_title\": \"Betashares_Australian_Ex-20_Portfolio_Diversifier_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Australian Equities\", \"catalogue_description\": \"Tracks or holds australian companies outside the 20 largest.\", \"catalogue_keywords\": \"Australian Equities Australian companies outside the 20 largest etf fund\", \"catalogue_top_holdings\": \"Australian companies outside the 20 largest\", \"catalogue_learning_focus\": \"Comparing mid-sized companies with the market's biggest names.\"},\n  {\"ticker\": \"IWLD\", \"company_name\": \"iShares Core MSCI World ex Australia ESG ETF\", \"wiki_title\": \"iShares_Core_MSCI_World_ex_Australia_ESG_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds developed-market companies screened with esg rules.\", \"catalogue_keywords\": \"Global Equities Developed-market companies screened with ESG rules etf fund\", \"catalogue_top_holdings\": \"Developed-market companies screened with ESG rules\", \"catalogue_learning_focus\": \"Investigating how screening rules change a global fund.\"},\n  {\"ticker\": \"VTS\", \"company_name\": \"Vanguard US Total Market Shares Index ETF\", \"wiki_title\": \"Vanguard_US_Total_Market_Shares_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds large, mid and small us companies.\", \"catalogue_keywords\": \"Global Equities Large, mid and small US companies etf fund\", \"catalogue_top_holdings\": \"Large, mid and small US companies\", \"catalogue_learning_focus\": \"Comparing total-market and S&P 500 exposure.\"},\n  {\"ticker\": \"VEU\", \"company_name\": \"Vanguard All-World ex-US Shares Index ETF\", \"wiki_title\": \"Vanguard_All-World_ex-US_Shares_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds companies in developed and emerging markets outside the us.\", \"catalogue_keywords\": \"Global Equities Companies in developed and emerging markets outside the US etf fund\", \"catalogue_top_holdings\": \"Companies in developed and emerging markets outside the US\", \"catalogue_learning_focus\": \"Learning about regional spread beyond the US.\"},\n  {\"ticker\": \"IHVV\", \"company_name\": \"iShares S&P 500 AUD Hedged ETF\", \"wiki_title\": \"iShares_S&P_500_AUD_Hedged_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Global Equities\", \"catalogue_description\": \"Tracks or holds large us companies with aud currency hedging.\", \"catalogue_keywords\": \"Global Equities Large US companies with AUD currency hedging etf fund\", \"catalogue_top_holdings\": \"Large US companies with AUD currency hedging\", \"catalogue_learning_focus\": \"Separating US share movement from currency movement.\"},\n  {\"ticker\": \"IAF\", \"company_name\": \"iShares Core Composite Bond ETF\", \"wiki_title\": \"iShares_Core_Composite_Bond_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds australian government and corporate bonds.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Australian government and corporate bonds etf fund\", \"catalogue_top_holdings\": \"Australian government and corporate bonds\", \"catalogue_learning_focus\": \"Comparing a composite bond fund with a government-only fund.\"},\n  {\"ticker\": \"BILL\", \"company_name\": \"iShares Core Cash ETF\", \"wiki_title\": \"iShares_Core_Cash_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds short-term money-market and cash investments.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Short-term money-market and cash investments etf fund\", \"catalogue_top_holdings\": \"Short-term money-market and cash investments\", \"catalogue_learning_focus\": \"Learning how a cash fund behaves compared with bonds.\"},\n  {\"ticker\": \"QPON\", \"company_name\": \"Betashares Australian Bank Senior Floating Rate Bond ETF\", \"wiki_title\": \"Betashares_Australian_Bank_Senior_Floating_Rate_Bond_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds senior floating-rate bonds issued by australian banks.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Senior floating-rate bonds issued by Australian banks etf fund\", \"catalogue_top_holdings\": \"Senior floating-rate bonds issued by Australian banks\", \"catalogue_learning_focus\": \"Exploring how floating rates change interest-rate sensitivity.\"},\n  {\"ticker\": \"VGB\", \"company_name\": \"Vanguard Australian Government Bond Index ETF\", \"wiki_title\": \"Vanguard_Australian_Government_Bond_Index_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Fixed Income, Bonds & Cash\", \"catalogue_description\": \"Tracks or holds australian federal and state government bonds.\", \"catalogue_keywords\": \"Fixed Income, Bonds & Cash Australian federal and state government bonds etf fund\", \"catalogue_top_holdings\": \"Australian federal and state government bonds\", \"catalogue_learning_focus\": \"Studying government bonds and duration.\"},\n  {\"ticker\": \"SLF\", \"company_name\": \"State Street SPDR S&P/ASX 200 Listed Property ETF\", \"wiki_title\": \"State_Street_SPDR_S&P/ASX_200_Listed_Property_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds australian listed property trusts in the asx 200.\", \"catalogue_keywords\": \"Property ETF Australian listed property trusts in the ASX 200 etf fund\", \"catalogue_top_holdings\": \"Australian listed property trusts in the ASX 200\", \"catalogue_learning_focus\": \"Comparing two Australian property index funds.\"},\n  {\"ticker\": \"DJRE\", \"company_name\": \"State Street SPDR Dow Jones Global Real Estate ETF\", \"wiki_title\": \"State_Street_SPDR_Dow_Jones_Global_Real_Estate_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds listed real estate companies around the world.\", \"catalogue_keywords\": \"Property ETF Listed real estate companies around the world etf fund\", \"catalogue_top_holdings\": \"Listed real estate companies around the world\", \"catalogue_learning_focus\": \"Comparing global and Australian property exposure.\"},\n  {\"ticker\": \"GLPR\", \"company_name\": \"iShares Core FTSE Global Property ex Australia (AUD Hedged) ETF\", \"wiki_title\": \"iShares_Core_FTSE_Global_Property_ex_Australia_(AUD_Hedged)_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds international listed property with aud hedging.\", \"catalogue_keywords\": \"Property ETF International listed property with AUD hedging etf fund\", \"catalogue_top_holdings\": \"International listed property with AUD hedging\", \"catalogue_learning_focus\": \"Learning how hedging affects a global property fund.\"},\n  {\"ticker\": \"RINC\", \"company_name\": \"Betashares Martin Currie Real Income Fund (Managed Fund)\", \"wiki_title\": \"Betashares_Martin_Currie_Real_Income_Fund_(Managed_Fund)\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Property ETF\", \"catalogue_description\": \"Tracks or holds actively selected australian property, infrastructure and utility companies.\", \"catalogue_keywords\": \"Property ETF Actively selected Australian property, infrastructure and utility companies etf fund\", \"catalogue_top_holdings\": \"Actively selected Australian property, infrastructure and utility companies\", \"catalogue_learning_focus\": \"Comparing an active real-assets fund with an index fund.\"},\n  {\"ticker\": \"TOLL\", \"company_name\": \"Betashares FTSE Global Infrastructure Shares Currency Hedged ETF\", \"wiki_title\": \"Betashares_FTSE_Global_Infrastructure_Shares_Currency_Hedged_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds global infrastructure companies with aud hedging.\", \"catalogue_keywords\": \"Infrastructure Global infrastructure companies with AUD hedging etf fund\", \"catalogue_top_holdings\": \"Global infrastructure companies with AUD hedging\", \"catalogue_learning_focus\": \"Comparing index providers that track infrastructure.\"},\n  {\"ticker\": \"CLNE\", \"company_name\": \"VanEck Global Clean Energy ETF\", \"wiki_title\": \"VanEck_Global_Clean_Energy_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds global clean-energy producers and equipment makers.\", \"catalogue_keywords\": \"Infrastructure Global clean-energy producers and equipment makers etf fund\", \"catalogue_top_holdings\": \"Global clean-energy producers and equipment makers\", \"catalogue_learning_focus\": \"Investigating energy-transition infrastructure as a narrow theme.\"},\n  {\"ticker\": \"ACDC\", \"company_name\": \"Global X Battery Tech & Lithium ETF\", \"wiki_title\": \"Global_X_Battery_Tech_&_Lithium_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds battery technology and lithium companies.\", \"catalogue_keywords\": \"Infrastructure Battery technology and lithium companies etf fund\", \"catalogue_top_holdings\": \"Battery technology and lithium companies\", \"catalogue_learning_focus\": \"Studying energy-storage supply chains and theme concentration.\"},\n  {\"ticker\": \"ATOM\", \"company_name\": \"Global X Uranium ETF\", \"wiki_title\": \"Global_X_Uranium_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Infrastructure\", \"catalogue_description\": \"Tracks or holds companies involved in uranium and nuclear energy.\", \"catalogue_keywords\": \"Infrastructure Companies involved in uranium and nuclear energy etf fund\", \"catalogue_top_holdings\": \"Companies involved in uranium and nuclear energy\", \"catalogue_learning_focus\": \"Exploring how a fuel source links to power infrastructure.\"},\n  {\"ticker\": \"ROBO\", \"company_name\": \"Global X ROBO Global Robotics & Automation ETF\", \"wiki_title\": \"Global_X_ROBO_Global_Robotics_&_Automation_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds robotics, automation and ai companies worldwide.\", \"catalogue_keywords\": \"Technology & Innovation Robotics, automation and AI companies worldwide etf fund\", \"catalogue_top_holdings\": \"Robotics, automation and AI companies worldwide\", \"catalogue_learning_focus\": \"Investigating a broad automation theme.\"},\n  {\"ticker\": \"SEMI\", \"company_name\": \"Global X Semiconductor ETF\", \"wiki_title\": \"Global_X_Semiconductor_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds global semiconductor designers and manufacturers.\", \"catalogue_keywords\": \"Technology & Innovation Global semiconductor designers and manufacturers etf fund\", \"catalogue_top_holdings\": \"Global semiconductor designers and manufacturers\", \"catalogue_learning_focus\": \"Learning how a chip-industry fund concentrates risk.\"},\n  {\"ticker\": \"CRYP\", \"company_name\": \"Betashares Crypto Innovators ETF\", \"wiki_title\": \"Betashares_Crypto_Innovators_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds companies in the crypto-asset economy.\", \"catalogue_keywords\": \"Technology & Innovation Companies in the crypto-asset economy etf fund\", \"catalogue_top_holdings\": \"Companies in the crypto-asset economy\", \"catalogue_learning_focus\": \"Studying a highly volatile theme and why position size matters.\"},\n  {\"ticker\": \"ERTH\", \"company_name\": \"Betashares Climate Change Innovation ETF\", \"wiki_title\": \"Betashares_Climate_Change_Innovation_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Technology & Innovation\", \"catalogue_description\": \"Tracks or holds companies developing climate-change solutions.\", \"catalogue_keywords\": \"Technology & Innovation Companies developing climate-change solutions etf fund\", \"catalogue_top_holdings\": \"Companies developing climate-change solutions\", \"catalogue_learning_focus\": \"Comparing innovation themes with broad technology funds.\"},\n  {\"ticker\": \"OOO\", \"company_name\": \"Betashares Crude Oil Index Currency Hedged Complex ETF\", \"wiki_title\": \"Betashares_Crude_Oil_Index_Currency_Hedged_Complex_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds crude oil futures with aud hedging.\", \"catalogue_keywords\": \"Resources & Commodities Crude oil futures with AUD hedging etf fund\", \"catalogue_top_holdings\": \"Crude oil futures with AUD hedging\", \"catalogue_learning_focus\": \"Learning how commodity futures differ from owning companies.\"},\n  {\"ticker\": \"GDX\", \"company_name\": \"VanEck Gold Miners ETF\", \"wiki_title\": \"VanEck_Gold_Miners_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds global gold-mining companies.\", \"catalogue_keywords\": \"Resources & Commodities Global gold-mining companies etf fund\", \"catalogue_top_holdings\": \"Global gold-mining companies\", \"catalogue_learning_focus\": \"Comparing gold miners with physical gold.\"},\n  {\"ticker\": \"URNM\", \"company_name\": \"Betashares Global Uranium ETF\", \"wiki_title\": \"Betashares_Global_Uranium_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds global uranium miners and suppliers.\", \"catalogue_keywords\": \"Resources & Commodities Global uranium miners and suppliers etf fund\", \"catalogue_top_holdings\": \"Global uranium miners and suppliers\", \"catalogue_learning_focus\": \"Investigating a narrow commodity theme.\"},\n  {\"ticker\": \"MNRS\", \"company_name\": \"Betashares Global Gold Miners Currency Hedged ETF\", \"wiki_title\": \"Betashares_Global_Gold_Miners_Currency_Hedged_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Resources & Commodities\", \"catalogue_description\": \"Tracks or holds global gold miners with aud hedging.\", \"catalogue_keywords\": \"Resources & Commodities Global gold miners with AUD hedging etf fund\", \"catalogue_top_holdings\": \"Global gold miners with AUD hedging\", \"catalogue_learning_focus\": \"Separating gold-miner moves from currency moves.\"},\n  {\"ticker\": \"HLTH\", \"company_name\": \"VanEck Global Healthcare Leaders ETF\", \"wiki_title\": \"VanEck_Global_Healthcare_Leaders_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds global health-care companies in equal weights.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Global health-care companies in equal weights etf fund\", \"catalogue_top_holdings\": \"Global health-care companies in equal weights\", \"catalogue_learning_focus\": \"Comparing equal-weight and market-weight health-care funds.\"},\n  {\"ticker\": \"CURE\", \"company_name\": \"Global X S&P Biotech ETF\", \"wiki_title\": \"Global_X_S&P_Biotech_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds us biotechnology companies.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) US biotechnology companies etf fund\", \"catalogue_top_holdings\": \"US biotechnology companies\", \"catalogue_learning_focus\": \"Studying the higher volatility of biotechnology.\"},\n  {\"ticker\": \"BNKS\", \"company_name\": \"Betashares Global Banks Currency Hedged ETF\", \"wiki_title\": \"Betashares_Global_Banks_Currency_Hedged_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds large banks around the world with aud hedging.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Large banks around the world with AUD hedging etf fund\", \"catalogue_top_holdings\": \"Large banks around the world with AUD hedging\", \"catalogue_learning_focus\": \"Comparing global banks with Australian banks.\"},\n  {\"ticker\": \"BANK\", \"company_name\": \"Global X Australian Bank Credit ETF\", \"wiki_title\": \"Global_X_Australian_Bank_Credit_ETF\", \"is_etf\": true, \"franking_pct\": \"Not supplied\", \"catalogue_sector\": \"Healthcare & Financials (Specialty)\", \"catalogue_description\": \"Tracks or holds bonds and hybrids issued by australian banks.\", \"catalogue_keywords\": \"Healthcare & Financials (Specialty) Bonds and hybrids issued by Australian banks etf fund\", \"catalogue_top_holdings\": \"Bonds and hybrids issued by Australian banks\", \"catalogue_learning_focus\": \"Learning how bank credit differs from bank shares.\"},\n];\nreturn tickers.map(t => ({ json: t }));\n"
+      }
+    },
+    {
+      "id": "a152d44a-7861-4a52-90fa-ef028c329e90",
+      "name": "ASX About",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        128
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://asx.api.markitdigital.com/asx-research/1.0/companies/{{ $json.ticker }}/about"
+      }
+    },
+    {
+      "id": "c57eb68a-41d9-475c-ae0c-9fcf82500937",
+      "name": "ASX Key Stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://asx.api.markitdigital.com/asx-research/1.0/companies/{{ $json.ticker }}/key-statistics"
+      }
+    },
+    {
+      "id": "5a340b7a-7b52-414d-94e4-2f7455011194",
+      "name": "ASX Announcements",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        512
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://asx.api.markitdigital.com/asx-research/1.0/companies/{{ $json.ticker }}/announcements?count=5&market_sensitive=false"
+      }
+    },
+    {
+      "id": "be1e95b0-01bb-414c-a1cf-b620ff5ac332",
+      "name": "Wikipedia Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        704
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ $json.wiki_title }}",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "EquitylabzEduBot/1.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0df8c7a3-0afc-491b-8862-ccbab4e9c5ef",
+      "name": "Google News AU",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        896
+      ],
+      "parameters": {
+        "url": "=https://news.google.com/rss/search?q={{ $json.ticker }}+ASX+when:7d&hl=en-AU&gl=AU&ceid=AU:en",
+        "options": {
+          "customFields": "source"
+        }
+      }
+    },
+    {
+      "id": "c548ff85-236a-4261-b372-7b6b1b936d64",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        496,
+        512
+      ],
+      "parameters": {
+        "batchSize": 1
+      }
+    },
+    {
+      "id": "076f11de-5e16-48ab-a72d-1d0885ebd781",
+      "name": "Wait For All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        944,
+        464
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 5
+      }
+    },
+    {
+      "id": "eb335307-8265-4caa-bb6b-f90b5fc3b527",
+      "name": "Merge Public Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        512
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const base = $('Loop Over Items').first().json;\n\nfunction safeAll(name) {\n  try { return $(name).all().map(i => i.json); } catch (e) { return []; }\n}\nfunction firstOk(name) {\n  const items = safeAll(name);\n  const it = items[0] || {};\n  return it.error ? null : it;\n}\nfunction unwrap(obj) {\n  if (!obj) return null;\n  return obj.data !== undefined ? obj.data : obj;\n}\n\n// ASX about\nconst aboutRaw = unwrap(firstOk('ASX About'));\nconst about = aboutRaw ? {\n  description: aboutRaw.description || aboutRaw.about || aboutRaw.summary || null,\n  sector: aboutRaw.sector || aboutRaw.gicsSector || null,\n  industry: aboutRaw.industry || aboutRaw.industryGroup || null,\n  website: aboutRaw.websiteUrl || aboutRaw.website || null,\n  raw: aboutRaw\n} : null;\n\n// ASX key statistics\nconst keyStats = unwrap(firstOk('ASX Key Stats'));\n\n// ASX announcements (top 5)\nconst annRaw = unwrap(firstOk('ASX Announcements'));\nconst annList = Array.isArray(annRaw) ? annRaw : (annRaw && (annRaw.items || annRaw.announcements)) || [];\nconst announcements = annList.slice(0, 5).map(a => ({\n  headline: a.headline || a.header || a.title || null,\n  date: a.date || a.documentDate || a.releaseDate || null,\n  isPriceSensitive: a.isPriceSensitive === true || a.priceSensitive === true\n}));\n\n// Wikipedia summary\nconst wiki = firstOk('Wikipedia Summary');\nconst wikipedia = wiki ? {\n  title: wiki.title || null,\n  description: wiki.description || null,\n  extract: wiki.extract || null\n} : null;\n\n// Google News (top 5)\nconst news = safeAll('Google News AU')\n  .filter(n => n && !n.error && n.title)\n  .slice(0, 5)\n  .map(n => {\n    const title = String(n.title);\n    const idx = title.lastIndexOf(' - ');\n    const sourceField = typeof n.source === 'string' ? n.source : (n.source && (n.source._ || n.source['#text'])) || null;\n    return {\n      headline: idx > 0 ? title.slice(0, idx) : title,\n      publisher: sourceField || (idx > 0 ? title.slice(idx + 3) : null),\n      snippet: (n.contentSnippet || '').slice(0, 300),\n      published: n.isoDate || n.pubDate || null\n    };\n  });\n\nreturn [{\n  json: {\n    ticker: base.ticker,\n    company_name: base.company_name,\n    is_etf: base.is_etf,\n    franking_pct: base.franking_pct,\n    catalogue: {\n      sector: base.catalogue_sector || null,\n      description: base.catalogue_description || null,\n      keywords: base.catalogue_keywords || null,\n      top_holdings: base.catalogue_top_holdings || null,\n      learning_focus: base.catalogue_learning_focus || null\n    },\n    asx_about: about,\n    asx_key_statistics: keyStats,\n    asx_announcements: announcements,\n    wikipedia: wikipedia,\n    news: news,\n    sources_available: {\n      asx_about: !!about,\n      asx_key_statistics: !!keyStats,\n      asx_announcements: announcements.length > 0,\n      wikipedia: !!wikipedia,\n      news: news.length > 0,\n      catalogue: !!(base.catalogue_sector || base.catalogue_description)\n    }\n  }\n}];"
+      }
+    },
+    {
+      "id": "bdb135d0-cd25-4195-bc54-a7ff16c00eda",
+      "name": "Generate Educational Profile",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1024,
+        128
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Build the educational company profile for this ASX ticker using ONLY the public context below.\n\n{{ JSON.stringify($json, null, 2) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You write concise, neutral, educational profiles of ASX-listed companies and ETFs for beginner Australian investors. Use only the facts in the supplied context; never invent numbers. If a field is missing (common for ETFs), set it to null or an empty array and list it in data_gaps. Keep ticker, company_name, is_etf and franking_pct exactly as supplied. Explain franking credits simply. Do not give personal financial advice or buy/sell recommendations. Always include a short general-information disclaimer."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f1681f44-26b2-4d30-836d-967dd3933a5b",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        352
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-6.2-sol"
+        }
+      }
+    },
+    {
+      "id": "8e814a8a-e011-49e0-9b7a-2b179f57f06a",
+      "name": "Company Profile JSON",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1168,
+        352
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"ticker\": {\n      \"type\": \"string\"\n    },\n    \"company_name\": {\n      \"type\": \"string\"\n    },\n    \"is_etf\": {\n      \"type\": \"boolean\"\n    },\n    \"franking_pct\": {\n      \"type\": \"string\"\n    },\n    \"sector\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"industry\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"website\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"plain_english_summary\": {\n      \"type\": \"string\",\n      \"description\": \"2-4 sentence beginner-friendly overview\"\n    },\n    \"how_it_makes_money\": {\n      \"type\": \"string\",\n      \"description\": \"For ETFs: what the fund holds and how it tracks its index\"\n    },\n    \"key_products_or_holdings\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"key_statistics\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"market_cap\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"pe_ratio\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"dividend_yield_pct\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"eps\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"fifty_two_week_high\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"fifty_two_week_low\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        }\n      }\n    },\n    \"recent_announcements\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"date\": {\n            \"type\": [\n              \"string\",\n              \"null\"\n            ]\n          },\n          \"is_price_sensitive\": {\n            \"type\": \"boolean\"\n          }\n        }\n      }\n    },\n    \"news_highlights\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"headline\": {\n            \"type\": \"string\"\n          },\n          \"publisher\": {\n            \"type\": [\n              \"string\",\n              \"null\"\n            ]\n          },\n          \"summary\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"news_sentiment\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"positive\",\n        \"neutral\",\n        \"negative\",\n        \"mixed\",\n        \"unknown\"\n      ]\n    },\n    \"strengths\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"risks\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"franking_explainer\": {\n      \"type\": \"string\"\n    },\n    \"glossary\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"term\": {\n            \"type\": \"string\"\n          },\n          \"definition\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"data_gaps\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"disclaimer\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"ticker\",\n    \"company_name\",\n    \"is_etf\",\n    \"franking_pct\",\n    \"plain_english_summary\",\n    \"how_it_makes_money\",\n    \"news_sentiment\",\n    \"disclaimer\"\n  ]\n}"
+      }
+    },
+    {
+      "id": "b17a4f10-company-profile-columns",
+      "name": "Map Company Profile Columns",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        304
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const profile = $json.output || $json;\nconst stats = profile.key_statistics || {};\nconst announcements = Array.isArray(profile.recent_announcements) ? profile.recent_announcements : [];\nconst news = Array.isArray(profile.news_highlights) ? profile.news_highlights.slice(0, 2) : [];\nconst latest = announcements[0] || {};\nconst text = (value, fallback = '—') => value === null || value === undefined || String(value).trim() === '' ? fallback : String(value).trim();\nconst list = value => Array.isArray(value) ? value.map(v => String(v).trim()).filter(Boolean) : [];\nconst number = value => typeof value === 'number' && Number.isFinite(value) ? String(value) : text(value);\nconst percent = value => typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(2)}%` : text(value);\nconst risks = list(profile.risks);\nconst products = list(profile.key_products_or_holdings);\nconst publishers = [...new Set(news.map(item => text(item.publisher, '')).filter(Boolean))];\nconst newsText = news.length\n  ? news.map(item => `${text(item.headline, 'Supplied headline')}\\n${text(item.summary, 'No summary supplied.')}`).join('\\n\\n') + '\\n\\nCoverage note: these summaries use supplied headlines and snippets, not full article text.'\n  : 'No company news summary has been supplied.';\nconst filingText = announcements.length\n  ? 'Supplied filing titles only; announcement documents were not available for a fuller summary.\\n' + announcements.slice(0, 4).map(item => `${text(item.date, 'Date not supplied').slice(0, 10)} — ${text(item.headline, 'Untitled filing')}`).join('\\n')\n  : 'No ASX announcement information has been supplied.';\nreturn [{ json: {\n  ticker: text(profile.ticker).toUpperCase(),\n  company_name: text(profile.company_name, text(profile.ticker)),\n  is_etf: profile.is_etf === true,\n  about_summary: text(profile.plain_english_summary, 'No company summary has been supplied.'),\n  main_activities: text(profile.how_it_makes_money, 'Not supplied'),\n  sector_industry: [text(profile.sector, ''), text(profile.industry, '')].filter(Boolean).join(' · ') || 'Not supplied',\n  products_services: products.join('; ') || 'Not supplied',\n  global_markets: 'Not supplied',\n  headquarters: 'Not supplied',\n  est_employees: '—',\n  risk_tier: 'Not assessed',\n  volatility_note: 'Volatility has not been calculated from the supplied context.',\n  key_risk_factors: risks.join(' ') || 'Not supplied',\n  diversification_role: 'Compare this exposure with existing holdings; diversification depends on the whole portfolio.',\n  market_cap: text(stats.market_cap),\n  pe_ratio: number(stats.pe_ratio),\n  dividend_yield: percent(stats.dividend_yield_pct),\n  franking_pct: text(profile.franking_pct),\n  price_to_book: '—',\n  price_to_sales: '—',\n  roe_pct: '—',\n  book_to_market: '—',\n  common_shares: '—',\n  revenue_yoy: '—',\n  eps_value: number(stats.eps),\n  asx_announcement_summary: filingText,\n  announcement_category: announcements.length ? 'Filing titles supplied' : 'Not supplied',\n  announcement_date: latest.date ? String(latest.date).slice(0, 10) : 'Not supplied',\n  is_price_sensitive: latest.is_price_sensitive === true,\n  news_summary: newsText,\n  news_sources_text: publishers.join(', ') || 'Not supplied'\n} }];"
+      }
+    },
+    {
+      "id": "d941ab6e-14d1-419a-9abf-ebfcd7455d9b",
+      "name": "Upsert to Supabase",
+      "notesInFlow": true,
+      "notes": "Company-profile sync via the app-owned public endpoint. Select a Header Auth credential with Name x-sync-secret and Value matching N8N_SYNC_SECRET. Enter the value only in the n8n credential editor, never inline in this node. The server validates the secret and sets updated_at. Save failures stop the run.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        128
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.equitylabz.com.au/api/public/sync-company-profile",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "ba51f4c9-3960-4bf6-84cb-cc848e18d432",
+      "name": "Pace 1.5s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        128
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1.5,
+        "unit": "seconds"
+      }
+    }
+  ],
+  "connections": {
+    "Weekdays 5:15 PM Sydney": {
+      "main": [
+        [
+          {
+            "node": "Ticker Universe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticker Universe": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ASX About": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ASX Key Stats": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "ASX Announcements": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Wikipedia Summary": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Google News AU": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "ASX About",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ASX Key Stats",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ASX Announcements",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wikipedia Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google News AU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For All Sources": {
+      "main": [
+        [
+          {
+            "node": "Merge Public Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Public Context": {
+      "main": [
+        [
+          {
+            "node": "Generate Educational Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Educational Profile": {
+      "main": [
+        [
+          {
+            "node": "Map Company Profile Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Educational Profile",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company Profile JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Educational Profile",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Company Profile Columns": {
+      "main": [
+        [
+          {
+            "node": "Upsert to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert to Supabase": {
+      "main": [
+        [
+          {
+            "node": "Pace 1.5s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pace 1.5s": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "1725988f-3044-4ceb-9667-54065cb65c22",
+      "name": "Gather public context",
+      "description": "One ticker at a time: pulls ASX company data, announcements, Wikipedia and 7-day news, then combines them",
+      "nodeIds": [
+        "c548ff85-236a-4261-b372-7b6b1b936d64",
+        "a152d44a-7861-4a52-90fa-ef028c329e90",
+        "c57eb68a-41d9-475c-ae0c-9fcf82500937",
+        "5a340b7a-7b52-414d-94e4-2f7455011194",
+        "be1e95b0-01bb-414c-a1cf-b620ff5ac332",
+        "0df8c7a3-0afc-491b-8862-ccbab4e9c5ef",
+        "076f11de-5e16-48ab-a72d-1d0885ebd781",
+        "eb335307-8265-4caa-bb6b-f90b5fc3b527"
+      ]
+    },
+    {
+      "id": "1e2ad4fa-57a9-494e-818e-76c16eef2c7c",
+      "name": "Profile and store",
+      "description": "AI writes a beginner-friendly profile, upserts it to company_profiles, then pauses before the next ticker",
+      "nodeIds": [
+        "bdb135d0-cd25-4195-bc54-a7ff16c00eda",
+        "b17a4f10-company-profile-columns",
+        "f1681f44-26b2-4d30-836d-967dd3933a5b",
+        "8e814a8a-e011-49e0-9b7a-2b179f57f06a",
+        "d941ab6e-14d1-419a-9abf-ebfcd7455d9b",
+        "ba51f4c9-3960-4bf6-84cb-cc848e18d432"
+      ]
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Australia/Sydney"
+  },
+  "staticData": {
+    "node:Weekdays 5:15 PM Sydney": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": null,
+  "tags": []
+}

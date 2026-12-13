@@ -1,7 +1,8 @@
 # Roadmap
 
 - [x] Prepare ASX Company Profiles secure sync — replaced the invalid database credential save step with the app-owned sync URL and Header Auth; reset N8N_SYNC_SECRET through the secure form. Weekday 5:15pm Sydney schedule and BHP-only test mode unchanged.
-- [ ] Expand company-profile sync to all eleven tickers — BHP authenticated save verified 13 Dec 2026; the Ticker Universe step is still limited to BHP for testing, waiting on the owner's go-ahead.
+- [x] Expand company-profile sync — active n8n workflow now covers all 128 Watchlist instruments once, including all twelve current portfolio holdings and the original eleven; BHP authenticated save verified 13 Dec 2026.
+- [ ] Verify the first full company-profile run — the expanded weekday 5:15pm Sydney workflow is active, but its first complete 128-ticker execution has not run yet.
 - [x] Company Profile ticker research — seeded eleven public reference profiles with unavailable unsynced figures; replaced ticker-card Company News and added Portfolio holding profiles; signed-in Radar/Watchlist/Portfolio and phone checks plus 256 tests passed.
 
 - [x] Reduce repeated feed requests — thirty-minute shared refresh, fresh navigation/focus reuse and hidden-window pause; signed-in traffic checks and 251 tests passed. Nightly Close unchanged; publish to apply to the public app.
