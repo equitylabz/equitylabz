@@ -45,7 +45,7 @@ use the editor.
 - Radar presentation collections and momentum grouping live in radar-view-data, separate from the trading universe; market caps and additional quotes are explicitly fictional. Why: a richer classroom display must not imply verified rankings or expand trading permissions.
 - Radar uses deterministic d3-force quadrant spacing, no trails/connectors, and absolute window-price-movement sizing with readable minima; motion respects reduced motion. Why: readable tickers and equal sizing for rises/falls.
 
-- RadarInformation shares ticker inspection; Add to Portfolio passes only the ticker to Portfolio's order ticket. Why: one guarded order flow, never replay prices.
+- RadarInformation shares ticker inspection; Add to Portfolio passes only the ticker. Why: one guarded order flow.
 
 - Classroom scenario, diversification score and FIFO journal lot calculations live in classroom-learning; MorningPulse is shared across dashboard and portfolio, never Radar. Why: keeps learning indicators reproducible without duplicating the briefing on Radar.
 - Nav tints, tier medallions, module badges and quadrant pills use tone tokens in styles.css and BrandIcons; brief claims (1-hr delay, ASIC compliant, JCU verified, consent verified) stay unshown. Why: one visual system without unverified claims.
@@ -61,3 +61,4 @@ use the editor.
 - Watchlist news is optional in watchlist-feed; missing headlines render unavailable, not sample news. Why: valid EOD quotes must not depend on news coverage.
 - Feeds via authenticated RPC; guests see samples. Why: protect connector keys.
 - AppShell owns MarketTicker. Why: avoid duplicate logo/menu tickers.
+- Watchlist rows/tiles open RadarInformation; icons via watchlist-icons. Why: one inspection flow.
