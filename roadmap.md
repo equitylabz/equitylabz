@@ -1,7 +1,7 @@
 # Roadmap
 
-- [x] Connect ASX Company Profiles – End of Trade — added exact company_profiles field mapping and a direct upsert using the workflow's existing database credential; save failures now stop the run, and the weekday 5:15pm Sydney schedule is unchanged.
-- [ ] Verify first corrected n8n save — execute ASX Company Profiles – End of Trade once, confirm all eleven upserts succeed and inspect the refreshed rows; no run has occurred since the connection repair.
+- [x] Prepare ASX Company Profiles secure sync — replaced the invalid database credential save step with the app-owned sync URL and Header Auth; reset N8N_SYNC_SECRET through the secure form. Weekday 5:15pm Sydney schedule and BHP-only test mode unchanged.
+- [ ] Complete n8n sync credential and verify save — owner must select/create a Header Auth credential with name x-sync-secret and the newly saved matching value in the existing Upsert to Supabase step, then publish the app to apply the reset secret and run the BHP test. A successful authenticated save remains unverified; expand to eleven tickers only after testing.
 - [x] Company Profile ticker research — seeded eleven public reference profiles with unavailable unsynced figures; replaced ticker-card Company News and added Portfolio holding profiles; signed-in Radar/Watchlist/Portfolio and phone checks plus 256 tests passed.
 
 - [x] Reduce repeated feed requests — thirty-minute shared refresh, fresh navigation/focus reuse and hidden-window pause; signed-in traffic checks and 251 tests passed. Nightly Close unchanged; publish to apply to the public app.
