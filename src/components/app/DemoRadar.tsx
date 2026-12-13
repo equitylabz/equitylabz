@@ -79,7 +79,7 @@ export function RadarDemo() {
   const [compare, setCompare] = useState("BHP");
   const [search, setSearch] = useState("");
   const [informationOpen, setInformationOpen] = useState(false);
-  const [informationSection, setInformationSection] = useState<"review" | "news">("review");
+  const [informationSection, setInformationSection] = useState<"review" | "profile">("review");
   const [sector, setSector] = useState<string>("Financials");
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
@@ -191,8 +191,8 @@ export function RadarDemo() {
     setInformationSection("review");
     setInformationOpen(true);
   }
-  function openNews() {
-    setInformationSection("news");
+  function openProfile() {
+    setInformationSection("profile");
     setInformationOpen(true);
   }
   function focusRotation() {
@@ -554,7 +554,7 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution candidates={researchCandidates} selected={chosen?.code ?? ""} onFocus={setSelected} onSelect={inspect} onNews={openNews} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
+      <MomentumDistribution candidates={researchCandidates} selected={chosen?.code ?? ""} onFocus={setSelected} onSelect={inspect} onProfile={openProfile} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
         point={chosen}

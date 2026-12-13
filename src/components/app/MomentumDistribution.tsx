@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { ArrowRight, ScanLine, Newspaper } from 'lucide-react';
+import { ArrowRight, ScanLine, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { rotationCandidates, rotationDisplaySteps, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
 import { QUADRANT_STYLE, quadrantIndex } from '@/lib/radar-view-data';
@@ -8,11 +8,11 @@ import type { WatchlistFeedItem } from '@/lib/watchlist-feed';
 
 const percent = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
 const shortDate = (date: string) => `${Number(date.slice(8,10))} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(date.slice(5,7))-1] ?? ''}`;
-type Props = { candidates: ReturnType<typeof rotationCandidates>; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onNews: () => void;
+type Props = { candidates: ReturnType<typeof rotationCandidates>; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onProfile: () => void;
   connected: boolean; quotes: Record<string, WatchlistFeedItem>; window: LensWindow; onWindowChange: (window: LensWindow) => void;
   filter: RotationFilter; onFilterChange: (filter: RotationFilter) => void };
 
-export function MomentumDistribution({ candidates, selected, onFocus, onSelect, onNews, connected, quotes, window, onWindowChange, filter, onFilterChange }: Props) {
+export function MomentumDistribution({ candidates, selected, onFocus, onSelect, onProfile, connected, quotes, window, onWindowChange, filter, onFilterChange }: Props) {
   const id = useId();
   const [inspected, setInspected] = useState<number | null>(null);
   const visible = candidates.filter(c => c.signals[filter]);
@@ -84,7 +84,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
       })}</div>
       <div className="rounded-xl border border-primary/25 bg-secondary p-4"><h4 className="font-bold">Build a reasoned thesis</h4><div className="mt-3 grid gap-3 sm:grid-cols-2">{[
         ['Observe', 'Which dated transition improved or weakened the pattern?'],['Support', 'Does weekly/monthly evidence and the sector support the daily move?'],['Challenge', 'Could news, a distribution or a company-specific event contradict it?'],['Reconsider', 'What change would make you review your decision?'],
-      ].map(([title,question]) => <div key={title}><p className="text-xs font-bold uppercase tracking-wide text-primary">{title}</p><p className="mt-1 text-sm">{question}</p></div>)}</div><p className="mt-4 text-xs text-muted-foreground">Steady Uptrend is a research candidate, not a purchase recommendation. Keeping your portfolio unchanged is equally valid. No conviction score or order is generated.</p><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => onSelect(ticker.code)}>Open pre-purchase review<ArrowRight className="size-4" /></Button><Button variant="outline" size="sm" onClick={onNews}><Newspaper className="size-4" />Check company news</Button></div></div>
+      ].map(([title,question]) => <div key={title}><p className="text-xs font-bold uppercase tracking-wide text-primary">{title}</p><p className="mt-1 text-sm">{question}</p></div>)}</div><p className="mt-4 text-xs text-muted-foreground">Steady Uptrend is a research candidate, not a purchase recommendation. Keeping your portfolio unchanged is equally valid. No conviction score or order is generated.</p><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => onSelect(ticker.code)}>Open pre-purchase review<ArrowRight className="size-4" /></Button><Button variant="outline" size="sm" onClick={onProfile}><Building2 className="size-4" />Check company profile</Button></div></div>
     </> : <p className="text-sm text-muted-foreground">Select a view with covered individual tickers to investigate their rotation.</p>}
     <details className="rounded-lg border border-border px-4 py-3"><summary className="cursor-pointer text-xs font-semibold">How rotation and filters are calculated</summary><p className="mt-2 text-xs leading-relaxed text-muted-foreground">1D, 1W and 1M end at the same close; they are not successive stages. Journey markers recompute the selected window at each historical close. Price is the window return; RVOL is average volume divided by the preceding 20-session average. Quadrants use zero price change and 1× volume boundaries, exactly as Radar does. Sector-supported requires a rising ticker, at least three same-date covered peers, more than half rising and a positive peer median. Sector labels are classroom classifications; ETF categories are not economic sectors. Missing evidence never qualifies a dated filter. Unadjusted closes can be affected by splits and distributions. Price and volume do not establish causes, sustainability or future returns.</p></details>
   </section>;

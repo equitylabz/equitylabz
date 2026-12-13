@@ -5,7 +5,7 @@ import {
   Eye,
   GitCompareArrows,
   Plus,
-  Newspaper,
+  Building2,
   ScanLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import type { FeedSource } from "@/lib/portfolio";
 import { radarNarrative, guardrailPreview } from "@/lib/conviction-radar";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
 import { viewQuote } from "@/lib/radar-view-data";
-import { CompanyEvidence } from "./CompanyEvidence";
+import { CompanyProfileAccordion } from "./CompanyProfileAccordion";
 import { WatchlistChart } from "./WatchlistChart";
 
 type Props = {
@@ -45,7 +45,7 @@ type Props = {
   onWatchlist: () => void;
   onTrade: () => void;
   onRotation: () => void;
-  initialSection: "review" | "news";
+  initialSection: "review" | "profile";
   comparisonPoints: RadarPoint[];
   quoteFor?: ((code: string) => WatchlistFeedItem | undefined) | undefined;
 };
@@ -55,11 +55,11 @@ export function RadarInformation(props: Props) {
   const [comparing, setComparing] = useState(false);
   const [comparisonCode, setComparisonCode] = useState("");
   const comparisonId = useId();
-  const newsRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
   const rotationRequested = useRef(false);
-  function focusNews() {
-    newsRef.current?.focus({ preventScroll: true });
-    newsRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+  function focusProfile() {
+    profileRef.current?.focus({ preventScroll: true });
+    profileRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
   }
   const { point: p } = props;
   if (!p) return null;
@@ -79,15 +79,11 @@ export function RadarInformation(props: Props) {
   const comparison = alternatives.find((point) => point.code === comparisonCode) ?? alternatives[0];
   const charted = comparing ? comparison : undefined;
   const chartedQuote = charted ? props.quoteFor?.(charted.code) : undefined;
-  const peerQuotes = Object.fromEntries(props.comparisonPoints.flatMap(point => {
-    const quote = props.quoteFor?.(point.code);
-    return quote ? [[point.code,quote]] : [];
-  }));
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
         onOpenAutoFocus={(event) => {
-          if (props.initialSection === "news") { event.preventDefault(); focusNews(); }
+          if (props.initialSection === "profile") { event.preventDefault(); focusProfile(); }
         }}
         onCloseAutoFocus={(event) => {
           if (rotationRequested.current) { event.preventDefault(); rotationRequested.current = false; props.onRotation(); }
@@ -165,7 +161,7 @@ export function RadarInformation(props: Props) {
         </div>
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Ticker investigation shortcuts">
           <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={() => { rotationRequested.current = true; props.onOpenChange(false); }}><ScanLine className="shrink-0" />Rotation Lens</Button>
-          <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={focusNews}><Newspaper className="shrink-0" />Company News</Button>
+          <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={focusProfile}><Building2 className="shrink-0" />Company Profile</Button>
         </div>
         {!props.tradable ? (
           <p className="text-xs text-muted-foreground">
@@ -286,8 +282,8 @@ export function RadarInformation(props: Props) {
             </div>
           ) : null}
         </dl>
-        <div ref={newsRef} tabIndex={-1} role="region" aria-label={`${p.code} company news`} className="@container scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
-          <CompanyEvidence key={p.code} code={p.code} quote={props.quote} source={props.source} quotes={peerQuotes} />
+        <div ref={profileRef} tabIndex={-1} role="region" aria-label={`${p.code} company profile`} className="@container scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+          <CompanyProfileAccordion key={p.code} ticker={p.code} />
         </div>
         <section className="space-y-2 border-l-2 border-primary bg-secondary p-3">
           <h3 className="font-bold">What if you added $1,000?</h3>

@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Connect ASX Company Profiles – End of Trade — added exact company_profiles field mapping and a direct upsert using the workflow's existing database credential; save failures now stop the run, and the weekday 5:15pm Sydney schedule is unchanged.
+- [ ] Verify first corrected n8n save — execute ASX Company Profiles – End of Trade once, confirm all eleven upserts succeed and inspect the refreshed rows; no run has occurred since the connection repair.
+- [x] Company Profile ticker research — seeded eleven public reference profiles with unavailable unsynced figures; replaced ticker-card Company News and added Portfolio holding profiles; signed-in Radar/Watchlist/Portfolio and phone checks plus 256 tests passed.
+
 - [x] Reduce repeated feed requests — thirty-minute shared refresh, fresh navigation/focus reuse and hidden-window pause; signed-in traffic checks and 251 tests passed. Nightly Close unchanged; publish to apply to the public app.
 - [ ] Replacement ticker-intelligence workflow — owner selected the proposed one-row-per-ticker n8n pipeline to replace the current Yahoo summary pipeline; Google News RSS and ASX announcement licensing are not yet obtained, so choose permitted substantive article/document sources and resolve branch joining, schema migration and safe cutover before building or deactivating the existing feed.
 - [x] Compact company intelligence reader — ticker open/close, two relevance-first articles, ten-sentence display maximum and thesis exercise removal verified in account Watchlist, Portfolio and ticker card; phone/dark checks and 246 tests passed.
@@ -31,4 +35,4 @@
 - [x] Radar daily history — active n8n workflow updated; 201 ticker histories backfilled and retained in Cloud; window/baseline/coverage tests passed.
 - [ ] Publish Radar history update — app publication is needed for future scheduled Cloud retention; next scheduled run of the updated Yahoo workflow remains unverified.
 
-- [x] Rotation Lens redesign — dated ticker journey, peer evidence and URL research filters; review/news shortcuts verified in guest and signed-in Yahoo views, laptop/phone/dark mode; 214 tests passed.
+- [x] Rotation Lens redesign — dated ticker journey, peer evidence and URL research filters; review/profile shortcuts verified in guest and signed-in Yahoo views, laptop/phone/dark mode; 214 tests passed.

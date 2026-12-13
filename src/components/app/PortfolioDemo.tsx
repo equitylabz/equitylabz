@@ -5,6 +5,7 @@ import { closeDateKey } from "@/lib/portfolio-closes";
 import {
   ArrowRight,
   BookOpenCheck,
+  Building2,
   ListChecks,
   NotebookPen,
   PieChart as PieIcon,
@@ -19,7 +20,7 @@ import { ThesisJournal } from "./ThesisJournal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { PersonalTickerNews } from './PersonalTickerNews';
+import { CompanyProfileAccordion } from "./CompanyProfileAccordion";
 import { BentoIcon, type BentoKind } from "./BrandIcons";
 import { isWatchlistFeed, sampleWatchlistFeed, type WatchlistFeed } from "@/lib/watchlist-feed";
 import { useMarketFeed } from "@/hooks/use-market-feed";
@@ -452,6 +453,7 @@ export function PortfolioDemo() {
     refetchOnWindowFocus: "always",
   });
   const [mode, setMode] = useState<"mine" | "sample">("mine");
+  const [profileCode, setProfileCode] = useState("");
   const sampleFeed = samplePortfolioFeed(state.day);
   const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
   const evidence = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
@@ -473,6 +475,10 @@ export function PortfolioDemo() {
   const mixed = Object.entries(displayState.holdings).some(([code, shares]) => shares > 0 && portfolioQuoteSource(feed, code, source) === "sample") && source !== "sample";
   const empty = holdingRows(displayState, feed).length === 0;
   const activity = [...displayState.orders].reverse();
+  const holdingCodes = Object.entries(displayState.holdings)
+    .filter(([, shares]) => shares > 0)
+    .map(([code]) => code);
+  const selectedProfileCode = holdingCodes.includes(profileCode) ? profileCode : (holdingCodes[0] ?? "");
   const core = allocationGap(displayState, feed);
   const health = diversificationBreakdown(displayState, Object.fromEntries(Object.entries(feed.quotes).map(([code, item]) => [code, item.price])));
   const thesisCount = displayState.orders.filter((order) => order.thesis.trim().length > 0).length;
@@ -596,7 +602,18 @@ export function PortfolioDemo() {
       <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
-      <PersonalTickerNews feed={evidence.data} source={evidence.source} holdings={displayState.holdings} loading={evidence.loading} />
+      <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="holding-profiles-title">
+        <div className="flex items-start gap-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tone-emerald-soft text-primary" aria-hidden><Building2 className="size-7" fill="currentColor" fillOpacity={0.14} /></span>
+          <div><h2 id="holding-profiles-title" className="text-xl font-extrabold">Company profiles</h2><p className="mt-1 text-sm text-muted-foreground">Choose a holding to investigate its business, risks, financial figures and supplied briefings.</p></div>
+        </div>
+        {holdingCodes.length ? <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a holding company profile">
+            {holdingCodes.map(code => <Button key={code} type="button" size="sm" variant={selectedProfileCode === code ? "default" : "outline"} aria-pressed={selectedProfileCode === code} onClick={() => setProfileCode(code)}>{code}</Button>)}
+          </div>
+          <CompanyProfileAccordion key={selectedProfileCode} ticker={selectedProfileCode} />
+        </> : <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">No holdings yet. Your company profiles will appear here after a practice buy fills.</p>}
+      </section>
       {mode === "mine" ? (
         <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
       ) : (

@@ -59,7 +59,7 @@ export function WatchlistDemo() {
   const [filters, setFilters] = useState<WatchlistFilters>(EMPTY_WATCHLIST_FILTERS);
   const [category, setCategory] = useState("Materials");
   const [cardCode, setCardCode] = useState<string | null>(null);
-  const [cardSection, setCardSection] = useState<"review" | "news">("review");
+  const [cardSection, setCardSection] = useState<"review" | "profile">("review");
   const [orderItem, setOrderItem] = useState<WatchlistItem | null>(null);
   const getQuote = (item: WatchlistItem): WatchlistFeedItem => {
     const quote = feed.data.items[item.code] ?? sample.items[item.code];
@@ -85,7 +85,7 @@ export function WatchlistDemo() {
     setState((old) => ({ ...old, watchlist: isSaved ? old.watchlist.filter((code) => code !== item.code) : [...new Set([...old.watchlist, item.code])] }));
     toast.success(isSaved ? `${item.code} removed from your Watchlist` : `${item.code} added to your Watchlist`);
   }
-  function openCard(code: string, section: "review" | "news" = "review") {
+  function openCard(code: string, section: "review" | "profile" = "review") {
     setCardSection(section);
     setCardCode(code);
   }
