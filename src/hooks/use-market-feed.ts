@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { readMarketFeed } from "@/lib/market-feed.functions";
+import { MARKET_FEED_REFRESH } from "@/lib/market-feed-refresh";
 import { useDemo } from "@/components/app/DemoProvider";
 
 /** Base URL of the nightly market feed. Unset means the labelled sample close is shown. */
@@ -33,9 +34,7 @@ export function useMarketFeed<T>(endpoint: "index" | "sectors" | "pulse" | "watc
     },
     enabled: !guest && FEED_BASE_URL.length > 0,
     retry: 1,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: "always",
+    ...MARKET_FEED_REFRESH,
   });
   if (guest) return { data: sample, source: "sample" as const, loading: false };
   if (q.data !== undefined && valid(q.data)) return { data: q.data, source: "live" as const, loading: false };
