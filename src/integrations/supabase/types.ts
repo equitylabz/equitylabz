@@ -69,6 +69,112 @@ export type Database = {
           },
         ]
       }
+      company_profiles: {
+        Row: {
+          about_summary: string
+          announcement_category: string
+          announcement_date: string
+          asx_announcement_summary: string
+          book_to_market: string
+          common_shares: string
+          company_name: string
+          diversification_role: string
+          dividend_yield: string
+          eps_value: string
+          est_employees: string
+          franking_pct: string
+          global_markets: string
+          headquarters: string
+          is_etf: boolean
+          is_price_sensitive: boolean
+          key_risk_factors: string
+          main_activities: string
+          market_cap: string
+          news_sources_text: string
+          news_summary: string
+          pe_ratio: string
+          price_to_book: string
+          price_to_sales: string
+          products_services: string
+          revenue_yoy: string
+          risk_tier: string
+          roe_pct: string
+          sector_industry: string
+          ticker: string
+          updated_at: string
+          volatility_note: string
+        }
+        ComputedFields: never
+        Insert: {
+          about_summary: string
+          announcement_category?: string
+          announcement_date: string
+          asx_announcement_summary: string
+          book_to_market?: string
+          common_shares?: string
+          company_name: string
+          diversification_role: string
+          dividend_yield?: string
+          eps_value?: string
+          est_employees: string
+          franking_pct?: string
+          global_markets: string
+          headquarters: string
+          is_etf?: boolean
+          is_price_sensitive?: boolean
+          key_risk_factors: string
+          main_activities: string
+          market_cap?: string
+          news_sources_text?: string
+          news_summary: string
+          pe_ratio?: string
+          price_to_book?: string
+          price_to_sales?: string
+          products_services: string
+          revenue_yoy?: string
+          risk_tier: string
+          roe_pct?: string
+          sector_industry: string
+          ticker: string
+          updated_at?: string
+          volatility_note: string
+        }
+        Update: {
+          about_summary?: string
+          announcement_category?: string
+          announcement_date?: string
+          asx_announcement_summary?: string
+          book_to_market?: string
+          common_shares?: string
+          company_name?: string
+          diversification_role?: string
+          dividend_yield?: string
+          eps_value?: string
+          est_employees?: string
+          franking_pct?: string
+          global_markets?: string
+          headquarters?: string
+          is_etf?: boolean
+          is_price_sensitive?: boolean
+          key_risk_factors?: string
+          main_activities?: string
+          market_cap?: string
+          news_sources_text?: string
+          news_summary?: string
+          pe_ratio?: string
+          price_to_book?: string
+          price_to_sales?: string
+          products_services?: string
+          revenue_yoy?: string
+          risk_tier?: string
+          roe_pct?: string
+          sector_industry?: string
+          ticker?: string
+          updated_at?: string
+          volatility_note?: string
+        }
+        Relationships: []
+      }
       portfolio_daily_closes: {
         Row: {
           cash: number
