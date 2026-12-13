@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { ChevronRight, LogOut, Menu } from "lucide-react";
@@ -139,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function AppShellContent({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const showTicker = useLocation({ select: (location) => location.pathname === "/dashboard" });
+  const showTicker = true;
   const { view, setView } = useDemo();
   useXpSync();
   return (
@@ -147,8 +147,8 @@ function AppShellContent({ children }: { children: ReactNode }) {
       <ComplianceBar view={view} onViewChange={setView} />
       <header className={`relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] ${showTicker ? "" : "lg:hidden"}`}>
         <Link to="/dashboard" className="flex min-w-0 items-center gap-2">
-          <BrandMark size={64} />
-          <span className="font-display font-bold text-foreground">
+          <BrandMark size={88} />
+          <span className="font-display text-2xl font-extrabold tracking-tight text-foreground">
             Equity<span className="text-brand-labz">labz</span>
           </span>
         </Link>
