@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Compact company intelligence reader — ticker open/close, two relevance-first articles, ten-sentence display maximum and thesis exercise removal verified in account Watchlist, Portfolio and ticker card; phone/dark checks and 246 tests passed.
+- [ ] Full Yahoo article access — requires verified permitted article text; keep headline/excerpt coverage honest, no unapproved scraping.
+
 - [x] Personalised company newsroom — holdings/watchlist ticker selection, company-named headline priority, same-close market/sector evidence and interactive thesis lab verified in account Portfolio, Watchlist, Radar and Dashboard; laptop/phone/dark checks and 241 tests passed.
 - [x] ASX announcements paused — shared cards removed, generation disabled and announcement-derived health alerts excluded; no stored account data removed.
 - [x] Yahoo article retention — active n8n builder retains five independently matched stories per ticker for thirty days; weekday 5:30pm Brisbane schedule unchanged. Last successful run replay restored news only, including two dated WHC stories, without changing market observations.
