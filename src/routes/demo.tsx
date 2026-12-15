@@ -10,7 +10,6 @@ import { WatchlistDemo } from "@/components/app/DemoTrading";
 import { PortfolioDemo } from "@/components/app/PortfolioDemo";
 import { RadarDemo } from "@/components/app/DemoRadar";
 import { NextFloorChecklist, NextStepCard, TowerGraphic } from "@/components/app/EquityTower";
-import { AccessCard, FloorGuideCard, GuestActionCard, GuestMarketCard, WelcomeCard, XpBadgesCard } from "@/components/app/TowerJourney";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
@@ -65,22 +64,11 @@ const GUEST_TOWER_STATUS = towerStatus(GUEST_TOWER_EVIDENCE);
 
 function GuestTowerPreview() {
   const [openFloor, setOpenFloor] = useState<FloorId | null>(null);
-  const inspect = (floor: FloorId) => {
-    setOpenFloor(floor);
-    window.setTimeout(() => document.getElementById("floor-inspection")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 50);
-  };
   return (
     <div className="space-y-8">
-      <p className="rounded-2xl border bg-secondary p-4 text-sm font-semibold text-primary">Mia's sample journey · explore every card and floor without saving progress.</p>
-      <WelcomeCard name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
-      <AccessCard name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
-      <TowerGraphic status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={(floor) => floor ? inspect(floor) : setOpenFloor(null)} />
-      <NextFloorChecklist status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} floor={openFloor ?? 2} reveal={openFloor !== null} />
-      <NextStepCard status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} onTarget={() => document.getElementById("guest-action")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
-      <div id="guest-action" className="scroll-mt-6"><GuestActionCard /></div>
-      <XpBadgesCard status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
-      <FloorGuideCard status={GUEST_TOWER_STATUS} onInspect={inspect} />
-      <GuestMarketCard />
+      <TowerGraphic name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={setOpenFloor} />
+      <NextStepCard status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} onTarget={() => undefined} guest />
+      <NextFloorChecklist status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
     </div>
   );
 }

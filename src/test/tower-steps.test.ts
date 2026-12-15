@@ -12,33 +12,36 @@ describe("tower next step", () => {
     expect(s.floor.name).toBe("Junior Cadet");
     expect(nextStep(s.next!.id, e, s.xpToNext)?.title).toBe("Pick a company you know");
   });
-  it("next step is the first available Still needed gate", () => {
-    const e = buildEvidence({ ...base, watchlistReasons: 3 }, initialDemo());
+  it("next step is the first Still needed task", () => {
+    const e = buildEvidence({ ...base, xp: 30, watchlistReasons: 3 }, initialDemo());
     const s = towerStatus(e);
+    expect(s.floor.name).toBe("Teller");
     const firstNeeded = gateRows(s.next!.id, e).find((r) => !r.done)!;
-    expect(firstNeeded.key).toBe("module-1");
+    expect(firstNeeded.key).toBe("modules-1-2");
     expect(nextStep(s.next!.id, e, s.xpToNext)?.title).toBe(firstNeeded.step.title);
   });
-  it("compare is now a student step on Floor 3", () => {
-    const e = buildEvidence({ ...base, xp: 200, watchlistReasons: 3, awardKeys: ["lesson:1", "lesson:2"] }, initialDemo());
+  it("picks added without reasons are asked for reasons to earn the Teller XP", () => {
+    const e = buildEvidence(base, { ...initialDemo(), watchlist: ["CBA", "WOW", "BHP"] });
     const s = towerStatus(e);
-    expect(s.next?.id).toBe(3);
-    expect(gateRows(3, e).find((r) => r.key === "compare")?.done).toBe(false);
-    expect(nextStep(3, e, s.xpToNext)?.target).toBe("compare");
+    expect(s.floor.name).toBe("Junior Cadet");
+    expect(nextStep(s.next!.id, e, s.xpToNext)?.title).toBe("Say why you picked each company");
+  });
+  it("comparing two companies is an Analyst task", () => {
+    const e = buildEvidence({ ...base, xp: 700, startingFloor: { floor: 4, radarKept: true } }, initialDemo());
+    const s = towerStatus(e);
+    expect(s.next?.id).toBe(5);
+    expect(nextStep(5, e, s.xpToNext)?.target).toBe("compare");
   });
   it("sample evidence never ticks a box", () => {
     const e = { ...buildEvidence({ ...base, watchlistReasons: 5 }, initialDemo()), source: "sample" as const };
-    expect(gateRows(2, e).every((r) => !r.done)).toBe(true);
-    expect(gateRows(2, e).every((r) => r.progress === "Sample preview — no task is ticked")).toBe(true);
+    expect(gateRows(3, e).every((r) => !r.done)).toBe(true);
+    expect(gateRows(3, e).every((r) => r.progress === "Sample preview — no task is ticked")).toBe(true);
   });
-  it("shows real Watchlist and Pulse progress against the required amounts", () => {
-    const e = buildEvidence({ ...base, watchlistReasons: 1 }, { ...initialDemo(), pulseDays: ["2026-12-14", "2026-12-15"] });
-    expect(gateRows(2, e).find((r) => r.key === "watch-reasons")?.progress).toBe("1 of 3 companies with reasons");
-    expect(gateRows(4, e).find((r) => r.key === "pulse-3")?.progress).toBe("2 of 3 Pulse days");
-  });
-  it("shows both parts of a two-module requirement", () => {
-    const e = buildEvidence({ ...base, awardKeys: ["lesson:3"] }, initialDemo());
-    expect(gateRows(4, e).find((r) => r.key === "modules-3-4")?.progress).toBe("1 of 2 module checks passed");
+  it("shows real progress against the required amounts", () => {
+    const e = buildEvidence({ ...base, watchlistReasons: 1, awardKeys: ["lesson:3"] }, { ...initialDemo(), watchlist: ["CBA"] });
+    expect(gateRows(2, e).find((r) => r.key === "watch-3")?.progress).toBe("1 of 3 companies added");
+    expect(gateRows(3, e).find((r) => r.key === "watch-reasons")?.progress).toBe("1 of 3 companies with reasons");
+    expect(gateRows(4, e).find((r) => r.key === "modules-3-4")?.progress).toBe("1 of 2 module quizzes passed");
   });
   it("grandfathered Analyst keeps Radar", () => {
     const e = buildEvidence({ ...base, xp: 440, startingFloor: { floor: 4, radarKept: true } }, initialDemo());

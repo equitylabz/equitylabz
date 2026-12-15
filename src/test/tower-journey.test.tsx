@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NextFloorChecklist, NextStepCard } from "@/components/app/EquityTower";
-import { AccessCard, FloorGuideCard, WelcomeCard } from "@/components/app/TowerJourney";
+import { NextFloorChecklist, NextStepCard, TowerGraphic } from "@/components/app/EquityTower";
 import { towerStatus, type FloorId, type TowerEvidence } from "@/lib/equity-tower";
-import { entryProofLabel, floorWorkLabel, FLOOR_GUIDE } from "@/lib/tower-journey";
-import { nextStep } from "@/lib/tower-steps";
+import { FLOOR_GUIDE } from "@/lib/tower-journey";
+import { gateRows, nextStep } from "@/lib/tower-steps";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
@@ -37,82 +36,53 @@ const base = (over: Partial<TowerEvidence> = {}): TowerEvidence => ({
   ...over,
 });
 
-const tellerEvidence = base({
-  xp: 150,
-  watchlist: ["CBA", "WOW", "BHP"],
-  watchlistReasons: 3,
-  awardKeys: ["lesson:1"],
-});
-const analystEvidence = base({
-  xp: 650,
-  watchlist: ["CBA", "WOW", "BHP"],
-  watchlistReasons: 3,
-  awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4"],
-  comparisons: 1,
-  ordersWithThesis: 1,
-  pulseDays: ["2026-12-10", "2026-12-11", "2026-12-14"],
-});
-const investorEvidence = base({
-  xp: 1000,
-  watchlist: ["CBA", "WOW", "BHP"],
-  watchlistReasons: 3,
-  awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4", "lesson:5", "lesson:6"],
-  comparisons: 1,
-  ordersWithThesis: 1,
-  pulseDays: ["2026-12-10", "2026-12-11", "2026-12-14"],
-  priceMoveExplanations: 1,
-  holdings: [
-    { code: "VAS", sector: "ETF", core: true, etf: true, percent: 10 },
-    { code: "CBA", sector: "Financials", core: false, etf: false, percent: 20 },
-    { code: "BHP", sector: "Materials", core: false, etf: false, percent: 20 },
-    { code: "CSL", sector: "Health Care", core: false, etf: false, percent: 20 },
-  ],
-});
+const picks = { watchlist: ["CBA", "WOW", "BHP"], watchlistReasons: 3 };
+const tellerEvidence = base({ ...picks, xp: 30 });
+const analystEvidence = base({ ...picks, xp: 650, awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4"], ordersWithThesis: 1 });
+const investorEvidence = base({ ...analystEvidence, xp: 1000, awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4", "lesson:5", "lesson:6"], comparisons: 1 });
 
 const cases: { floor: FloorId; evidence: TowerEvidence; action: string }[] = [
   { floor: 1, evidence: base(), action: "Pick a company you know" },
-  { floor: 2, evidence: tellerEvidence, action: "Finish Module 2 on core and satellite investing" },
-  { floor: 4, evidence: analystEvidence, action: "Hold 4 investments across 3 sectors" },
-  { floor: 5, evidence: investorEvidence, action: "Reach 40% core ETF while keeping the 20% cap" },
+  { floor: 2, evidence: tellerEvidence, action: "Finish Modules 1 and 2 and pass their quizzes" },
+  { floor: 4, evidence: analystEvidence, action: "Compare 2 companies on your Watchlist" },
+  { floor: 5, evidence: investorEvidence, action: "Hold 4 or more investments" },
 ];
 
-describe("Tower floor direction", () => {
-  it.each(cases)("keeps Floor $floor achievements separate from its forward action", ({ floor, evidence, action }) => {
+describe("Get Started three parts", () => {
+  it.each(cases)("Floor $floor shows where you are, one next step and what is next", ({ floor, evidence, action }) => {
     const status = towerStatus(evidence);
     expect(status.floor.id).toBe(floor);
     expect(nextStep(status.next?.id ?? null, evidence, status.xpToNext)?.title).toBe(action);
     const guide = FLOOR_GUIDE[floor];
 
     const { container } = render(<>
-      <WelcomeCard name="Student" status={status} evidence={evidence} />
-      <AccessCard name="Student" status={status} evidence={evidence} />
-      <NextFloorChecklist status={status} evidence={evidence} floor={floor} />
+      <TowerGraphic name="Student" status={status} evidence={evidence} openFloor={null} onOpenFloor={vi.fn()} />
       <NextStepCard status={status} evidence={evidence} onTarget={vi.fn()} />
-      <FloorGuideCard status={status} onInspect={vi.fn()} />
+      <NextFloorChecklist status={status} evidence={evidence} />
     </>);
-    const card = (step: number) => container.querySelector(`[data-journey-step="${step}"]`)?.textContent ?? "";
+    const part = (n: number) => container.querySelector(`[data-part="${n}"]`);
 
-    expect(card(1)).toContain(guide.proved);
-    expect(card(1)).toContain(guide.learn);
-    expect(card(1)).toContain(action);
-    expect(card(2)).toContain(`do this next: ${action}`);
-    expect(card(4)).toContain(entryProofLabel(floor, status.floor.id));
-    expect(card(4)).toContain(floorWorkLabel(floor, status.floor.id));
-    expect(card(4)).toContain(guide.proved);
-    expect(card(4)).toContain(guide.learn);
+    expect(container.querySelectorAll("[data-part]")).toHaveLength(3);
+    expect(part(1)?.textContent).toContain(`You proved: ${guide.proved}`);
+    expect(part(1)?.textContent).toContain(`Now you: ${guide.now}`);
     expect(screen.getByRole("heading", { name: action })).toBeInTheDocument();
-    expect(card(8)).toContain(guide.proved);
-    expect(card(8)).toContain(guide.learn);
-    expect(card(8)).not.toContain("Unlocks:");
+    expect(part(2)?.querySelectorAll("button, a")).toHaveLength(1);
+    for (const row of gateRows(status.next!.id, evidence)) expect(part(3)?.textContent).toContain(row.label);
+    expect(part(3)?.querySelectorAll("button, a")).toHaveLength(0);
   });
 
-  it("advances a Teller past completed Module 2 to the comparison", () => {
-    const evidence = base({ ...tellerEvidence, awardKeys: ["lesson:1", "lesson:2"] });
-    const status = towerStatus(evidence);
-    const action = "Compare 2 companies on your Watchlist";
-    const { container } = render(<WelcomeCard name="Student" status={status} evidence={evidence} />);
+  it("a tapped locked floor describes what will be proved without claiming it", () => {
+    const status = towerStatus(tellerEvidence);
+    const { container } = render(<TowerGraphic name="Student" status={status} evidence={tellerEvidence} openFloor={5} onOpenFloor={vi.fn()} />);
+    const detail = container.querySelector("#floor-detail")?.textContent ?? "";
+    expect(detail).toContain("To get here you will prove:");
+    expect(detail).toContain(FLOOR_GUIDE[5].proved);
+  });
 
-    expect(nextStep(status.next?.id ?? null, evidence, status.xpToNext)?.title).toBe(action);
-    expect(container.querySelector('[data-journey-step="1"]')?.textContent).toContain(action);
+  it("the Penthouse turns the next step into today in your portfolio", () => {
+    const evidence = base({ xp: 2000, startingFloor: { floor: 7, radarKept: true } });
+    const status = towerStatus(evidence);
+    render(<NextStepCard status={status} evidence={evidence} onTarget={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Today in your portfolio" })).toBeInTheDocument();
   });
 });

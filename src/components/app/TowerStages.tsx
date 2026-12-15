@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Check, Lock, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Sparkles, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { FLOORS, RADAR_FLOOR, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
-import { CORE_TARGET_PERCENT, guardrailCheck, HOLDING_CAP_PERCENT, MOVE_STARTERS } from "@/lib/tower-steps";
+import { FLOORS, type FloorId, type TowerEvidence } from "@/lib/equity-tower";
+import { guardrailCheck, MOVE_STARTERS } from "@/lib/tower-steps";
 import { INSTRUMENTS, money, quote } from "@/lib/demo-market";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { useDemo } from "./DemoProvider";
@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 function TaskShell({ id, icon, title, line, onClose, children }: { id: string; icon: string; title: string; line: string; onClose?: () => void; children: ReactNode }) {
   return (
-    <JourneyCard id={id} step={6} icon={icon} title={`Do it now · ${title}`} instruction={line}>
+    <JourneyCard id={id} step={2} label="Your next step" icon={icon} title={title} instruction={line}>
       {onClose ? <div className="mb-3 flex justify-end"><button type="button" onClick={onClose} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-muted"><X className="size-4" aria-hidden /> Close task</button></div> : null}
       {children}
     </JourneyCard>
@@ -172,43 +172,6 @@ export function ExplainMove({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Guardrail meter: four plain checks with bars toward their targets. */
-export function GuardrailMeter({ evidence }: { evidence: TowerEvidence | null }) {
-  const g = guardrailCheck(evidence?.holdings ?? []);
-  const rows = [
-    { label: `Core ETF toward ${CORE_TARGET_PERCENT}%`, value: `${g.core.percent.toFixed(0)}%`, pct: Math.min(100, (g.core.percent / CORE_TARGET_PERCENT) * 100), ok: g.core.ok },
-    { label: `Biggest company ${HOLDING_CAP_PERCENT}% or less`, value: g.largest.code ? `${g.largest.code} ${g.largest.percent.toFixed(0)}%` : "None yet", pct: Math.min(100, (g.largest.percent / HOLDING_CAP_PERCENT) * 100), ok: g.largest.ok, cap: true },
-    { label: "4 or more holdings", value: `${g.holdings.count}`, pct: Math.min(100, (g.holdings.count / 4) * 100), ok: g.holdings.ok },
-    { label: "3 or more sectors", value: `${g.sectors.count}`, pct: Math.min(100, (g.sectors.count / 3) * 100), ok: g.sectors.ok },
-  ];
-  return (
-    <section aria-labelledby="guardrails" data-testid="guardrail-meter" className="rounded-2xl border bg-card p-5 shadow-card sm:p-6">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-        <img src={FLOOR_ICONS[5]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
-        <div className="min-w-0">
-          <h2 id="guardrails" className="font-display text-2xl font-extrabold tracking-tight">Your portfolio guardrails</h2>
-          <p className="mt-1 text-sm text-muted-foreground">How balanced your practice portfolio is right now.</p>
-        </div>
-      </div>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-        {rows.map((r) => (
-          <li key={r.label} className="rounded-xl bg-muted/45 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold">{r.label}</span>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${r.ok ? "bg-primary text-primary-foreground" : "bg-gold-soft text-gold-foreground"}`}>{r.ok ? "On track" : "Not yet"}</span>
-            </div>
-            <p className="mt-1 font-mono text-xl font-extrabold">{r.value}</p>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
-              <div className={`h-full rounded-full ${r.cap && !r.ok ? "bg-destructive" : r.ok ? "bg-primary" : "bg-home-amber"}`} style={{ width: `${r.pct}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <Link to="/portfolio" className="mt-4 inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline">Open Portfolio <ArrowRight className="size-4" aria-hidden /></Link>
-    </section>
-  );
-}
-
 /** Part C3: weekly review — snapshot, guardrail check and a thesis update per holding. */
 export function WeeklyReview({ evidence, onClose }: { evidence: TowerEvidence | null; onClose: () => void }) {
   const { state } = useDemo();
@@ -255,40 +218,6 @@ export function WeeklyReview({ evidence, onClose }: { evidence: TowerEvidence | 
   );
 }
 
-/** Stage tools: Radar open or locked with a plain reason; competition only when the teacher enabled it. */
-export function StageTools({ status }: { status: TowerStatus }) {
-  const analyst = FLOORS[RADAR_FLOOR - 1]!;
-  return (
-    <section aria-labelledby="tools" className="grid gap-3 sm:grid-cols-2">
-      <h2 id="tools" className="sr-only">Your tools</h2>
-      {status.radarUnlocked ? (
-        <Link to="/radar" className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border bg-card p-4 shadow-card hover:bg-muted/40">
-          <img src={FLOOR_ICONS[4]} alt="" width={56} height={56} className="size-14 object-contain" />
-          <span className="min-w-0"><span className="block font-display text-lg font-extrabold">ASX Radar is open</span><span className="text-sm text-muted-foreground">See price vs. volume quadrants</span></span>
-          <ArrowRight className="size-5 text-primary" aria-hidden />
-        </Link>
-      ) : (
-        <div className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-home-violet/30 bg-home-violet-soft p-4">
-          <span className="grid size-14 place-items-center rounded-2xl bg-home-violet text-primary-foreground"><Lock className="size-6" aria-hidden /></span>
-          <span className="min-w-0"><span className="block font-display text-lg font-extrabold text-home-violet">ASX Radar is locked</span><span className="text-sm">It opens when you reach {analyst.name} (Floor {RADAR_FLOOR}), so you know the basics first.</span></span>
-        </div>
-      )}
-      {status.competitionUnlocked ? (
-        <Link to="/competition" className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border bg-card p-4 shadow-card hover:bg-muted/40">
-          <img src={FLOOR_ICONS[7]} alt="" width={56} height={56} className="size-14 object-contain" />
-          <span className="min-w-0"><span className="block font-display text-lg font-extrabold">Class competition</span><span className="text-sm text-muted-foreground">Your teacher turned this on</span></span>
-          <ArrowRight className="size-5 text-primary" aria-hidden />
-        </Link>
-      ) : (
-        <div className="grid min-h-20 grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-home-violet/30 bg-home-violet-soft p-4">
-          <span className="grid size-14 place-items-center rounded-2xl bg-home-violet text-primary-foreground"><Lock className="size-6" aria-hidden /></span>
-          <span className="min-w-0"><span className="block font-display text-lg font-extrabold text-home-violet">Competition is off</span><span className="text-sm">Your teacher decides if and when your class competes.</span></span>
-        </div>
-      )}
-    </section>
-  );
-}
-
 /** Stage 3: yesterday's movers among the student's own holdings and Watchlist. */
 export function YourMovers() {
   const { state } = useDemo();
@@ -300,8 +229,8 @@ export function YourMovers() {
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
         <img src={WATCHLIST_ICONS["watchlist"]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
         <div className="min-w-0">
-          <h2 id="movers" className="font-display text-2xl font-extrabold tracking-tight">Your companies at the last close</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Biggest moves among what you hold and watch — read them with the Pulse below.</p>
+          <h2 id="movers" className="font-display text-2xl font-extrabold tracking-tight">Today in your portfolio</h2>
+          <p className="mt-1 text-sm text-muted-foreground">The biggest moves among what you hold and watch at the last close.</p>
         </div>
       </div>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -312,6 +241,7 @@ export function YourMovers() {
           </li>
         ))}
       </ul>
+      <Link to="/portfolio" className="mt-4 inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline">Open Portfolio <ArrowRight className="size-4" aria-hidden /></Link>
     </section>
   );
 }

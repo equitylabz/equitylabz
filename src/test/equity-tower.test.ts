@@ -8,20 +8,47 @@ const base = (over: Partial<TowerEvidence> = {}): TowerEvidence => ({
   ordersWithThesis: 0, holdings: [], pulseDays: [], priceMoveExplanations: 0, weeklyReviews: 0,
   balancedCloses: 0, recordedCloses: 0, defenseSubmitted: false, latestTotalProfit: null, ...over,
 });
-const tellerReady = { watchlist: ["BHP", "CBA", "CSL"], watchlistReasons: 3, awardKeys: ["lesson:1"] };
+const tellerReady = { watchlist: ["BHP", "CBA", "CSL"], watchlistReasons: 3 };
+const bankerReady = { ...tellerReady, awardKeys: ["lesson:1", "lesson:2"] };
 
 describe("Equity Tower promotion", () => {
   it("XP alone never promotes", () => {
     const s = towerStatus(base({ xp: 5000 }));
     expect(s.floor.name).toBe("Junior Cadet");
-    expect(s.stillNeeded).toContain("Add 3 Watchlist companies, each with a reason");
+    expect(s.stillNeeded).toContain("Add 3 companies you know to your Watchlist");
   });
   it("gates alone never promote without the XP threshold", () => {
-    expect(towerStatus(base({ ...tellerReady, xp: 149 })).floor.name).toBe("Junior Cadet");
-    expect(towerStatus(base({ ...tellerReady, xp: 150 })).floor.name).toBe("Teller");
+    expect(towerStatus(base({ ...tellerReady, xp: 29 })).floor.name).toBe("Junior Cadet");
+    expect(towerStatus(base({ ...tellerReady, xp: 30 })).floor.name).toBe("Teller");
+  });
+  it("three Watchlist picks with reasons (30 XP) reach Teller on day one", () => {
+    expect(towerStatus(base({ ...tellerReady, xp: 30 })).floor.id).toBe(2);
   });
   it("reports XP to the next floor", () => {
     expect(towerStatus(base({ ...tellerReady, xp: 200 })).xpToNext).toBe(150);
+  });
+  it("places each task on the approved floor", () => {
+    const keys = (f: 2 | 3 | 4 | 5 | 6 | 7) => GATES[f].map((g) => g.key);
+    expect(keys(2)).toEqual(["watch-3"]);
+    expect(keys(3)).toEqual(["modules-1-2", "watch-reasons"]);
+    expect(keys(4)).toEqual(["thesis-sentence", "first-order", "modules-3-4"]);
+    expect(keys(5)).toEqual(["compare", "modules-5-6"]);
+    expect(keys(6)).toEqual(["hold-4", "core-40", "cap-20", "modules-7-8"]);
+    expect(keys(7)).toEqual(["weekly-reviews", "explain-move", "modules-9-10", "sustained", "balanced-mastery"]);
+  });
+  it("Teller needs Modules 1 and 2 plus a reason for each pick to reach Banker", () => {
+    expect(towerStatus(base({ ...tellerReady, awardKeys: ["lesson:1"], xp: 400 })).floor.name).toBe("Teller");
+    expect(towerStatus(base({ ...bankerReady, xp: 350 })).floor.name).toBe("Banker");
+  });
+  it("reading the Pulse is never required for a floor", () => {
+    const e = base({ ...bankerReady, xp: 650, ordersWithThesis: 1, awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4"] });
+    expect(e.pulseDays).toEqual([]);
+    expect(towerStatus(e).floor.name).toBe("Analyst");
+  });
+  it("Investor needs a comparison; price moves and weekly reviews wait for Wealth Planner", () => {
+    const analyst = base({ xp: 5000, startingFloor: { floor: 4, radarKept: true }, awardKeys: ["lesson:5", "lesson:6"] });
+    expect(towerStatus(analyst).floor.id).toBe(4);
+    expect(towerStatus({ ...analyst, comparisons: 1 }).floor.id).toBe(5);
   });
   it("sample data never satisfies a gate", () => {
     const s = towerStatus(base({ ...tellerReady, xp: 5000, source: "sample" }));
@@ -54,7 +81,7 @@ describe("badges and overrides", () => {
     expect(towerStatus(e).floor.id).toBe(1);
   });
   it("a teacher gate override counts, XP still required", () => {
-    const e = base({ awardKeys: ["lesson:1"], xp: 150, overrides: [{ kind: "gate", gateKey: "watch-reasons" }] });
+    const e = base({ xp: 30, overrides: [{ kind: "gate", gateKey: "watch-3" }] });
     expect(towerStatus(e).floor.name).toBe("Teller");
     expect(towerStatus({ ...e, xp: 10 }).floor.name).toBe("Junior Cadet");
   });

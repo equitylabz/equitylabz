@@ -7,7 +7,7 @@ export type Floor = { id: FloorId; name: string; minXp: number; nickname?: strin
 
 export const FLOORS: Floor[] = [
   { id: 1, name: "Junior Cadet", minXp: 0, nickname: "Lobby" },
-  { id: 2, name: "Teller", minXp: 150 },
+  { id: 2, name: "Teller", minXp: 30 },
   { id: 3, name: "Banker", minXp: 350 },
   { id: 4, name: "Analyst", minXp: 650 },
   { id: 5, name: "Investor", minXp: 1000 },
@@ -57,39 +57,33 @@ const maxCompany = (e: TowerEvidence) => Math.max(0, ...e.holdings.filter((h) =>
 const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.core).reduce((s, h) => s + h.percent, 0);
 const sectors = (e: TowerEvidence) => new Set(e.holdings.map((h) => h.sector)).size;
 const capOk = (e: TowerEvidence) => e.holdings.length > 0 && maxCompany(e) <= 20 + 1e-6;
-/** Smallest core ETF share that counts as "established" toward the 40% target. */
-export const CORE_ESTABLISHED_PERCENT = 10;
 
-/** Gates needed to ENTER each floor (index = floor id). */
+/** Tasks done on floor N are the gates needed to ENTER floor N+1 (index = floor being entered). */
 export const GATES: Record<FloorId, Gate[]> = {
   1: [],
-  2: [
-    { key: "watch-reasons", label: "Add 3 Watchlist companies, each with a reason", met: (e) => e.watchlistReasons >= 3 },
-    { key: "module-1", label: "Finish Module 1 and pass its check", met: (e) => lesson(e, 1) },
-  ],
+  2: [{ key: "watch-3", label: "Add 3 companies you know to your Watchlist", met: (e) => e.watchlist.length >= 3 || e.watchlistReasons >= 3 }],
   3: [
-    { key: "module-2", label: "Finish Module 2 (core and satellite, ETFs)", met: (e) => lesson(e, 2) },
-    { key: "compare", label: "Compare 2 Watchlist companies", met: (e) => e.comparisons >= 1 },
-    { key: "thesis-sentence", label: "Write a thesis sentence", met: (e) => guidedThesis(e) || e.ordersWithThesis >= 1 },
+    { key: "modules-1-2", label: "Finish Modules 1 and 2 and pass their quizzes", met: (e) => lesson(e, 1) && lesson(e, 2) },
+    { key: "watch-reasons", label: "Give a reason for each of your 3 picks", met: (e) => e.watchlistReasons >= 3 },
   ],
   4: [
+    { key: "thesis-sentence", label: "Write a thesis sentence", met: (e) => guidedThesis(e) || e.ordersWithThesis >= 1 },
     { key: "first-order", label: "Place your first practice order with a thesis", met: (e) => e.ordersWithThesis >= 1 },
     { key: "modules-3-4", label: "Finish Modules 3 and 4", met: (e) => lesson(e, 3) && lesson(e, 4) },
-    { key: "pulse-3", label: "Read the Pulse on 3 different days", met: (e) => new Set(e.pulseDays).size >= 3 },
   ],
   5: [
-    { key: "spread", label: "Hold 4+ investments across 3+ sectors", met: (e) => e.holdings.length >= 4 && sectors(e) >= 3 },
-    { key: "cap-20", label: "Keep every company at 20% or less", met: capOk },
-    { key: "core-started", label: "Start your core ETF toward the 40% target", met: (e) => corePercent(e) >= CORE_ESTABLISHED_PERCENT },
+    { key: "compare", label: "Compare 2 Watchlist companies", met: (e) => e.comparisons >= 1 },
     { key: "modules-5-6", label: "Finish Modules 5 and 6", met: (e) => lesson(e, 5) && lesson(e, 6) },
-    { key: "explain-move", label: "Explain one price move", met: (e) => e.priceMoveExplanations >= 1 },
   ],
   6: [
-    { key: "guardrails", label: "Meet both rules: 40%+ core ETF and the 20% cap", met: (e) => capOk(e) && corePercent(e) >= 40 },
+    { key: "hold-4", label: "Hold 4 or more investments", met: (e) => e.holdings.length >= 4 },
+    { key: "core-40", label: "Build your core ETF to 40% or more", met: (e) => corePercent(e) >= 40 },
+    { key: "cap-20", label: "Keep every company at 20% or less", met: capOk },
     { key: "modules-7-8", label: "Finish Modules 7 and 8", met: (e) => lesson(e, 7) && lesson(e, 8) },
-    { key: "weekly-reviews", label: "Do 2 weekly reviews with a thesis update", met: (e) => e.weeklyReviews >= 2 },
   ],
   7: [
+    { key: "weekly-reviews", label: "Do 2 weekly reviews with a thesis update", met: (e) => e.weeklyReviews >= 2 },
+    { key: "explain-move", label: "Explain one price move", met: (e) => e.priceMoveExplanations >= 1 },
     { key: "modules-9-10", label: "Finish Modules 9 and 10", met: (e) => lesson(e, 9) && lesson(e, 10) },
     { key: "sustained", label: "Keep a balanced portfolio for 10 closes", met: (e) => capOk(e) && corePercent(e) >= 40 && e.balancedCloses >= 10 },
     { key: "balanced-mastery", label: "Submit your portfolio defense", met: (e) => e.defenseSubmitted },

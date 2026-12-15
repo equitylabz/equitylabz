@@ -10,13 +10,12 @@ import f5 from "@/assets/tower-icons/floor-5.webp.asset.json";
 import f6 from "@/assets/tower-icons/floor-6.webp.asset.json";
 import f7 from "@/assets/tower-icons/floor-7.webp.asset.json";
 import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
-import { FLOORS, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
-import { gateOpensInClass, gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
+import { FLOORS, towerBadges, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
+import { gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
-import { entryProofLabel, floorWorkLabel, FLOOR_GUIDE } from "@/lib/tower-journey";
+import { floorSentence, FLOOR_GUIDE } from "@/lib/tower-journey";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useDemo } from "./DemoProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,25 +23,22 @@ import { Textarea } from "@/components/ui/textarea";
 export const FLOOR_ICONS: Record<FloorId, string> = { 1: f1.url, 2: f2.url, 3: f3.url, 4: f4.url, 5: f5.url, 6: f6.url, 7: f7.url };
 export type TowerTargetHandler = (target: TowerTarget) => void;
 
-/** Shared Watchlist-style shell for the nine numbered Get Started teaching cards. */
-export function JourneyCard({ step, icon, title, instruction, children, id, emerald = false, collapseOnMobile = false, mobileSummary = "Open this card", forceOpen = false }: { step: number; icon: string; title: string; instruction: string; children: ReactNode; id?: string; emerald?: boolean; collapseOnMobile?: boolean; mobileSummary?: string; forceOpen?: boolean }) {
-  const isMobile = useIsMobile();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const expanded = !isMobile || mobileOpen || forceOpen;
+/** Shared shell for the three Get Started parts: where you are, your next step, what is next. */
+export function JourneyCard({ step, label, icon, title, instruction, children, id, emerald = false }: { step: 1 | 2 | 3; label: string; icon: string; title: string; instruction?: string; children: ReactNode; id?: string; emerald?: boolean }) {
   return (
-    <section id={id} data-journey-step={step} aria-labelledby={`journey-${step}-title`} className={`scroll-mt-6 rounded-2xl border p-5 shadow-card sm:p-6 ${emerald ? "border-primary bg-primary text-primary-foreground shadow-home-glow" : "bg-card"}`}>
+    <section id={id} data-part={step} aria-labelledby={`part-${step}-title`} className={`scroll-mt-6 rounded-2xl border p-5 shadow-card sm:p-6 ${emerald ? "border-primary bg-primary text-primary-foreground shadow-home-glow" : "bg-card"}`}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
         <span className="relative shrink-0">
           <img src={icon} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
-          <span className={`absolute -bottom-2 -left-2 grid size-8 place-items-center rounded-full border-2 border-card font-mono text-sm font-extrabold ${emerald ? "bg-card text-primary" : "bg-primary text-primary-foreground"}`} aria-label={`Step ${step} of 9`}>{step}</span>
+          <span aria-hidden className={`absolute -bottom-2 -left-2 grid size-8 place-items-center rounded-full border-2 border-card font-mono text-sm font-extrabold ${emerald ? "bg-card text-primary" : "bg-primary text-primary-foreground"}`}>{step}</span>
         </span>
         <div className="min-w-0">
-          <p className={`text-xs font-bold uppercase tracking-[0.14em] ${emerald ? "text-primary-foreground/80" : "text-primary"}`}>Card {step} of 9</p>
-          <h2 id={`journey-${step}-title`} className="mt-0.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
-          <p className={`mt-1 text-sm ${emerald ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{instruction}</p>
+          <p className={`text-xs font-bold uppercase tracking-[0.14em] ${emerald ? "text-primary-foreground/80" : "text-primary"}`}>{label}</p>
+          <h2 id={`part-${step}-title`} className="mt-0.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+          {instruction ? <p className={`mt-1 text-sm ${emerald ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{instruction}</p> : null}
         </div>
       </div>
-      <div className="mt-5">{collapseOnMobile ? <details open={expanded} onToggle={(e) => setMobileOpen(e.currentTarget.open)}><summary className="min-h-11 cursor-pointer rounded-xl bg-secondary px-4 py-3 text-sm font-bold text-primary lg:hidden">{mobileSummary}</summary><div className="mt-4 lg:mt-0">{children}</div></details> : children}</div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
@@ -96,7 +92,7 @@ function FloorPill({
     <button
       type="button"
       aria-expanded={isOpen}
-      aria-controls={`floor-${floor.id}-gates`}
+      aria-controls="floor-detail"
       onClick={onToggle}
       className={`flex min-h-14 w-full items-center gap-3 rounded-full border-2 px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:px-4 ${PILL[state]} ${
         isOpen ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""
@@ -122,24 +118,58 @@ function FloorPill({
   );
 }
 
+/** Part 1 — where you are: floor, one "You proved… Now you…" sentence, XP bar and the Tower with the lift on your floor. */
 export function TowerGraphic({
+  name,
   status,
   evidence,
   openFloor,
   onOpenFloor,
 }: {
+  name: string;
   status: TowerStatus;
   evidence: TowerEvidence | null;
   openFloor: FloorId | null;
   onOpenFloor: (floor: FloorId | null) => void;
-  onTarget?: (target: TowerTarget) => void;
 }) {
+  const [towerOpen, setTowerOpen] = useState(false);
+  const towerVisible = towerOpen || openFloor !== null;
   const current = status.floor.id;
   const sample = evidence?.source !== "account";
+  const shown = openFloor ?? current;
+  const shownFloor = FLOORS[shown - 1]!;
+  const guide = FLOOR_GUIDE[shown];
+  const words = floorSentence(shown, current);
+  const kept = shown === current && current > 1 && evidence?.startingFloor?.floor === current;
+  const pct = status.next ? Math.min(100, Math.max(0, Math.round((status.xp / Math.max(1, status.next.minXp)) * 100))) : 100;
+  const badges = evidence ? towerBadges(evidence).filter((b) => b.earned) : [];
   return (
-    <JourneyCard step={3} icon={FLOOR_ICONS[7]} title="Equity Tower · tap a floor to inspect" instruction="Inspect what each floor recognises as entry proof and the forward work that comes after it." collapseOnMobile mobileSummary="Open the Tower and seven floor buttons">
-      {sample ? <p className="mb-4 inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">Mia's sample Tower · no saved progress</p> : null}
+    <JourneyCard step={1} label="Where you are" icon={FLOOR_ICONS[current]} title={`${status.floor.name} · Floor ${current} of 7`} instruction={sample ? "Mia's sample Tower · nothing is saved" : `${name}, this is your floor in the Equity Tower.`}>
+      <div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={status.next ? `XP toward ${status.next.name}` : "Top floor"}>
+        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+      </div>
+      <p className="mt-2 text-sm font-semibold tabular-nums">★ {status.xp.toLocaleString("en-AU")} XP<span className="font-normal text-muted-foreground"> · {status.next ? `${status.next.minXp.toLocaleString("en-AU")} XP needed for ${status.next.name}` : "Top floor reached"}</span></p>
 
+      <div id="floor-detail" aria-live="polite" className="mt-4 rounded-2xl bg-secondary p-4">
+        {shown !== current ? (
+          <p className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-display text-lg font-extrabold tracking-tight">Floor {shown} · {shownFloor.name}<span className="ml-2 text-sm font-semibold text-muted-foreground">{shown < current ? "Reached" : `Locked · ${shownFloor.minXp.toLocaleString("en-AU")} XP`}</span></span>
+            <button type="button" onClick={() => onOpenFloor(null)} className="min-h-11 rounded-lg px-2 text-sm font-semibold text-primary hover:underline">Back to my floor</button>
+          </p>
+        ) : null}
+        <p className="text-base">{kept ? "You kept this floor from before the Tower opened." : <><strong>{words.proved}</strong> {guide.proved}</>}</p>
+        <p className="mt-1 text-base"><strong>{words.now}</strong> {guide.now}</p>
+      </div>
+
+      {badges.length ? (
+        <ul aria-label="Badges earned" className="mt-3 flex flex-wrap gap-2">
+          {badges.map((b) => <li key={b.key} className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold"><Award className="size-4 text-gold-foreground" aria-hidden />{b.name}</li>)}
+        </ul>
+      ) : null}
+
+      <button type="button" aria-expanded={towerVisible} aria-controls="tower-building" onClick={() => setTowerOpen((open) => !open)} className="mt-4 min-h-11 w-full rounded-xl bg-muted/60 px-4 py-3 text-left text-sm font-bold text-primary lg:hidden">{towerVisible ? "Hide the Tower" : "See the whole Tower"}</button>
+      <div id="tower-building" className={`${towerVisible ? "" : "hidden"} lg:block`}>
+        <p className="mt-3 text-sm text-muted-foreground">Tap a floor to see what it asks for.</p>
       <div className="relative mt-6 grid gap-6 lg:block">
         <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:mx-0 lg:max-w-[290px]">
           <img
@@ -182,95 +212,72 @@ export function TowerGraphic({
           })}
         </ol>
       </div>
-
-    </JourneyCard>
-  );
-}
-
-const goClass = "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:underline";
-
-export function GateList({ rows, onTarget }: { rows: ReturnType<typeof gateRows>; onTarget?: TowerTargetHandler | undefined }) {
-  const { setActiveModule } = useDemo();
-  return (
-    <ul className="mt-3 space-y-2">
-      {rows.map((r) => {
-        const inClass = gateOpensInClass(r.key);
-        return (
-          <li key={r.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card px-3 py-2">
-            {r.done ? <Check className="size-5 text-primary" aria-hidden /> : <Clock className="size-5 text-gold-foreground" aria-hidden />}
-            <span className="min-w-0">
-              <span className="block text-sm font-medium">{r.label}</span>
-              <span className={`block text-xs font-semibold ${r.done ? "text-primary" : "text-gold-foreground"}`}>{r.done ? "Done" : "Still needed"} · {r.progress}</span>
-            </span>
-            {!r.done ? (
-              inClass ? <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">Opens in class</span> : r.step.target && onTarget ? (
-                <button type="button" onClick={() => onTarget(r.step.target!)} className={goClass}>
-                  Go <ArrowRight className="size-4" aria-hidden />
-                </button>
-              ) : r.step.to === "/equityed" ? (
-                <Link to="/equityed" search={{ open: r.step.module ?? 1 }} onClick={() => setActiveModule(r.step.module ?? 1)} className={goClass}>
-                  Go <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              ) : (
-                <Link to={r.step.to} className={goClass}>
-                  Go <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              )
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-export function NextFloorChecklist({ status, evidence, onTarget, floor: requestedFloor, reveal = false }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget?: TowerTargetHandler; floor?: FloorId; reveal?: boolean }) {
-  const floor = requestedFloor ? FLOORS[requestedFloor - 1]! : status.next ?? status.floor;
-  const guide = FLOOR_GUIDE[floor.id];
-  const rows = evidence ? gateRows(floor.id, evidence) : [];
-  const xpDone = status.xp >= floor.minXp;
-  return (
-    <JourneyCard id="floor-inspection" step={4} icon={FLOOR_ICONS[floor.id]} title={`Inspecting Floor ${floor.id} · ${floor.name}`} instruction="Done and Still needed use your saved evidence, with your real progress on every line." collapseOnMobile mobileSummary="Show XP and Done / Still needed checklist" forceOpen={reveal}>
-      <div id={`floor-${floor.id}-gates`} className="home-fade-in rounded-2xl border bg-muted/40 p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h3 className="font-display text-xl font-extrabold tracking-tight">{guide.description}</h3><p className="mt-1 text-sm text-muted-foreground"><strong>{entryProofLabel(floor.id, status.floor.id)}</strong> {guide.proved}</p><p className="mt-1 text-sm text-muted-foreground"><strong>{floorWorkLabel(floor.id, status.floor.id)}</strong> {guide.learn}</p></div>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${floor.id < status.floor.id ? "bg-primary text-primary-foreground" : floor.id === status.floor.id ? "bg-home-amber text-home-navy" : "bg-home-violet text-primary-foreground"}`}>{floor.id < status.floor.id ? "Reached" : floor.id === status.floor.id ? "Your floor" : "Locked"}</span>
-        </div>
-        <div className="mt-4 rounded-xl bg-card p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-bold">XP requirement · {floor.minXp.toLocaleString("en-AU")} XP</span><span className={`font-mono font-bold ${xpDone ? "text-primary" : "text-gold-foreground"}`}>{status.xp.toLocaleString("en-AU")} XP now</span></div>
-          <p className="mt-1 text-xs text-muted-foreground">{floor.id === 1 ? "Everyone starts here · no XP needed" : floor.id <= status.floor.id ? "You met this entry XP requirement; the achievement above is yours." : xpDone ? "XP requirement met; evidence tasks still decide promotion." : `${Math.max(0, floor.minXp - status.xp).toLocaleString("en-AU")} more XP needed for this floor.`}</p>
-        </div>
-        {rows.length ? <GateList rows={rows} onTarget={onTarget} /> : <p className="mt-3 rounded-xl bg-card p-3 text-sm">Everyone starts in the Lobby. Your first task is picking a familiar company.</p>}
-        <p className="mt-3 rounded-xl bg-card p-3 text-xs"><strong>{floor.id === 7 ? "Continue:" : "Next floor:"}</strong> {guide.next}</p>
-        {evidence?.source !== "account" ? <p className="mt-3 text-xs text-muted-foreground">Mia's sample view — sample data never ticks a box. Sign in to save your own evidence.</p> : null}
       </div>
     </JourneyCard>
   );
 }
 
-export function NextStepCard({ status, evidence, onTarget }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget: TowerTargetHandler }) {
+function TaskRow({ done, label, progress }: { done: boolean; label: string; progress: string }) {
+  return (
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl bg-muted/45 px-4 py-3">
+      {done ? <Check className="size-5 text-primary" aria-hidden /> : <Clock className="size-5 text-gold-foreground" aria-hidden />}
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{label}</span>
+        <span className={`block text-xs font-semibold ${done ? "text-primary" : "text-gold-foreground"}`}>{done ? "Done" : "Still needed"} · {progress}</span>
+      </span>
+    </li>
+  );
+}
+
+/** Part 3 — what is next: the XP and the tasks that earn the next floor, Done or Still needed. No buttons. */
+export function NextFloorChecklist({ status, evidence }: { status: TowerStatus; evidence: TowerEvidence | null }) {
+  const next = status.next;
+  if (!next)
+    return (
+      <JourneyCard step={3} label="What is next" icon={FLOOR_ICONS[7]} title="You reached the Penthouse">
+        <p className="text-sm">There is no higher floor. Keep reading the Pulse and reviewing your portfolio each week.</p>
+      </JourneyCard>
+    );
+  const rows = evidence ? gateRows(next.id, evidence) : [];
+  const xpDone = evidence?.source === "account" && status.xp >= next.minXp;
+  return (
+    <JourneyCard step={3} label="What is next" icon={FLOOR_ICONS[next.id]} title={`To reach ${next.name} · Floor ${next.id}`} instruction="The lift rises when you have the XP and every task is done.">
+      <ul className="space-y-2">
+        <TaskRow done={xpDone} label={`Earn ${next.minXp.toLocaleString("en-AU")} XP`} progress={`${status.xp.toLocaleString("en-AU")} of ${next.minXp.toLocaleString("en-AU")} XP`} />
+        {rows.map((r) => <TaskRow key={r.key} done={r.done} label={r.label} progress={r.progress} />)}
+      </ul>
+      {evidence?.source !== "account" ? <p className="mt-3 text-xs text-muted-foreground">Mia's sample view — sample data never ticks a box. Sign in to save your own progress.</p> : null}
+    </JourneyCard>
+  );
+}
+
+/** Part 2 — one next step: a single continue card with one button. */
+export function NextStepCard({ status, evidence, onTarget, guest = false }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget: TowerTargetHandler; guest?: boolean }) {
   const navigate = useNavigate();
   const { setActiveModule } = useDemo();
   const step: TowerStep | null = evidence ? nextStep(status.next?.id ?? null, evidence, status.xpToNext) : null;
   const go = () => {
-    if (!step) return;
+    if (!step) return void navigate({ to: "/portfolio" });
     if (step.target) return onTarget(step.target);
-    if (step.to === "/dashboard") return onTarget("stage0");
     if (step.module) setActiveModule(step.module);
     void navigate(step.to === "/equityed" ? { to: "/equityed", search: { open: step.module ?? 1 } } : { to: step.to });
   };
   const badge = step?.target === "stage0" ? "First Watch" : step?.target === "explain" ? "Explained a Move" : step?.to === "/portfolio" && step.title.includes("first") ? "First Trade" : null;
+  const buttonClass = "mt-5 min-h-12 bg-card px-6 text-base font-bold text-primary hover:bg-card/90";
   return (
-    <JourneyCard step={5} icon={FLOOR_ICONS[status.floor.id]} title="One next step" instruction={status.next ? `On ${status.floor.name}, this unfinished task points toward ${status.next.name}; completed entry gates stay achievements.` : "Continue the Penthouse's forward review and reflection; completed entry gates stay achievements."} emerald>
-      {step ? <>
-        <h3 id="next-step" className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{step.title}</h3>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+    <JourneyCard id="next-step" step={2} label="Your next step" icon={FLOOR_ICONS[status.floor.id]} title={step?.title ?? "Today in your portfolio"} emerald>
+      {step ? (
+        <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <span className="inline-flex items-center gap-1"><Clock className="size-4" aria-hidden /> About {step.minutes} min</span>
           {step.xp ? <span className="inline-flex items-center gap-1"><Star className="size-4" aria-hidden /> Up to {step.xp} XP</span> : null}
           {badge ? <span className="inline-flex items-center gap-1"><Award className="size-4" aria-hidden /> May earn {badge} badge</span> : null}
         </p>
-        <Button onClick={go} className="mt-5 min-h-12 bg-card px-6 text-base font-bold text-primary hover:bg-card/90">Start <ArrowRight className="size-5" aria-hidden /></Button>
-      </> : <h3 id="next-step" className="font-display text-2xl font-extrabold tracking-tight">{status.next ? "Your next available task is being prepared" : "You reached the Penthouse"}</h3>}
+      ) : <p className="text-sm">See how your companies closed, then read today's Pulse.</p>}
+      {guest ? (
+        <Button asChild className={buttonClass}><Link to="/auth">Sign in to start <ArrowRight className="size-5" aria-hidden /></Link></Button>
+      ) : (
+        <Button onClick={go} className={buttonClass}>{step ? "Start" : "Open Portfolio"} <ArrowRight className="size-5" aria-hidden /></Button>
+      )}
     </JourneyCard>
   );
 }
@@ -308,9 +315,8 @@ export function StarterPicker({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <JourneyCard id="starter-picker" step={6} icon={WATCHLIST_ICONS["watchlist"]!} title="Do it now · pick a company you know" instruction="Add a real Watchlist reason; your XP, badge and checklist refresh when it saves.">
-      <p className="mb-4 rounded-xl bg-secondary p-3 text-sm font-semibold">You have $10,000 practice money. You don't have to spend it today.</p>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <JourneyCard id="starter-picker" step={2} label="Your next step" icon={WATCHLIST_ICONS["watchlist"]!} title="Pick a company you know" instruction="Tap a company, say why in a few words, and add it. Do this three times.">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {STARTER_COMPANIES.map((c) => {
           const item = WATCHLIST_ITEMS.find((w) => w.code === c.code);
           const done = saved.includes(c.code);
@@ -355,23 +361,5 @@ export function StarterPicker({ onDone }: { onDone: () => void }) {
         </p>
       ) : null}
     </JourneyCard>
-  );
-}
-
-/** Compact tower summary used on phones above the Next step; the full building follows further down. */
-export function TowerSummary({ status }: { status: TowerStatus }) {
-  const pct = status.next ? Math.min(100, Math.max(0, Math.round(((status.xp - status.floor.minXp) / Math.max(1, status.next.minXp - status.floor.minXp)) * 100))) : 100;
-  return (
-    <section aria-label="Your floor" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border bg-card p-4 shadow-card">
-      <img src={FLOOR_ICONS[status.floor.id]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card" />
-      <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Equity Tower · Floor {status.floor.id} of 7</p>
-        <p className="truncate font-display text-xl font-extrabold tracking-tight">{status.floor.name}</p>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={status.next ? `XP toward ${status.next.name}` : "Top floor"}>
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">{status.next ? `${status.xpToNext.toLocaleString("en-AU")} XP to ${status.next.name}` : "You reached the Penthouse"}</p>
-      </div>
-    </section>
   );
 }
