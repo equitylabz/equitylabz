@@ -76,7 +76,7 @@ export function isPortfolioFeed(value: unknown): value is PortfolioFeed {
 }
 
 export function sourceLabel(source: FeedSource) {
-  return source === "live" ? "LIVE" : source === "cached" ? "CACHED" : "SAMPLE";
+  return source === "live" ? "CLOSE" : source === "cached" ? "CACHED" : "SAMPLE";
 }
 
 export function completePortfolioFeed(feed: PortfolioFeed, day: number): PortfolioFeed {

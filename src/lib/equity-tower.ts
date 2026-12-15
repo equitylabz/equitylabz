@@ -45,7 +45,7 @@ export type TowerEvidence = {
   recordedCloses: number;
   defenseSubmitted: boolean;
   latestTotalProfit: number | null;
-  startingFloor?: { floor: FloorId; radarKept: boolean };
+  startingFloor?: { floor: FloorId; radarKept: boolean } | undefined;
   overrides?: { kind: "gate" | "radar" | "competition"; gateKey?: string | null }[];
 };
 

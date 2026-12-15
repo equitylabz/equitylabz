@@ -62,7 +62,7 @@ function DataBadge({ source }: { source: FeedSource }) {
           : "border-border bg-card text-foreground"
       }
     >
-      {source === "live" ? "LIVE via n8n" : sourceLabel(source)}
+      {source === "live" ? "Close · feed" : sourceLabel(source)}
     </Badge>
   );
 }
@@ -575,7 +575,7 @@ export function PortfolioDemo() {
         ))}
       </dl>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        <span className="font-bold">Data badges:</span> LIVE means a valid current feed response;
+        <span className="font-bold">Data badges:</span> CLOSE means a valid end-of-day feed response;
         CACHED means the last valid saved feed response; SAMPLE means fictional classroom data.
         Fallback order: live feed → last saved close → labelled sample. Practice orders and fills
         remain simulated.

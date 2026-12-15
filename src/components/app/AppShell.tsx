@@ -1,11 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { ChevronRight, LogOut, Menu } from "lucide-react";
+import { ChevronRight, Lock, LogOut, Menu } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { NAV } from "@/lib/nav";
-import { BentoIcon, TierMedallion, type BentoKind } from "./BrandIcons";
+import { BentoIcon, type BentoKind } from "./BrandIcons";
+import { useTower } from "@/hooks/use-tower";
+import { FLOOR_ICONS } from "./EquityTower";
 
 const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
   "/dashboard": "dashboard",
@@ -16,7 +18,6 @@ const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
   "/competition": "competition",
   "/settings": "settings",
 };
-import { TIERS, tierFor } from "@/lib/tiers";
 import { ComplianceBar } from "./ComplianceBar";
 import { BrandMark } from "./BrandMark";
 import { Progress } from "@/components/ui/progress";
@@ -30,8 +31,10 @@ import { MarketTicker } from "./MarketTicker";
 function ProfileHub() {
   const account = useAccount();
   const xp = account.xp;
-  const { current, next, progress } = tierFor(xp);
-  const tierIndex = TIERS.indexOf(current);
+  const { status } = useTower();
+  const current = status.floor;
+  const next = status.next;
+  const progress = next ? Math.min(1, (xp - current.minXp) / Math.max(1, next.minXp - current.minXp)) : 1;
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">
@@ -60,10 +63,10 @@ function ProfileHub() {
       {!isTeacher ? (
         <div className="mt-4">
           <div className="mb-3 flex items-center gap-3">
-            <TierMedallion tier={tierIndex} size={44} />
+            <img src={FLOOR_ICONS[current.id]} alt="" width={48} height={48} className="size-12" />
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                Tier {tierIndex + 1} of {TIERS.length}
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                Equity Tower · Floor {current.id} of 7
               </p>
               <p className="truncate text-sm font-semibold text-foreground">{current.name}</p>
             </div>
@@ -71,7 +74,7 @@ function ProfileHub() {
           <div className="mb-1.5 flex justify-between text-xs tabular-nums">
             <span className="font-semibold text-gold-foreground">★ {xp} XP</span>
             <span className="text-muted-foreground">
-              {next ? `${next.minXp - xp} XP to ${next.name}` : "Top tier"}
+              {next ? `${next.minXp - xp} XP to ${next.name}` : "Top floor"}
             </span>
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />
@@ -88,6 +91,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
   const account = useAccount();
   const { setView } = useDemo();
+  const { status } = useTower();
   const queryClient = useQueryClient();
   async function signOut() {
     await queryClient.cancelQueries();
@@ -113,7 +117,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             <span className="block text-sm font-semibold">{item.label}</span>
             <span className="block truncate text-xs text-muted-foreground">{item.hint}</span>
           </span>
-          <ChevronRight className="size-4 text-muted-foreground" />
+          {item.to === "/radar" && !status.radarUnlocked ? (
+            <Lock className="size-4 text-home-violet" aria-label="Locked until Analyst" />
+          ) : (
+            <ChevronRight className="size-4 text-muted-foreground" />
+          )}
         </Link>
       ))}
       <Button

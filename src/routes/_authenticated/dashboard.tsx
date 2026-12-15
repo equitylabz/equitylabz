@@ -1,44 +1,28 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Check,
-  ChevronDown,
-  Clock,
-  Flame,
-  Radio,
-  Star,
-} from "lucide-react";
+import { Check, Clock } from "lucide-react";
 import { useAccount } from "@/hooks/use-account";
 import { useMarketFeed, FEED_BASE_URL } from "@/hooks/use-market-feed";
 import { pageHead } from "@/lib/head";
 import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
-import { INSTRUMENTS, money, quote } from "@/lib/demo-market";
-import { coreValue, totalValue, type DemoState } from "@/lib/demo-engine";
+import { money } from "@/lib/demo-market";
 import { aestDate, pulseStreak, recordPulse } from "@/lib/foundation";
-import { tierFor, TIERS } from "@/lib/tiers";
-import { MODULES } from "@/lib/modules";
+import { useTower } from "@/hooks/use-tower";
+import { NextFloorChecklist, NextStepCard, StarterPicker, TowerGraphic } from "@/components/app/EquityTower";
 import {
   arrow,
   closeLabel,
-  companyMovers,
   isIndexFeed,
   isPulseFeed,
   isSectorFeed,
-  moverQuotes,
   sampleIndex,
   samplePulse,
   sampleSectors,
   signed,
-  SAMPLE_MACRO,
-  feedMoverQuotes,
 } from "@/lib/market-feed";
-import { TickerIntelligenceCards } from "@/components/app/TickerIntelligenceCards";
-import { PortfolioAlerts } from "@/components/app/PortfolioAlerts";
 import { useDemo } from "@/components/app/DemoProvider";
-import { BentoIcon, type BentoKind } from "@/components/app/BrandIcons";
 import { Button } from "@/components/ui/button";
-import { allocationGap, completePortfolioFeed, holdingRows, isPortfolioFeed, portfolioMetrics, portfolioQuoteSource, samplePortfolioFeed, sourceLabel, type PortfolioFeed, type FeedSource } from "@/lib/portfolio";
-import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { completePortfolioFeed, isPortfolioFeed, portfolioMetrics, samplePortfolioFeed, sourceLabel } from "@/lib/portfolio";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
@@ -92,8 +76,7 @@ function useCountUp(target: number, run: boolean) {
 
 function Home() {
   const account = useAccount();
-  const { state, setState, ready, setActiveModule } = useDemo();
-  const navigate = useNavigate();
+  const { state, setState, ready } = useDemo();
   const [today, setToday] = useState("");
   const [hour, setHour] = useState(9);
   useEffect(() => {
@@ -106,7 +89,6 @@ function Home() {
   const sectors = useMarketFeed("sectors", sampleSectors(day), isSectorFeed);
   const pulse = useMarketFeed("pulse", samplePulse(day), isPulseFeed);
   const market = useMarketFeed("portfolio", samplePortfolioFeed(day), isPortfolioFeed);
-  const evidence = useMarketFeed("watchlist", sampleWatchlistFeed(day), isWatchlistFeed);
   const portfolioFeed = completePortfolioFeed(market.data, day);
   const live = index.source === "live";
   const sampleClose = closeLabel(day);
@@ -116,157 +98,69 @@ function Home() {
 
   const firstName = account.handle.split(/[\s_.]/)[0] || account.handle;
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const watch = [...new Set([...state.watchlist, ...Object.keys(state.holdings).filter((c) => (state.holdings[c] ?? 0) > 0)])];
-  const watchMovers = feedMoverQuotes(watch, day, market.data.quotes, market.source);
-  const [pulseOpen, setPulseOpen] = useState(true);
-  const pulseRef = useRef<HTMLDivElement>(null);
 
-  const openModule = (n: number) => {
-    setActiveModule(n);
-    void navigate({ to: "/equityed", search: { open: n } });
-  };
+  const tower = useTower();
+  const [stage0, setStage0] = useState(false);
+  const stage0Open = stage0 || (!!tower.evidence && tower.status.floor.id === 1 && tower.evidence.watchlistReasons === 0);
+  const metrics = portfolioMetrics(state, portfolioFeed);
+  const closeTag = index.source === "sample" ? `Close · ${label} · sample` : `Close · ${label}`;
+  const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
 
   return (
-    <div className="-mt-2 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="inline-flex items-center gap-2 rounded-full bg-home-teal-soft px-3 py-1 font-semibold text-home-teal">
-          {live ? <Radio className="size-4" /> : <Clock className="size-4" />}
-          {index.source === "sample" ? "Last close · sample data" : `${sourceLabel(index.source)} end-of-day feed`}
-        </span>
-        <span className="text-muted-foreground">{closeLine}</span>
-      </header>
-
-      <section aria-labelledby="greeting" className="space-y-2">
-        <h1 id="greeting" className="text-3xl font-bold text-foreground sm:text-4xl">
-          {greeting}, {firstName}. <span className="text-home-teal">Here's the market in 30 seconds.</span>
-        </h1>
-        <p className="text-base text-muted-foreground">
-          Based on the displayed close · {label}. One read, one decision, then class.
-        </p>
-        {ready ? <XpLine state={state} today={today} /> : <Skeleton className="h-6 w-80" />}
-      </section>
-
-      {ready ? <Hero feed={index.data} live={live} weekday={weekday} /> : <Skeleton className="h-64" />}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {ready ? <PortfolioCard state={state} marketChange={index.data.change} feed={portfolioFeed} source={market.source} /> : <Skeleton className="h-64" />}
-        {ready && !market.loading && !evidence.loading ? <PortfolioAlerts feed={portfolioFeed} source={market.source} news={evidence.data} newsSource={evidence.source} /> : <Skeleton className="h-64" />}
-      </div>
-
-      <section aria-labelledby="ways-in">
-        <h2 id="ways-in" className="mb-3 text-xl font-bold">Start here — four ways in</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          <WayIn
-            n={1}
-            tone="teal"
-            title="Learn"
-            onClick={() => openModule(1)}
-            cta={`Start Module 1 — ${MODULES.find(m => m.n === 1)?.title ?? "How the ASX & Capital Markets Work"} →`}
-            body="Work through short 15-slide lessons that explain how the ASX, shares, ETFs and dividends actually work, starting with Module 1: How the ASX & Capital Markets Work. Each lesson builds one idea at a time in plain English and ends with a quick mastery check, so you know the idea has landed before you move on. It matters because you cannot judge a company you do not understand — knowledge comes before any trade."
-          />
-          <WayIn
-            n={2}
-            tone="amber"
-            title="Practice"
-            onClick={() => void navigate({ to: "/portfolio" })}
-            cta="Open the simulation portfolio →"
-            body="Use your $10,000 in virtual cash to build a watchlist, write a thesis, and buy and sell in the simulation portfolio, with every order filled at the next end-of-day price. The 20% single-company cap and thesis-before-trading are checked on every order; the 40% core ETF target stays a gentle reminder, not an order block. It matters because practising with virtual money lets you make mistakes, watch what they cost, and learn from them without risking a real dollar."
-          />
-          <WayIn
-            n={3}
-            tone="coral"
-            title="Reflect"
-            onClick={() => void navigate({ to: "/portfolio" })}
-            cta="Review your activity →"
-            body="After each decision, compare what you expected, what the sample market did, and what you would do differently next time. Your theses, reflections and mastery checks are kept as evidence of learning, so your progress is measured by your reasoning and not just your return. It matters because investors improve by reviewing their decisions — reflection is where a lucky trade becomes a real lesson."
-          />
-          <WayIn
-            n={4}
-            tone="violet"
-            title="Equity Market Pulse"
-            expanded={pulseOpen}
-            controls="market-pulse"
-            onClick={() => {
-              const next = !pulseOpen;
-              setPulseOpen(next);
-              if (next) requestAnimationFrame(() => pulseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-            }}
-            cta={pulseOpen ? "The last close's Pulse is open below ↓" : "Open the last close's Pulse ↓"}
-            body="The last close, summarised the Market Vibe way — the index, the sectors, the big movers and why they moved. Teachers: open it at the start of class and walk the room through it in about three minutes, before anyone touches the simulation."
-          />
+    <div className="-mt-2 space-y-10">
+      <section aria-label="Your progress" className="grid gap-3 rounded-[2rem] border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{greeting}, {firstName}</p>
+          <h1 className="truncate text-2xl font-bold sm:text-3xl">{tower.status.floor.name}<span className="text-muted-foreground"> · Floor {tower.status.floor.id}</span></h1>
+          <p className="mt-1 text-sm font-semibold tabular-nums">
+            ★ {tower.status.xp.toLocaleString("en-AU")} XP
+            <span className="font-normal text-muted-foreground"> · {tower.status.next ? `${tower.status.xpToNext.toLocaleString("en-AU")} XP to ${tower.status.next.name}` : "Top floor"}</span>
+          </p>
         </div>
+        <dl className="grid grid-cols-3 gap-3 text-sm sm:flex sm:gap-6">
+          <div><dt className="text-muted-foreground">Practice value</dt><dd className="font-mono font-bold">{money(metrics.value)}</dd></div>
+          <div><dt className="text-muted-foreground">Cash</dt><dd className="font-mono font-bold">{money(state.cash)}</dd></div>
+          <div><dt className="text-muted-foreground">Watchlist</dt><dd className="font-mono font-bold">{state.watchlist.length}</dd></div>
+        </dl>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-home-teal-soft px-3 py-1 text-sm font-semibold text-home-teal sm:col-span-2">
+          <Clock className="size-4" aria-hidden /> {closeTag}
+        </span>
       </section>
 
-      <div id="market-pulse" ref={pulseRef} hidden={!pulseOpen} className="scroll-mt-4">
-        {ready ? (
-          <PulsePanel
-            intelligence={evidence.loading ? <p className="text-sm">Loading supplied company news…</p> : <div className="@container space-y-4 text-foreground"><h3 className="font-bold text-home-on-navy">Company news · read inside Equitylabz</h3>{(watch.length ? watch : Object.keys(evidence.data.items).filter(code => evidence.data.items[code]?.news)).filter(code => evidence.data.items[code]).sort((a,b) => Math.abs(evidence.data.items[b]?.change ?? 0)-Math.abs(evidence.data.items[a]?.change ?? 0)).slice(0,3).map(code => <TickerIntelligenceCards key={code} code={code} quote={evidence.data.items[code]} source={evidence.source} quotes={evidence.data.items} />)}</div>}
-            pulse={pulse.data}
-            live={pulse.source === "live"}
-            label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
-            read={(state.pulseDays ?? []).includes(today)}
-            onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))}
-          />
-        ) : (
-          <Skeleton className="h-96" />
-        )}
-      </div>
+      {ready ? <TowerGraphic status={tower.status} evidence={tower.evidence} /> : <Skeleton className="h-[40rem]" />}
+      {ready ? <NextStepCard status={tower.status} evidence={tower.evidence} onStage0={() => setStage0(true)} /> : null}
+      {ready && stage0Open ? <StarterPicker onDone={() => setStage0(false)} /> : null}
+      {ready ? <NextFloorChecklist status={tower.status} evidence={tower.evidence} /> : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <section aria-labelledby="today-market" className="space-y-4">
+        <div>
+          <h2 id="today-market" className="text-xl font-bold">Today's market</h2>
+          <p className="text-sm text-muted-foreground">{closeLine} · {streak > 0 ? `${streak}-day Pulse streak` : "Read the Pulse to start a streak"}</p>
+        </div>
+        {ready ? <Hero feed={index.data} live={live} weekday={weekday} /> : <Skeleton className="h-48" />}
         {ready ? (
-          <Card title="Sectors — who led, who cooled" tag={sectors.source === "live" ? "● Sector feed" : "Sample close"}>
+          <Card title="Sectors — who led, who cooled" tag={sectors.source === "sample" ? "Sample close" : `Close · ${label}`}>
             <SectorRows label="Leading" lines={sectors.data.leading} />
             <SectorRows label="Cooling" lines={sectors.data.cooling} />
             <p className="mt-3 text-sm text-muted-foreground">
               {sectors.data.rising} of {sectors.data.total} {sectors.source === "sample" ? "sample " : ""}sectors rose. Which one would your thesis depend on?
             </p>
           </Card>
-        ) : (
-          <Skeleton className="h-56" />
-        )}
+        ) : null}
         {ready ? (
-          <Card title="On your watchlist" tag={`${sourceLabel(market.source)} · ${market.data.closeDate}`}>
-            {watchMovers.length ? (
-              <ul className="divide-y">
-                {watchMovers.slice(0, 5).map((m) => (
-                  <li key={m.code} className="flex items-center justify-between gap-3 py-2">
-                    <span className="min-w-0">
-                      <span className="font-mono font-bold">{m.code}</span>{" "}
-                      <span className="truncate text-sm text-muted-foreground">{m.name}</span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span className="font-mono text-sm">{money(m.price)}</span>{" "}
-                      <span className="text-[10px] text-muted-foreground">{sourceLabel(m.source)}</span>{" "}
-                      <Move n={m.change} digits={2} className={m.change >= 0 ? "text-home-teal" : "text-home-coral"} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nothing saved yet. Add companies from different sectors to start comparing business risks.
-              </p>
-            )}
-            <Link to="/radar" className="mt-3 inline-flex min-h-12 items-center font-semibold text-home-teal underline-offset-4 hover:underline">
-              Open ASX Radar →
-            </Link>
-            <p className="text-sm text-muted-foreground">See price vs volume, not just price.</p>
-          </Card>
-        ) : (
-          <Skeleton className="h-56" />
-        )}
-      </div>
+          <PulsePanel
+            intelligence={null}
+            pulse={pulse.data}
+            live={pulse.source === "live"}
+            label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
+            read={(state.pulseDays ?? []).includes(today)}
+            onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))}
+          />
+        ) : null}
+      </section>
 
-      <section aria-labelledby="sandbox" className="rounded-2xl border-2 border-home-navy/20 bg-card p-5 shadow-card sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="sandbox" className="text-xl font-bold">The Sandbox — simulation rules</h2>
-          <span className="rounded-full bg-home-navy px-3 py-1 text-xs font-semibold text-home-on-navy">
-            Same rules for every student, every school
-          </span>
-        </div>
-        <p className="mt-2 text-muted-foreground">
-          This is a practice market. The rules below are built into the app — they are what make the competition fair and the learning real.
-        </p>
+      <details className="rounded-2xl border bg-card p-5 shadow-card">
+        <summary className="min-h-11 cursor-pointer text-lg font-bold">The Sandbox — simulation rules</summary>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {HOME_SANDBOX_RULES.map((r) => (
             <li key={r.title} className="flex gap-3 rounded-xl bg-home-teal-soft p-3">
@@ -277,55 +171,13 @@ function Home() {
               </span>
             </li>
           ))}
-          <li className="flex gap-3 rounded-xl bg-home-amber-soft p-3 sm:col-span-2">
-            <Star className="mt-0.5 size-5 shrink-0 text-home-amber-ink" aria-hidden />
-            <span>
-              <span className="block font-bold">Progress and mastery are what count</span>
-              <span className="text-sm text-muted-foreground">
-                The biggest return by itself does not win. Students are recognised for learning progress, sound reasoning and steady diversification — the habits of a real investor.
-              </span>
-            </span>
-          </li>
         </ul>
-      </section>
+      </details>
 
       <p className="pb-4 text-center text-xs text-muted-foreground">
-        Practice money only · Factual summary only — not a recommendation or financial advice ·{" "}
+        Practice money only · General information only — not financial advice ·{" "}
         {FEED_BASE_URL ? "End-of-day market feed, sample close when unavailable" : "Sample end-of-day data"}
       </p>
-    </div>
-  );
-}
-
-function XpLine({ state, today }: { state: DemoState; today: string }) {
-  const xp = useAccount().xp;
-  const { current, next, progress } = tierFor(xp);
-  const level = TIERS.indexOf(current) + 1;
-  const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
-  return (
-    <div className="home-fade-in flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      <span className="font-semibold">
-        ⭐ Level {level} · {current.name}
-      </span>
-      <span className="flex items-center gap-2">
-        <span
-          role="progressbar"
-          aria-label={next ? `${xp} of ${next.minXp} XP to ${next.name}` : `${xp} XP, top level`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-          className="h-2 w-32 overflow-hidden rounded-full bg-muted"
-        >
-          <span className="block h-full rounded-full bg-home-amber" style={{ width: `${progress * 100}%` }} />
-        </span>
-        <span className="font-mono text-xs text-muted-foreground">
-          {next ? `${xp.toLocaleString("en-AU")} / ${next.minXp.toLocaleString("en-AU")} XP` : `${xp} XP`}
-        </span>
-      </span>
-      <span className="inline-flex items-center gap-1">
-        <Flame className="size-4 text-home-coral" aria-hidden />
-        {streak > 0 ? `${streak}-day Pulse streak` : "Read today's Pulse to start a streak"}
-      </span>
     </div>
   );
 }
@@ -385,96 +237,12 @@ function Card({ title, tag, children, className = "" }: { title: string; tag: st
   );
 }
 
-function prevValue(state: DemoState) {
-  return (
-    state.cash +
-    Object.entries(state.holdings).reduce((s, [c, q]) => s + q * (quote(c, state.day - 1)?.price ?? 0), 0)
-  );
-}
-
-function PortfolioCard({ state, marketChange, feed, source }: { state: DemoState; marketChange: number; feed: PortfolioFeed; source: FeedSource }) {
-  const metrics = portfolioMetrics(state, feed);
-  const total = metrics.value;
-  const before = total - metrics.dayChange;
-  const change = before ? ((total - before) / before) * 100 : 0;
-  const invested = total - state.cash;
-  const biggest = Object.entries(state.holdings)
-    .filter(([c, q]) => q > 0 && !INSTRUMENTS.find((i) => i.code === c)?.etf)
-    .map(([c, q]) => ({ code: c, value: q * (feed.quotes[c]?.price ?? 0) }))
-    .sort((a, b) => b.value - a.value)[0];
-  const biggestPct = biggest && total ? (biggest.value / total) * 100 : 0;
-  const corePct = allocationGap(state, feed).percent;
-  const cashPct = total ? (state.cash / total) * 100 : 100;
-  const comparison =
-    invested < 1
-      ? "Nothing is invested yet, so your value didn't move. Holding cash is safe — and it's also a decision."
-      : `Portfolio day change ${signed(change, 2)}%; index ${signed(marketChange, 2)}%. Cash is ${Math.round(cashPct)}%. Compare holdings and concentration before explaining the gap.`;
-  return (
-    <Card title="Your portfolio today" tag={`${holdingRows(state, feed).some(r => portfolioQuoteSource(feed, r.code, source) === "sample") ? "Includes SAMPLE" : sourceLabel(source)} · practice money`}>
-      <p className="font-mono text-3xl font-bold">{money(total)}</p>
-      <p className="mt-1 text-sm">
-        {invested < 1 ? "$10,000 virtual cash — not yet invested" : <>Today <Move n={change} digits={2} className={change >= 0 ? "text-home-teal" : "text-home-coral"} /></>}
-      </p>
-      <p className="mt-3 text-sm text-muted-foreground">{comparison}</p>
-      <ul className="mt-3 space-y-2 text-sm">
-        <Guard ok={biggestPct <= 20} text={`Biggest holding${biggest ? ` (${biggest.code})` : ""} — ${Math.round(biggestPct)}%`} status={biggestPct <= 20 ? "under 20% cap" : "over 20% cap"} />
-        <Guard ok={corePct >= 40} text={`Core ETFs — ${Math.round(corePct)}%`} status={corePct >= 40 ? "above 40% target" : "below 40% target"} />
-      </ul>
-      <Button asChild className="mt-4 min-h-12 bg-home-teal text-home-on-navy hover:bg-home-teal/90">
-        <Link to="/portfolio">Open my portfolio</Link>
-      </Button>
-    </Card>
-  );
-}
-function Guard({ ok, text, status }: { ok: boolean; text: string; status: string }) {
-  return (
-    <li className="flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
-      <span>{text}</span>
-      <span className={`shrink-0 font-semibold ${ok ? "text-home-teal" : "text-home-amber-ink"}`}>
-        {ok ? "✓" : "!"} {status}
-      </span>
-    </li>
-  );
-}
-
 const TONES = {
   teal: "bg-home-teal-soft text-home-teal",
   amber: "bg-home-amber-soft text-home-amber-ink",
   coral: "bg-home-coral-soft text-home-coral",
   violet: "bg-home-violet-soft text-home-violet",
 } as const;
-function WayIn(p: {
-  n: number;
-  tone: keyof typeof TONES;
-  title: "Learn" | "Practice" | "Reflect" | "Equity Market Pulse";
-  body: string;
-  cta: string;
-  onClick: () => void;
-  expanded?: boolean;
-  controls?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={p.onClick}
-      aria-expanded={p.expanded}
-      aria-controls={p.controls}
-      className="group flex h-full flex-col rounded-2xl border bg-card p-5 text-left shadow-card transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-    >
-      <span className="flex items-center gap-3">
-        <span className={`grid size-10 place-items-center rounded-xl font-mono font-bold ${TONES[p.tone]}`}>{p.n}</span>
-        <BentoIcon kind={({ Learn: "learn", Practice: "portfolio", Reflect: "thesis", "Equity Market Pulse": "radar" } as Record<typeof p.title, BentoKind>)[p.title]} />
-        <span className="text-lg font-bold">{p.title}</span>
-      </span>
-      <span className="mt-3 block text-base text-muted-foreground">{p.body}</span>
-      <span className={`mt-auto inline-flex items-center gap-1 pt-4 font-semibold ${TONES[p.tone].split(" ")[1]}`}>
-        {p.cta}
-        {p.expanded !== undefined ? <ChevronDown className={`size-4 ${p.expanded ? "rotate-180" : ""}`} /> : null}
-      </span>
-    </button>
-  );
-}
-
 function SectorRows({ label, lines }: { label: string; lines: { name: string; change: number }[] }) {
   return (
     <div className="mt-2">

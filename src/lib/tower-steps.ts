@@ -1,0 +1,112 @@
+import type { FloorId, TowerEvidence, HoldingEvidence } from "./equity-tower";
+import { GATES } from "./equity-tower";
+import type { DemoState } from "./demo-engine";
+import { INSTRUMENTS, quote } from "./demo-market";
+import { isCoreEtf } from "./watchlist-data";
+
+export type StepLink = "/watchlist" | "/equityed" | "/portfolio" | "/dashboard";
+export type TowerStep = { title: string; minutes: number; xp: number; to: StepLink; module?: number };
+
+/** Plain-English action for each gate: verb + outcome, time estimate, XP it can earn and where it happens. */
+export const GATE_STEPS: Record<string, TowerStep> = {
+  "watch-reasons": { title: "Add 3 companies you know, each with a reason", minutes: 2, xp: 30, to: "/dashboard" },
+  "module-1": { title: "Finish Module 1 and pass its check", minutes: 15, xp: 100, to: "/equityed", module: 1 },
+  "module-2": { title: "Finish Module 2 on core and satellite investing", minutes: 15, xp: 100, to: "/equityed", module: 2 },
+  compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/watchlist" },
+  "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: 25, to: "/equityed", module: 1 },
+  "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
+  "modules-3-4": { title: "Finish Modules 3 and 4", minutes: 30, xp: 200, to: "/equityed", module: 3 },
+  "pulse-3": { title: "Read the Market Pulse on 3 different days", minutes: 3, xp: 15, to: "/dashboard" },
+  spread: { title: "Hold 4 investments across 3 sectors", minutes: 10, xp: 0, to: "/portfolio" },
+  "cap-20": { title: "Keep every company at 20% or less", minutes: 5, xp: 0, to: "/portfolio" },
+  "core-started": { title: "Start your core ETF toward 40%", minutes: 5, xp: 0, to: "/portfolio" },
+  "modules-5-6": { title: "Finish Modules 5 and 6", minutes: 30, xp: 200, to: "/equityed", module: 5 },
+  "explain-move": { title: "Explain one price move in your own words", minutes: 5, xp: 25, to: "/portfolio" },
+  guardrails: { title: "Reach 40% core ETF while keeping the 20% cap", minutes: 10, xp: 0, to: "/portfolio" },
+  "modules-7-8": { title: "Finish Modules 7 and 8", minutes: 30, xp: 200, to: "/equityed", module: 7 },
+  "weekly-reviews": { title: "Do 2 weekly reviews with a thesis update", minutes: 10, xp: 50, to: "/portfolio" },
+  "modules-9-10": { title: "Finish Modules 9 and 10", minutes: 30, xp: 200, to: "/equityed", module: 9 },
+  sustained: { title: "Keep a balanced portfolio for 10 closes", minutes: 5, xp: 250, to: "/portfolio" },
+  "balanced-mastery": { title: "Submit your portfolio defense", minutes: 20, xp: 150, to: "/portfolio" },
+};
+
+export type GateRow = { key: string; label: string; done: boolean; step: TowerStep };
+
+/** The floor's gates with Done / Still needed. Sample evidence never ticks a box. */
+export function gateRows(floor: FloorId, e: TowerEvidence): GateRow[] {
+  return GATES[floor].map((g) => ({
+    key: g.key,
+    label: g.label,
+    done: e.source === "account" && (e.overrides?.some((o) => o.kind === "gate" && o.gateKey === g.key) || g.met(e)),
+    step: GATE_STEPS[g.key]!,
+  }));
+}
+
+/** Single next action: the first still-needed gate on the next floor; Stage 0 asks for one familiar company first. */
+export function nextStep(next: FloorId | null, e: TowerEvidence, xpToNext: number): TowerStep | null {
+  if (!next) return null;
+  const first = gateRows(next, e).find((r) => !r.done);
+  if (first?.key === "watch-reasons" && e.watchlistReasons === 0)
+    return { title: "Pick a company you know", minutes: 2, xp: 10, to: "/dashboard" };
+  if (first) return first.step;
+  if (xpToNext > 0) return { title: `Earn ${xpToNext} more XP in the next module`, minutes: 15, xp: 100, to: "/equityed" };
+  return null;
+}
+
+export type AccountRecords = {
+  xp: number;
+  awardKeys: string[];
+  watchlistReasons: number;
+  comparisons: number;
+  priceMoveExplanations: number;
+  weeklyReviews: number;
+  recordedCloses: number;
+  latestTotalProfit: number | null;
+  defenseSubmitted: boolean;
+  startingFloor?: { floor: FloorId; radarKept: boolean } | undefined;
+  overrides: { kind: "gate" | "radar" | "competition"; gateKey?: string | null }[];
+};
+
+export function holdingEvidence(state: DemoState): HoldingEvidence[] {
+  const values = Object.entries(state.holdings)
+    .filter(([, q]) => q > 0)
+    .map(([code, q]) => ({ code, value: q * (quote(code, state.day)?.price ?? 0) }));
+  const total = state.cash + values.reduce((s, v) => s + v.value, 0);
+  return values.map(({ code, value }) => {
+    const i = INSTRUMENTS.find((x) => x.code === code);
+    return { code, sector: i?.sector ?? "Other", etf: !!i?.etf, core: isCoreEtf(code), percent: total ? (value / total) * 100 : 0 };
+  });
+}
+
+/** Builds evidence from account records plus the account-synced workspace. */
+export function buildEvidence(r: AccountRecords, state: DemoState): TowerEvidence {
+  return {
+    source: "account",
+    xp: r.xp,
+    awardKeys: r.awardKeys,
+    watchlist: state.watchlist,
+    watchlistReasons: r.watchlistReasons,
+    comparisons: r.comparisons,
+    ordersWithThesis: state.orders.filter((o) => o.thesis.trim().length > 0 && o.status !== "cancelled").length,
+    holdings: holdingEvidence(state),
+    pulseDays: state.pulseDays ?? [],
+    priceMoveExplanations: r.priceMoveExplanations,
+    weeklyReviews: r.weeklyReviews,
+    balancedCloses: r.awardKeys.filter((k) => k.startsWith("balanced:")).length,
+    recordedCloses: r.recordedCloses,
+    defenseSubmitted: r.defenseSubmitted,
+    latestTotalProfit: r.latestTotalProfit,
+    startingFloor: r.startingFloor,
+    overrides: r.overrides,
+  };
+}
+
+/** Familiar companies offered to a new Junior Cadet. */
+export const STARTER_COMPANIES: { code: string; line: string }[] = [
+  { code: "CBA", line: "Australia's biggest bank — many families bank here." },
+  { code: "WOW", line: "Woolworths supermarkets, where lots of people shop weekly." },
+  { code: "BHP", line: "Digs up iron ore and copper used around the world." },
+  { code: "JBH", line: "JB Hi-Fi sells phones, games and electronics." },
+  { code: "QAN", line: "Qantas flies people around Australia and overseas." },
+  { code: "WES", line: "Owns Bunnings, Kmart and Officeworks." },
+];

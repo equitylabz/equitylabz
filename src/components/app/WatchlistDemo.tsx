@@ -39,7 +39,7 @@ const FILTER_OPTIONS: { key: keyof WatchlistFilters; label: string }[] = [
 const signed = (n: number, digits = 2) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}`;
 
 function DataBadge({ source }: { source: FeedSource }) {
-  return <Badge variant="outline" className={source === "live" ? "border-home-up bg-home-up text-home-navy" : "bg-card"}>{source === "live" ? "LIVE via feed" : sourceLabel(source)}</Badge>;
+  return <Badge variant="outline" className={source === "live" ? "border-home-up bg-home-up text-home-navy" : "bg-card"}>{source === "live" ? "Close · feed" : sourceLabel(source)}</Badge>;
 }
 
 function SectionHeader({ icon, id, title, children, aside }: { icon: string; id: string; title: string; children?: ReactNode; aside?: ReactNode }) {
