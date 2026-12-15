@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Rebuild the Equity Tower to the uploaded 3D building concept — generated isometric seven-storey tower with an empty lift shaft and rooftop sign, seven floor pills aligned to the building's bands, and a floor-number marker on the student's floor; desktop and mobile checks passed, 278 tests passed, no progression, gate or XP changes.
+
 - [x] Step 3.5 visual-only Tower repair — connected illustrated building, full-colour icons, one checklist, compact market/Pulse flow, class-only task labels, Stage 0 picker repair, guest preview, Analyst/mobile/desktop screenshots and dated Watchlist label; no progression or XP changes. Exactly five Watchlist columns verified; short reason "I shop there" saved; Pulse scroll, Analyst Radar and 278 tests passed.
 
 - [x] Prepare ASX Company Profiles secure sync — replaced the invalid database credential save step with the app-owned sync URL and Header Auth; reset N8N_SYNC_SECRET through the secure form. Weekday 5:15pm Sydney schedule and BHP-only test mode unchanged.

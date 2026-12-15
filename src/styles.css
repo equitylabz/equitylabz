@@ -479,3 +479,20 @@
   border-color: var(--tone-violet);
   box-shadow: 0 0 0 2px color-mix(in oklch, var(--tone-violet) 20%, transparent);
 }
+
+/* Equity Tower floor rail: reached, current and locked floors stay legible in both themes. */
+@theme inline {
+  --color-tower-locked: var(--tower-locked);
+  --color-tower-locked-foreground: var(--tower-locked-foreground);
+  --color-tower-shaft: var(--tower-shaft);
+}
+:root {
+  --tower-locked: oklch(0.32 0.055 285);
+  --tower-locked-foreground: oklch(0.965 0.012 285);
+  --tower-shaft: oklch(0.82 0.06 165);
+}
+.dark {
+  --tower-locked: oklch(0.31 0.04 280);
+  --tower-locked-foreground: oklch(0.90 0.015 280);
+  --tower-shaft: oklch(0.36 0.06 165);
+}

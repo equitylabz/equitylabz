@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Check, Clock, Lock, MapPin, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Check, Clock, Lock, Sparkles, Star } from "lucide-react";
 import f1 from "@/assets/tower-icons/floor-1.webp.asset.json";
 import f2 from "@/assets/tower-icons/floor-2.webp.asset.json";
 import f3 from "@/assets/tower-icons/floor-3.webp.asset.json";
@@ -9,7 +9,8 @@ import f4 from "@/assets/tower-icons/floor-4.webp.asset.json";
 import f5 from "@/assets/tower-icons/floor-5.webp.asset.json";
 import f6 from "@/assets/tower-icons/floor-6.webp.asset.json";
 import f7 from "@/assets/tower-icons/floor-7.webp.asset.json";
-import { FLOORS, RADAR_FLOOR, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
+import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
+import { FLOORS, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
 import { gateOpensInClass, gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
@@ -20,21 +21,81 @@ import { Textarea } from "@/components/ui/textarea";
 
 export const FLOOR_ICONS: Record<FloorId, string> = { 1: f1.url, 2: f2.url, 3: f3.url, 4: f4.url, 5: f5.url, 6: f6.url, 7: f7.url };
 
-function unlockLine(id: FloorId) {
-  const f = FLOORS[id - 1]!;
-  return `Opens at ${f.minXp.toLocaleString("en-AU")} XP plus its tasks.${id === RADAR_FLOOR ? " Opens ASX Radar." : ""}`;
-}
+/**
+ * Vertical centre of each floor's window band in the tower illustration, measured from the
+ * artwork itself (0% = top of the image, 100% = bottom). Floors are evenly spaced at ~11.6%.
+ */
+export const FLOOR_BAND_PCT: Record<FloorId, number> = {
+  1: 91.76,
+  2: 80.93,
+  3: 69.51,
+  4: 57.42,
+  5: 45.59,
+  6: 33.82,
+  7: 21.79,
+};
 
-function FloorWindows({ state }: { state: "earned" | "current" | "locked" }) {
-  const colour = state === "current"
-    ? "border-primary bg-primary/80"
-    : state === "earned"
-      ? "border-gold/50 bg-gold-soft"
-      : "border-home-violet/25 bg-home-violet-soft";
+type FloorState = "earned" | "current" | "locked";
+
+const PILL: Record<FloorState, string> = {
+  earned: "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+  current: "border-home-amber bg-home-amber text-home-navy shadow-home-glow",
+  locked: "border-transparent bg-tower-locked text-tower-locked-foreground hover:bg-tower-locked/85",
+};
+
+const BADGE: Record<FloorState, string> = {
+  earned: "bg-primary-foreground/20 text-primary-foreground",
+  current: "bg-home-navy/15 text-home-navy",
+  locked: "bg-tower-locked-foreground/15 text-tower-locked-foreground",
+};
+
+const STATE_LABEL: Record<FloorState, string> = {
+  earned: "Reached",
+  current: "You are here",
+  locked: "Locked",
+};
+
+function FloorPill({
+  floor,
+  state,
+  isOpen,
+  onToggle,
+}: {
+  floor: (typeof FLOORS)[number];
+  state: FloorState;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <span className="grid grid-cols-2 gap-1" aria-hidden>
-      {[0, 1, 2, 3].map((window) => <span key={window} className={`h-4 w-2.5 rounded-sm border sm:h-6 sm:w-4 ${colour}`} />)}
-    </span>
+    <button
+      type="button"
+      aria-expanded={isOpen}
+      aria-controls={`floor-${floor.id}-gates`}
+      onClick={onToggle}
+      className={`flex min-h-14 w-full items-center gap-3 rounded-full border-2 px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:px-4 ${PILL[state]} ${
+        isOpen ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""
+      }`}
+    >
+      <span className={`grid size-9 shrink-0 place-items-center rounded-full sm:size-10 ${BADGE[state]}`}>
+        {state === "earned" ? (
+          <Check className="size-5" aria-hidden />
+        ) : state === "current" ? (
+          <span aria-hidden className="size-3 rounded-full bg-home-navy" />
+        ) : (
+          <Lock className="size-4" aria-hidden />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">
+          F{floor.id}
+          {floor.nickname ? ` · ${floor.nickname}` : ""}
+        </span>
+        <span className="block truncate font-display text-base font-extrabold tracking-tight sm:text-lg">{floor.name}</span>
+      </span>
+      <span className="shrink-0 text-right text-[11px] font-bold uppercase tracking-wide opacity-90 sm:text-xs">
+        {state === "locked" ? `${floor.minXp.toLocaleString("en-AU")} XP` : STATE_LABEL[state]}
+      </span>
+    </button>
   );
 }
 
@@ -51,6 +112,9 @@ export function TowerGraphic({
 }) {
   const current = status.floor.id;
   const sample = evidence?.source !== "account";
+  const openFloorData = openFloor ? FLOORS[openFloor - 1]! : null;
+  const openRows = openFloor && evidence ? gateRows(openFloor, evidence) : [];
+
   return (
     <section aria-labelledby="tower-title" className="rounded-2xl border bg-card p-4 shadow-card sm:p-6">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
@@ -64,65 +128,46 @@ export function TowerGraphic({
         </div>
       </div>
 
-      <div className="relative mt-5 overflow-hidden rounded-2xl border bg-home-teal-soft/40 p-3 sm:p-5">
-        <span aria-hidden className="absolute -right-8 -top-10 size-36 rounded-full bg-home-violet-soft/80" />
-        <span aria-hidden className="absolute -bottom-12 -left-8 size-36 rounded-full bg-secondary/80" />
-        <div className="relative mx-auto max-w-3xl">
-          <div className="mx-4 flex min-h-9 items-center justify-center rounded-t-2xl border-2 border-b-0 border-home-violet/30 bg-card px-3 text-center text-xs font-extrabold uppercase tracking-wide text-home-violet sm:mx-8">
-            Penthouse · Portfolio Manager
-          </div>
-          <ol className="overflow-hidden border-x-2 border-t-2 border-primary-deep/20 bg-card shadow-card">
-            {[...FLOORS].reverse().map((f) => {
-              const earned = f.id < current;
-              const here = f.id === current;
-              const locked = f.id > current;
-              const rows = evidence ? gateRows(f.id, evidence) : [];
-              const isOpen = openFloor === f.id;
-              return (
-                <li key={f.id}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`floor-${f.id}-gates`}
-                    onClick={() => onOpenFloor(isOpen ? null : f.id)}
-                    className={`grid min-h-24 w-full grid-cols-[28px_64px_minmax(0,1fr)_36px] items-center gap-2 border-b-2 p-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:grid-cols-[44px_80px_minmax(0,1fr)_52px] sm:gap-3 sm:p-3 ${
-                      here ? "bg-secondary/70 ring-2 ring-inset ring-primary" : locked ? "bg-home-violet-soft/45 hover:bg-home-violet-soft/70" : "bg-card hover:bg-secondary/35"
-                    }`}
-                  >
-                    <FloorWindows state={here ? "current" : earned ? "earned" : "locked"} />
-                    <span className={`relative rounded-2xl border-2 bg-card p-0.5 shadow-card ${locked ? "border-home-violet/45" : here ? "border-primary" : "border-transparent"}`}>
-                      <img src={FLOOR_ICONS[f.id]} alt="" width={80} height={80} className="size-16 object-contain sm:size-20" />
-                      {locked ? <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-home-violet text-home-on-navy shadow-card"><Lock className="size-3.5" aria-hidden /></span> : null}
-                    </span>
-                    <span className="min-w-0 py-1">
-                      <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">Floor {f.id}{f.nickname ? ` · ${f.nickname}` : ""}</span>
-                      <span className="block font-display text-base font-extrabold tracking-tight sm:text-xl">{f.name}</span>
-                      {here ? <span className="mt-1 inline-flex rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">You are here</span> : null}
-                      {earned ? <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-primary"><Check className="size-4" aria-hidden /> Reached</span> : null}
-                      {locked ? <span className="mt-1 block text-xs font-semibold leading-snug text-home-violet">{unlockLine(f.id)}</span> : null}
-                    </span>
-                    <span className="relative -my-2 -mr-2 grid self-stretch place-items-center border-x border-home-navy/10 bg-home-navy/5 sm:-my-3 sm:-mr-3" aria-label={here ? `Lift at Floor ${f.id}` : undefined}>
-                      <span aria-hidden className="absolute inset-y-0 w-1 bg-home-navy/10" />
-                      {here ? <span className="relative grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-home-glow sm:size-10"><MapPin className="size-4 sm:size-5" aria-hidden /><span className="sr-only">Your lift is here</span></span> : null}
-                    </span>
-                  </button>
-                  {isOpen ? (
-                    <div id={`floor-${f.id}-gates`} className="border-b-2 bg-card p-4 sm:p-5">
-                      <p className="text-sm font-bold">To enter {f.name}: {f.minXp.toLocaleString("en-AU")} XP{rows.length ? " plus these tasks" : ""}</p>
-                      {rows.length ? <GateList rows={rows} /> : <p className="mt-2 text-sm text-muted-foreground">Everyone starts in the Lobby.</p>}
-                      {sample ? <p className="mt-3 text-xs text-muted-foreground">Sample view — sign in and complete a task to tick it off.</p> : null}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-          <div className="flex min-h-12 items-center justify-center gap-3 border-x-4 border-b-4 border-primary-deep/20 bg-secondary/60 px-3">
-            <span aria-hidden className="h-9 w-10 rounded-t-lg border-2 border-b-0 border-primary/40 bg-card" />
-            <span className="text-xs font-extrabold uppercase tracking-wide text-primary">Lobby entrance · Junior Cadet</span>
-          </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)]">
+        <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:max-w-[290px]">
+          <img
+            src={towerArt.url}
+            alt="The Equity Tower, a seven-storey building with an external lift shaft"
+            width={560}
+            height={1204}
+            className="w-full object-contain"
+          />
+          <span
+            aria-hidden
+            className="absolute -right-4 grid size-8 -translate-y-1/2 place-items-center rounded-full border-2 border-card bg-primary font-mono text-sm font-extrabold text-primary-foreground shadow-home-glow transition-[top] duration-500 motion-reduce:transition-none sm:-right-5 sm:size-9 sm:text-base"
+            style={{ top: `${FLOOR_BAND_PCT[current]}%` }}
+          >
+            {current}
+          </span>
         </div>
+
+        <ol className="grid gap-2.5 lg:h-full lg:grid-rows-[15fr_repeat(7,11.7fr)_3.3fr] lg:gap-0">
+          {[...FLOORS].reverse().map((f) => {
+            const state: FloorState = f.id < current ? "earned" : f.id === current ? "current" : "locked";
+            return (
+              <li key={f.id} className="flex items-center">
+                <FloorPill floor={f} state={state} isOpen={openFloor === f.id} onToggle={() => onOpenFloor(openFloor === f.id ? null : f.id)} />
+              </li>
+            );
+          })}
+        </ol>
       </div>
+
+      {openFloorData ? (
+        <div id={`floor-${openFloorData.id}-gates`} className="mt-5 rounded-2xl border bg-muted/45 p-4 sm:p-5">
+          <p className="text-sm font-bold">
+            To enter {openFloorData.name}: {openFloorData.minXp.toLocaleString("en-AU")} XP
+            {openRows.length ? " plus these tasks" : ""}
+          </p>
+          {openRows.length ? <GateList rows={openRows} /> : <p className="mt-2 text-sm text-muted-foreground">Everyone starts in the Lobby.</p>}
+          {sample ? <p className="mt-3 text-xs text-muted-foreground">Sample view — sign in and complete a task to tick it off.</p> : null}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -136,14 +181,14 @@ function GateList({ rows }: { rows: ReturnType<typeof gateRows> }) {
       {rows.map((r) => {
         const inClass = gateOpensInClass(r.key);
         return (
-          <li key={r.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-muted px-3 py-2">
+          <li key={r.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card px-3 py-2">
             {r.done ? <Check className="size-5 text-primary" aria-hidden /> : <span aria-hidden className="size-5 rounded-full border-2 border-muted-foreground/40" />}
             <span className="min-w-0">
               <span className="block text-sm font-medium">{r.label}</span>
               <span className={`text-xs font-semibold ${r.done ? "text-primary" : "text-muted-foreground"}`}>{r.done ? "Done" : "Still needed"}</span>
             </span>
             {!r.done ? (
-              inClass ? <span className="rounded-full bg-home-violet-soft px-2.5 py-1 text-xs font-bold text-home-violet">Opens in class</span> : r.step.to === "/equityed" ? (
+              inClass ? <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">Opens in class</span> : r.step.to === "/equityed" ? (
                 <Link to="/equityed" search={{ open: r.step.module ?? 1 }} onClick={() => setActiveModule(r.step.module ?? 1)} className={goClass}>
                   Go <ArrowRight className="size-4" aria-hidden />
                 </Link>
