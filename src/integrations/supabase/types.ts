@@ -69,6 +69,42 @@ export type Database = {
           },
         ]
       }
+      company_comparisons: {
+        Row: {
+          comparison: string
+          created_at: string
+          id: string
+          ticker_a: string
+          ticker_b: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comparison: string
+          created_at?: string
+          id?: string
+          ticker_a: string
+          ticker_b: string
+          user_id: string
+        }
+        Update: {
+          comparison?: string
+          created_at?: string
+          id?: string
+          ticker_a?: string
+          ticker_b?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_comparisons_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_profiles: {
         Row: {
           about_summary: string
@@ -320,6 +356,42 @@ export type Database = {
           },
         ]
       }
+      price_move_explanations: {
+        Row: {
+          created_at: string
+          explanation: string
+          id: string
+          scope: string
+          ticker: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          explanation: string
+          id?: string
+          scope: string
+          ticker: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          explanation?: string
+          id?: string
+          scope?: string
+          ticker?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_move_explanations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           class_id: string | null
@@ -428,6 +500,91 @@ export type Database = {
         }
         Relationships: []
       }
+      tower_overrides: {
+        Row: {
+          class_id: string | null
+          created_at: string
+          created_by: string
+          gate_key: string | null
+          id: string
+          kind: string
+          reach: string
+          reason: string
+          student_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          class_id?: string | null
+          created_at?: string
+          created_by: string
+          gate_key?: string | null
+          id?: string
+          kind: string
+          reach?: string
+          reason: string
+          student_id?: string | null
+        }
+        Update: {
+          class_id?: string | null
+          created_at?: string
+          created_by?: string
+          gate_key?: string | null
+          id?: string
+          kind?: string
+          reach?: string
+          reason?: string
+          student_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tower_overrides_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tower_overrides_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tower_starting_floors: {
+        Row: {
+          floor: number
+          old_level: string
+          radar_kept: boolean
+          recorded_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          floor: number
+          old_level: string
+          radar_kept?: boolean
+          recorded_at?: string
+          user_id: string
+        }
+        Update: {
+          floor?: number
+          old_level?: string
+          radar_kept?: boolean
+          recorded_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tower_starting_floors_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -446,6 +603,72 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      watchlist_reasons: {
+        Row: {
+          created_at: string
+          reason: string
+          ticker: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reason: string
+          ticker: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reason?: string
+          ticker?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "watchlist_reasons_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_reviews: {
+        Row: {
+          created_at: string
+          review: string
+          thesis_update: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          review: string
+          thesis_update: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          review?: string
+          thesis_update?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_reviews_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       xp_awards: {
         Row: {
@@ -492,6 +715,17 @@ export type Database = {
         Returns: undefined
       }
       grant_teacher_role: { Args: { _user_id: string }; Returns: undefined }
+      grant_tower_override: {
+        Args: {
+          _class: string
+          _gate: string
+          _kind: string
+          _reach: string
+          _reason: string
+          _student: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -501,6 +735,23 @@ export type Database = {
       }
       join_class: { Args: { _code: string }; Returns: string }
       my_class_id: { Args: Record<PropertyKey, never>; Returns: string }
+      refresh_profile_xp: { Args: { _uid: string }; Returns: number }
+      save_company_comparison: {
+        Args: { _a: string; _b: string; _comparison: string }
+        Returns: number
+      }
+      save_price_move_explanation: {
+        Args: { _explanation: string; _scope: string; _ticker: string }
+        Returns: number
+      }
+      save_watchlist_reason: {
+        Args: { _reason: string; _ticker: string }
+        Returns: number
+      }
+      save_weekly_review: {
+        Args: { _review: string; _thesis_update: string }
+        Returns: number
+      }
       submit_portfolio_defense: {
         Args: { _body: string; _evidence: Json; _strategy: Json }
         Returns: Json
@@ -530,6 +781,7 @@ export type Database = {
         }
         Returns: Json
       }
+      tower_text_ok: { Args: { _min: number; _t: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "teacher" | "student"

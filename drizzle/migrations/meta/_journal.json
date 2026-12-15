@@ -134,6 +134,13 @@
       "when": 1797304320238,
       "tag": "0018_ticker_cache_signed_in_read",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797312755914,
+      "tag": "0019_equity_tower_evidence",
+      "breakpoints": true
     }
   ]
 }

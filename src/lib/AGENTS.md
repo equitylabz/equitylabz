@@ -31,3 +31,5 @@
 - A verified hourly sync claims changed source fingerprints in ticker_intelligence_cache before streaming Gateway inference; student reads only attach matching cached summaries. Permanent credit/policy failures pause ticker_intelligence_control. Why: one shared generation per changed story, bounded storage, no repeated click costs or unsafe retries.
 
 - PersonalTickerNews starts collapsed; shared readers show at most two relevance-first stories and ten complete summary sentences, with no thesis exercise. Why: compact reading must stay consistent across entry points.
+
+- Equity Tower floors, gates, grandfathering and badges live in pure src/lib/equity-tower.ts; callers pass account-saved evidence only (source "sample" never satisfies a gate). New Tower evidence and XP (reasons, comparisons, moves, weekly reviews, overrides) is written only through security-definer save_* / grant_tower_override functions; tiers.ts remains only for the current visible shell until the shell step. Why: XP alone never promotes and evidence must be server-checked.

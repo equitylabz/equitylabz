@@ -9,6 +9,9 @@ export const XP_RULES = {
   balanced: 25,
   balancedCap: 10,
   balancedMinScore: 70,
+  firstOrder: 20,
+  pulseDay: 5,
+  pulseCap: 20,
 } as const;
 
 /** Award keys the learner has earned in this classroom state. Each key pays once per account. */
@@ -19,6 +22,8 @@ export function earnedXpKeys(state: DemoState, diversification: number): string[
   for (let i = 1; i <= Math.min(theses, XP_RULES.thesisCap); i++) keys.push(`thesis:${i}`);
   if (state.day >= 1 && diversification >= XP_RULES.balancedMinScore)
     keys.push(`balanced:${state.day}`);
+  if (state.orders.some((o) => o.status === "filled" && o.thesis.trim().length > 0)) keys.push("order:first");
+  for (const day of [...new Set(state.pulseDays ?? [])].sort().slice(0, XP_RULES.pulseCap)) keys.push(`pulse:${day}`);
   for (const [key, value] of Object.entries(state.reflections))
     if (isActivityKey(key) && value === "earned") keys.push(key);
   return keys;
