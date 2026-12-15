@@ -127,6 +127,13 @@
       "when": 1796965829292,
       "tag": "0017_ticker_intelligence_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797304320238,
+      "tag": "0018_ticker_cache_signed_in_read",
+      "breakpoints": true
     }
   ]
 }
