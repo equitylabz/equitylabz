@@ -13,7 +13,7 @@ import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
 import { FLOORS, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
 import { gateOpensInClass, gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
-import { FLOOR_GUIDE } from "@/lib/tower-journey";
+import { entryProofLabel, floorWorkLabel, FLOOR_GUIDE } from "@/lib/tower-journey";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -137,7 +137,7 @@ export function TowerGraphic({
   const current = status.floor.id;
   const sample = evidence?.source !== "account";
   return (
-    <JourneyCard step={3} icon={FLOOR_ICONS[7]} title="Equity Tower · tap a floor to inspect" instruction="Choose any earned, current or locked floor; its checklist slides open in Card 4." collapseOnMobile mobileSummary="Open the Tower and seven floor buttons">
+    <JourneyCard step={3} icon={FLOOR_ICONS[7]} title="Equity Tower · tap a floor to inspect" instruction="Inspect what each floor recognises as entry proof and the forward work that comes after it." collapseOnMobile mobileSummary="Open the Tower and seven floor buttons">
       {sample ? <p className="mb-4 inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">Mia's sample Tower · no saved progress</p> : null}
 
       <div className="relative mt-6 grid gap-6 lg:block">
@@ -233,15 +233,15 @@ export function NextFloorChecklist({ status, evidence, onTarget, floor: requeste
     <JourneyCard id="floor-inspection" step={4} icon={FLOOR_ICONS[floor.id]} title={`Inspecting Floor ${floor.id} · ${floor.name}`} instruction="Done and Still needed use your saved evidence, with your real progress on every line." collapseOnMobile mobileSummary="Show XP and Done / Still needed checklist" forceOpen={reveal}>
       <div id={`floor-${floor.id}-gates`} className="home-fade-in rounded-2xl border bg-muted/40 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h3 className="font-display text-xl font-extrabold tracking-tight">{guide.description}</h3><p className="mt-1 text-sm text-muted-foreground">{guide.learn}</p></div>
+          <div><h3 className="font-display text-xl font-extrabold tracking-tight">{guide.description}</h3><p className="mt-1 text-sm text-muted-foreground"><strong>{entryProofLabel(floor.id, status.floor.id)}</strong> {guide.proved}</p><p className="mt-1 text-sm text-muted-foreground"><strong>{floorWorkLabel(floor.id, status.floor.id)}</strong> {guide.learn}</p></div>
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${floor.id < status.floor.id ? "bg-primary text-primary-foreground" : floor.id === status.floor.id ? "bg-home-amber text-home-navy" : "bg-home-violet text-primary-foreground"}`}>{floor.id < status.floor.id ? "Reached" : floor.id === status.floor.id ? "Your floor" : "Locked"}</span>
         </div>
         <div className="mt-4 rounded-xl bg-card p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-bold">XP requirement · {floor.minXp.toLocaleString("en-AU")} XP</span><span className={`font-mono font-bold ${xpDone ? "text-primary" : "text-gold-foreground"}`}>{status.xp.toLocaleString("en-AU")} XP now</span></div>
-          <p className="mt-1 text-xs text-muted-foreground">{floor.id === 1 ? "Everyone starts here · no XP needed" : xpDone ? "XP requirement met; evidence tasks still decide promotion." : `${Math.max(0, floor.minXp - status.xp).toLocaleString("en-AU")} more XP needed for this floor.`}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{floor.id === 1 ? "Everyone starts here · no XP needed" : floor.id <= status.floor.id ? "You met this entry XP requirement; the achievement above is yours." : xpDone ? "XP requirement met; evidence tasks still decide promotion." : `${Math.max(0, floor.minXp - status.xp).toLocaleString("en-AU")} more XP needed for this floor.`}</p>
         </div>
         {rows.length ? <GateList rows={rows} onTarget={onTarget} /> : <p className="mt-3 rounded-xl bg-card p-3 text-sm">Everyone starts in the Lobby. Your first task is picking a familiar company.</p>}
-        <p className="mt-3 rounded-xl bg-card p-3 text-xs"><strong>Unlocks:</strong> {guide.unlock}</p>
+        <p className="mt-3 rounded-xl bg-card p-3 text-xs"><strong>{floor.id === 7 ? "Continue:" : "Next floor:"}</strong> {guide.next}</p>
         {evidence?.source !== "account" ? <p className="mt-3 text-xs text-muted-foreground">Mia's sample view — sample data never ticks a box. Sign in to save your own evidence.</p> : null}
       </div>
     </JourneyCard>
@@ -261,7 +261,7 @@ export function NextStepCard({ status, evidence, onTarget }: { status: TowerStat
   };
   const badge = step?.target === "stage0" ? "First Watch" : step?.target === "explain" ? "Explained a Move" : step?.to === "/portfolio" && step.title.includes("first") ? "First Trade" : null;
   return (
-    <JourneyCard step={5} icon={FLOOR_ICONS[status.floor.id]} title="One next step" instruction="Do this one thing first; it is the first Still-needed task you can act on now." emerald>
+    <JourneyCard step={5} icon={FLOOR_ICONS[status.floor.id]} title="One next step" instruction={status.next ? `On ${status.floor.name}, this unfinished task points toward ${status.next.name}; completed entry gates stay achievements.` : "Continue the Penthouse's forward review and reflection; completed entry gates stay achievements."} emerald>
       {step ? <>
         <h3 id="next-step" className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{step.title}</h3>
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">

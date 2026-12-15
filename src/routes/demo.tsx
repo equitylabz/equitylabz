@@ -72,8 +72,8 @@ function GuestTowerPreview() {
   return (
     <div className="space-y-8">
       <p className="rounded-2xl border bg-secondary p-4 text-sm font-semibold text-primary">Mia's sample journey · explore every card and floor without saving progress.</p>
-      <WelcomeCard name="Mia" status={GUEST_TOWER_STATUS} />
-      <AccessCard name="Mia" status={GUEST_TOWER_STATUS} />
+      <WelcomeCard name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
+      <AccessCard name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
       <TowerGraphic status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={(floor) => floor ? inspect(floor) : setOpenFloor(null)} />
       <NextFloorChecklist status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} floor={openFloor ?? 2} reveal={openFloor !== null} />
       <NextStepCard status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} onTarget={() => document.getElementById("guest-action")?.scrollIntoView({ behavior: "smooth", block: "start" })} />

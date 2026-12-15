@@ -3,37 +3,43 @@ import type { ReactNode } from "react";
 import { ArrowRight, Award, BookOpen, Check, Eye, Lock, ShieldCheck, Star } from "lucide-react";
 import { FLOORS, towerBadges, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
 import { nextStep } from "@/lib/tower-steps";
-import { FLOOR_GUIDE } from "@/lib/tower-journey";
+import { entryProofLabel, floorWorkLabel, FLOOR_GUIDE } from "@/lib/tower-journey";
 import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { useDemo } from "./DemoProvider";
 import { FLOOR_ICONS, JourneyCard, type TowerTargetHandler } from "./EquityTower";
 import { Button } from "@/components/ui/button";
 
-export function WelcomeCard({ name, status }: { name: string; status: TowerStatus }) {
+export function WelcomeCard({ name, status, evidence }: { name: string; status: TowerStatus; evidence: TowerEvidence | null }) {
   const floor = status.floor;
   const guide = FLOOR_GUIDE[floor.id];
+  const step = evidence ? nextStep(status.next?.id ?? null, evidence, status.xpToNext) : null;
+  const action = step?.title ?? guide.first;
+  const minutes = step?.minutes ?? guide.minutes;
   return (
     <JourneyCard step={1} icon={FLOOR_ICONS[floor.id]} title={`Floor ${floor.id} · ${guide.welcome}`} instruction={`${name}, this is where you are and what to do first.`} collapseOnMobile mobileSummary="Show my floor directions">
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-secondary p-4"><p className="text-xs font-bold uppercase tracking-wide text-primary">What this floor teaches</p><p className="mt-1 text-sm">{guide.learn}</p></div>
-        <div className="rounded-xl bg-muted/55 p-4"><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Do this first</p><p className="mt-1 text-sm">{guide.first}</p></div>
-        <div className="rounded-xl bg-gold-soft p-4"><p className="text-xs font-bold uppercase tracking-wide text-gold-foreground">Time needed</p><p className="mt-1 text-sm">About {guide.minutes} minutes to begin. Come back whenever you are ready.</p></div>
+        <div className="rounded-xl bg-secondary p-4"><p className="text-xs font-bold uppercase tracking-wide text-primary">To reach this floor you proved…</p><p className="mt-1 text-sm">{guide.proved}</p><p className="mt-2 text-sm"><strong>On this floor you now learn/do…</strong> {guide.learn}</p></div>
+        <div className="rounded-xl bg-muted/55 p-4"><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Do this first</p><p className="mt-1 text-sm">{action}</p></div>
+        <div className="rounded-xl bg-gold-soft p-4"><p className="text-xs font-bold uppercase tracking-wide text-gold-foreground">Time needed</p><p className="mt-1 text-sm">About {minutes} minutes to begin. Come back whenever you are ready.</p></div>
       </div>
       <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"><Award className="size-4" aria-hidden /> Floor {floor.id} badge · {floor.name}</p>
     </JourneyCard>
   );
 }
 
-export function AccessCard({ name, status }: { name: string; status: TowerStatus }) {
+export function AccessCard({ name, status, evidence }: { name: string; status: TowerStatus; evidence: TowerEvidence | null }) {
   const next = status.next;
+  const guide = FLOOR_GUIDE[status.floor.id];
+  const step = evidence ? nextStep(status.next?.id ?? null, evidence, status.xpToNext) : null;
+  const action = step?.title ?? guide.first;
   const visible = [
     { title: "Watchlist", body: `${name} can investigate companies and save reasons.`, to: "/watchlist" as const },
     { title: "Equity Literacy", body: "Your next module and mastery check are ready.", to: "/equityed" as const },
     { title: "Practice Portfolio", body: "$10,000 practice money; spending is optional.", to: "/portfolio" as const },
   ];
   return (
-    <JourneyCard step={2} icon={WATCHLIST_ICONS["discover"]!} title={`${name} can see`} instruction="Your tools open as your evidence grows — here is exactly what is available now." collapseOnMobile mobileSummary="Show what I can use and what is locked">
+    <JourneyCard step={2} icon={WATCHLIST_ICONS["discover"]!} title={`${name} can see`} instruction={`Your entry evidence is complete. On this floor, do this next: ${action}.`} collapseOnMobile mobileSummary="Show what I can use and what is locked">
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-2xl bg-secondary p-4" aria-labelledby="can-see">
           <h3 id="can-see" className="flex items-center gap-2 font-display text-lg font-extrabold text-primary"><Eye className="size-5" aria-hidden /> You can see</h3>
@@ -46,9 +52,9 @@ export function AccessCard({ name, status }: { name: string; status: TowerStatus
         <section className="rounded-2xl bg-home-violet-soft p-4" aria-labelledby="still-locked">
           <h3 id="still-locked" className="flex items-center gap-2 font-display text-lg font-extrabold text-home-violet"><Lock className="size-5" aria-hidden /> Still locked — and why</h3>
           <ul className="mt-3 space-y-2 text-sm">
-            {!status.radarUnlocked ? <li className="flex min-h-14 gap-3 rounded-xl bg-card p-3"><Lock className="mt-0.5 size-5 shrink-0 text-home-violet" aria-hidden /><span><strong>ASX Radar</strong><span className="mt-0.5 block text-xs text-muted-foreground">Opens at Analyst (Floor 4), after the basics and first evidence tasks.</span></span></li> : null}
+            {!status.radarUnlocked ? <li className="flex min-h-14 gap-3 rounded-xl bg-card p-3"><Lock className="mt-0.5 size-5 shrink-0 text-home-violet" aria-hidden /><span><strong>ASX Radar</strong><span className="mt-0.5 block text-xs text-muted-foreground">Opens at Analyst (Floor 4) after 650 XP and every Analyst entry gate.</span></span></li> : null}
             {!status.competitionUnlocked ? <li className="flex min-h-14 gap-3 rounded-xl bg-card p-3"><Lock className="mt-0.5 size-5 shrink-0 text-home-violet" aria-hidden /><span><strong>Class competition</strong><span className="mt-0.5 block text-xs text-muted-foreground">Your teacher decides whether your class uses it.</span></span></li> : null}
-            {next ? <li className="flex min-h-14 gap-3 rounded-xl bg-card p-3"><Lock className="mt-0.5 size-5 shrink-0 text-home-violet" aria-hidden /><span><strong>Floor {next.id} · {next.name}</strong><span className="mt-0.5 block text-xs text-muted-foreground">Needs {next.minXp.toLocaleString("en-AU")} XP plus every evidence task on its checklist.</span></span></li> : <li className="rounded-xl bg-card p-3 text-sm"><strong>You reached the top floor.</strong> Keep reviewing your evidence and portfolio habits.</li>}
+            {next ? <li className="flex min-h-14 gap-3 rounded-xl bg-card p-3"><Lock className="mt-0.5 size-5 shrink-0 text-home-violet" aria-hidden /><span><strong>Floor {next.id} · {next.name}</strong><span className="mt-0.5 block text-xs text-muted-foreground">Your forward work on {status.floor.name} points here: {guide.learn} Needs {next.minXp.toLocaleString("en-AU")} XP plus every entry gate.</span></span></li> : <li className="rounded-xl bg-card p-3 text-sm"><strong>You reached the top floor.</strong> Keep reviewing your evidence and portfolio habits.</li>}
           </ul>
         </section>
       </div>
@@ -82,14 +88,14 @@ export function XpBadgesCard({ status, evidence }: { status: TowerStatus; eviden
 
 export function FloorGuideCard({ status, onInspect }: { status: TowerStatus; onInspect: (floor: FloorId) => void }) {
   return (
-    <JourneyCard step={8} icon={FLOOR_ICONS[7]} title="The seven floors" instruction="Start in the Lobby and finish in the Penthouse — tap any card to inspect its tasks.">
+    <JourneyCard step={8} icon={FLOOR_ICONS[7]} title="The seven floors" instruction="Each floor separates the entry proof you completed from the forward work you do next.">
       <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {FLOORS.map((floor) => {
           const guide = FLOOR_GUIDE[floor.id];
           const state = floor.id < status.floor.id ? "Reached" : floor.id === status.floor.id ? "You are here" : "Locked";
           return <li key={floor.id}><button type="button" onClick={() => onInspect(floor.id)} className={`flex min-h-full w-full flex-col rounded-2xl border-2 p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${state === "You are here" ? "border-home-amber bg-gold-soft" : state === "Reached" ? "border-primary/30 bg-secondary" : "border-home-violet/20 bg-home-violet-soft"}`}>
             <span className="flex items-start gap-3"><img src={FLOOR_ICONS[floor.id]} alt="" width={64} height={64} className="size-16 shrink-0 rounded-xl bg-card object-contain p-1" /><span className="min-w-0"><span className="block font-mono text-xs font-bold uppercase tracking-wide">Floor {floor.id} · {floor.minXp.toLocaleString("en-AU")} XP</span><span className="block font-display text-lg font-extrabold tracking-tight">{floor.name}</span><span className="mt-1 inline-flex rounded-full bg-card px-2.5 py-1 text-xs font-bold">{state === "Locked" ? <Lock className="mr-1 size-3.5 text-home-violet" aria-hidden /> : <Check className="mr-1 size-3.5 text-primary" aria-hidden />}{state}</span></span></span>
-            <span className="mt-3 text-sm font-semibold">{guide.description}</span><span className="mt-1 text-xs leading-relaxed text-muted-foreground">{guide.learn}</span><span className="mt-3 block rounded-xl bg-card p-3 text-xs"><strong>Unlocks:</strong> {guide.unlock}</span><span className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary">Inspect floor <ArrowRight className="size-4" aria-hidden /></span>
+            <span className="mt-3 text-sm font-semibold">{guide.description}</span><span className="mt-1 text-xs leading-relaxed text-muted-foreground"><strong>{entryProofLabel(floor.id, status.floor.id)}</strong> {guide.proved}</span><span className="mt-1 text-xs leading-relaxed text-muted-foreground"><strong>{floorWorkLabel(floor.id, status.floor.id)}</strong> {guide.learn}</span><span className="mt-3 block rounded-xl bg-card p-3 text-xs"><strong>{floor.id === 7 ? "Continue:" : "Next floor:"}</strong> {guide.next}</span><span className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary">Inspect floor <ArrowRight className="size-4" aria-hidden /></span>
           </button></li>;
         })}
       </ol>

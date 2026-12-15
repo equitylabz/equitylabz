@@ -170,9 +170,9 @@ function Home() {
       ) : <Skeleton className="h-40" />}
 
       {journeyReady ? <>
-        <WelcomeCard name={firstName} status={tower.status} />
+        <WelcomeCard name={firstName} status={tower.status} evidence={tower.evidence} />
         <PromotionBanner userId={account.userId} floor={tower.status.floor.id} />
-        <AccessCard name={firstName} status={tower.status} />
+        <AccessCard name={firstName} status={tower.status} evidence={tower.evidence} />
         <TowerGraphic status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={(floor) => floor ? inspectFloor(floor) : setOpenFloor(null)} />
         <NextFloorChecklist status={tower.status} evidence={tower.evidence} floor={inspectedFloor} reveal={openFloor !== null} onTarget={onTarget} />
         <NextStepCard status={tower.status} evidence={tower.evidence} onTarget={onTarget} />
