@@ -29,6 +29,16 @@ describe("tower next step", () => {
   it("sample evidence never ticks a box", () => {
     const e = { ...buildEvidence({ ...base, watchlistReasons: 5 }, initialDemo()), source: "sample" as const };
     expect(gateRows(2, e).every((r) => !r.done)).toBe(true);
+    expect(gateRows(2, e).every((r) => r.progress === "Sample preview — no task is ticked")).toBe(true);
+  });
+  it("shows real Watchlist and Pulse progress against the required amounts", () => {
+    const e = buildEvidence({ ...base, watchlistReasons: 1 }, { ...initialDemo(), pulseDays: ["2026-12-14", "2026-12-15"] });
+    expect(gateRows(2, e).find((r) => r.key === "watch-reasons")?.progress).toBe("1 of 3 companies with reasons");
+    expect(gateRows(4, e).find((r) => r.key === "pulse-3")?.progress).toBe("2 of 3 Pulse days");
+  });
+  it("shows both parts of a two-module requirement", () => {
+    const e = buildEvidence({ ...base, awardKeys: ["lesson:3"] }, initialDemo());
+    expect(gateRows(4, e).find((r) => r.key === "modules-3-4")?.progress).toBe("1 of 2 module checks passed");
   });
   it("grandfathered Analyst keeps Radar", () => {
     const e = buildEvidence({ ...base, xp: 440, startingFloor: { floor: 4, radarKept: true } }, initialDemo());

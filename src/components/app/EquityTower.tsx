@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type CSSProperties } from "react";
-import { ArrowRight, Check, Clock, Lock, Sparkles, Star } from "lucide-react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, Award, Check, Clock, Lock, Sparkles, Star } from "lucide-react";
 import f1 from "@/assets/tower-icons/floor-1.webp.asset.json";
 import f2 from "@/assets/tower-icons/floor-2.webp.asset.json";
 import f3 from "@/assets/tower-icons/floor-3.webp.asset.json";
@@ -13,13 +13,39 @@ import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
 import { FLOORS, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
 import { gateOpensInClass, gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
+import { FLOOR_GUIDE } from "@/lib/tower-journey";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { supabase } from "@/integrations/supabase/client";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useDemo } from "./DemoProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 export const FLOOR_ICONS: Record<FloorId, string> = { 1: f1.url, 2: f2.url, 3: f3.url, 4: f4.url, 5: f5.url, 6: f6.url, 7: f7.url };
+export type TowerTargetHandler = (target: TowerTarget) => void;
+
+/** Shared Watchlist-style shell for the nine numbered Get Started teaching cards. */
+export function JourneyCard({ step, icon, title, instruction, children, id, emerald = false, collapseOnMobile = false, mobileSummary = "Open this card", forceOpen = false }: { step: number; icon: string; title: string; instruction: string; children: ReactNode; id?: string; emerald?: boolean; collapseOnMobile?: boolean; mobileSummary?: string; forceOpen?: boolean }) {
+  const isMobile = useIsMobile();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const expanded = !isMobile || mobileOpen || forceOpen;
+  return (
+    <section id={id} data-journey-step={step} aria-labelledby={`journey-${step}-title`} className={`scroll-mt-6 rounded-2xl border p-5 shadow-card sm:p-6 ${emerald ? "border-primary bg-primary text-primary-foreground shadow-home-glow" : "bg-card"}`}>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+        <span className="relative shrink-0">
+          <img src={icon} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
+          <span className={`absolute -bottom-2 -left-2 grid size-8 place-items-center rounded-full border-2 border-card font-mono text-sm font-extrabold ${emerald ? "bg-card text-primary" : "bg-primary text-primary-foreground"}`} aria-label={`Step ${step} of 9`}>{step}</span>
+        </span>
+        <div className="min-w-0">
+          <p className={`text-xs font-bold uppercase tracking-[0.14em] ${emerald ? "text-primary-foreground/80" : "text-primary"}`}>Card {step} of 9</p>
+          <h2 id={`journey-${step}-title`} className="mt-0.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+          <p className={`mt-1 text-sm ${emerald ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{instruction}</p>
+        </div>
+      </div>
+      <div className="mt-5">{collapseOnMobile ? <details open={expanded} onToggle={(e) => setMobileOpen(e.currentTarget.open)}><summary className="min-h-11 cursor-pointer rounded-xl bg-secondary px-4 py-3 text-sm font-bold text-primary lg:hidden">{mobileSummary}</summary><div className="mt-4 lg:mt-0">{children}</div></details> : children}</div>
+    </section>
+  );
+}
 
 /**
  * Vertical centre of each floor's window band in the tower illustration, measured from the
@@ -101,7 +127,6 @@ export function TowerGraphic({
   evidence,
   openFloor,
   onOpenFloor,
-  onTarget,
 }: {
   status: TowerStatus;
   evidence: TowerEvidence | null;
@@ -111,21 +136,9 @@ export function TowerGraphic({
 }) {
   const current = status.floor.id;
   const sample = evidence?.source !== "account";
-  const openFloorData = openFloor ? FLOORS[openFloor - 1]! : null;
-  const openRows = openFloor && evidence ? gateRows(openFloor, evidence) : [];
-
   return (
-    <section aria-labelledby="tower-title" className="rounded-2xl border bg-card p-4 shadow-card sm:p-6">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-        <img src={FLOOR_ICONS[7]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id="tower-title" className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">The Equity Tower</h2>
-            {sample ? <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">Sample preview</span> : null}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">Climb one connected building. Choose a floor to see what is done and what is still needed.</p>
-        </div>
-      </div>
+    <JourneyCard step={3} icon={FLOOR_ICONS[7]} title="Equity Tower · tap a floor to inspect" instruction="Choose any earned, current or locked floor; its checklist slides open in Card 4." collapseOnMobile mobileSummary="Open the Tower and seven floor buttons">
+      {sample ? <p className="mb-4 inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary">Mia's sample Tower · no saved progress</p> : null}
 
       <div className="relative mt-6 grid gap-6 lg:block">
         <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:mx-0 lg:max-w-[290px]">
@@ -170,23 +183,13 @@ export function TowerGraphic({
         </ol>
       </div>
 
-      {openFloorData ? (
-        <div id={`floor-${openFloorData.id}-gates`} className="mt-5 rounded-2xl border bg-muted/45 p-4 sm:p-5">
-          <p className="text-sm font-bold">
-            To enter {openFloorData.name}: {openFloorData.minXp.toLocaleString("en-AU")} XP
-            {openRows.length ? " plus these tasks" : ""}
-          </p>
-          {openRows.length ? <GateList rows={openRows} onTarget={onTarget} /> : <p className="mt-2 text-sm text-muted-foreground">Everyone starts in the Lobby.</p>}
-          {sample ? <p className="mt-3 text-xs text-muted-foreground">Sample view — sign in and complete a task to tick it off.</p> : null}
-        </div>
-      ) : null}
-    </section>
+    </JourneyCard>
   );
 }
 
 const goClass = "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:underline";
 
-function GateList({ rows, onTarget }: { rows: ReturnType<typeof gateRows>; onTarget?: ((target: TowerTarget) => void) | undefined }) {
+export function GateList({ rows, onTarget }: { rows: ReturnType<typeof gateRows>; onTarget?: TowerTargetHandler | undefined }) {
   const { setActiveModule } = useDemo();
   return (
     <ul className="mt-3 space-y-2">
@@ -194,10 +197,10 @@ function GateList({ rows, onTarget }: { rows: ReturnType<typeof gateRows>; onTar
         const inClass = gateOpensInClass(r.key);
         return (
           <li key={r.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card px-3 py-2">
-            {r.done ? <Check className="size-5 text-primary" aria-hidden /> : <span aria-hidden className="size-5 rounded-full border-2 border-muted-foreground/40" />}
+            {r.done ? <Check className="size-5 text-primary" aria-hidden /> : <Clock className="size-5 text-gold-foreground" aria-hidden />}
             <span className="min-w-0">
               <span className="block text-sm font-medium">{r.label}</span>
-              <span className={`text-xs font-semibold ${r.done ? "text-primary" : "text-muted-foreground"}`}>{r.done ? "Done" : "Still needed"}</span>
+              <span className={`block text-xs font-semibold ${r.done ? "text-primary" : "text-gold-foreground"}`}>{r.done ? "Done" : "Still needed"} · {r.progress}</span>
             </span>
             {!r.done ? (
               inClass ? <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">Opens in class</span> : r.step.target && onTarget ? (
@@ -221,54 +224,54 @@ function GateList({ rows, onTarget }: { rows: ReturnType<typeof gateRows>; onTar
   );
 }
 
-export function NextFloorChecklist({ status, evidence, onTarget }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget?: (target: TowerTarget) => void }) {
-  if (!status.next) return null;
-  const rows = evidence ? gateRows(status.next.id, evidence) : [];
+export function NextFloorChecklist({ status, evidence, onTarget, floor: requestedFloor, reveal = false }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget?: TowerTargetHandler; floor?: FloorId; reveal?: boolean }) {
+  const floor = requestedFloor ? FLOORS[requestedFloor - 1]! : status.next ?? status.floor;
+  const guide = FLOOR_GUIDE[floor.id];
+  const rows = evidence ? gateRows(floor.id, evidence) : [];
+  const xpDone = status.xp >= floor.minXp;
   return (
-    <section aria-labelledby="checklist" className="rounded-2xl border bg-card p-5 shadow-card sm:p-6">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-        <img src={FLOOR_ICONS[status.next.id]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
-        <div className="min-w-0">
-          <h2 id="checklist" className="font-display text-2xl font-extrabold tracking-tight">Getting to {status.next.name}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {status.xpToNext > 0 ? `${status.xpToNext.toLocaleString("en-AU")} more XP, plus these tasks.` : "You have enough XP — finish these tasks."}
-          </p>
+    <JourneyCard id="floor-inspection" step={4} icon={FLOOR_ICONS[floor.id]} title={`Inspecting Floor ${floor.id} · ${floor.name}`} instruction="Done and Still needed use your saved evidence, with your real progress on every line." collapseOnMobile mobileSummary="Show XP and Done / Still needed checklist" forceOpen={reveal}>
+      <div id={`floor-${floor.id}-gates`} className="home-fade-in rounded-2xl border bg-muted/40 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h3 className="font-display text-xl font-extrabold tracking-tight">{guide.description}</h3><p className="mt-1 text-sm text-muted-foreground">{guide.learn}</p></div>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${floor.id < status.floor.id ? "bg-primary text-primary-foreground" : floor.id === status.floor.id ? "bg-home-amber text-home-navy" : "bg-home-violet text-primary-foreground"}`}>{floor.id < status.floor.id ? "Reached" : floor.id === status.floor.id ? "Your floor" : "Locked"}</span>
         </div>
+        <div className="mt-4 rounded-xl bg-card p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-bold">XP requirement · {floor.minXp.toLocaleString("en-AU")} XP</span><span className={`font-mono font-bold ${xpDone ? "text-primary" : "text-gold-foreground"}`}>{status.xp.toLocaleString("en-AU")} XP now</span></div>
+          <p className="mt-1 text-xs text-muted-foreground">{floor.id === 1 ? "Everyone starts here · no XP needed" : xpDone ? "XP requirement met; evidence tasks still decide promotion." : `${Math.max(0, floor.minXp - status.xp).toLocaleString("en-AU")} more XP needed for this floor.`}</p>
+        </div>
+        {rows.length ? <GateList rows={rows} onTarget={onTarget} /> : <p className="mt-3 rounded-xl bg-card p-3 text-sm">Everyone starts in the Lobby. Your first task is picking a familiar company.</p>}
+        <p className="mt-3 rounded-xl bg-card p-3 text-xs"><strong>Unlocks:</strong> {guide.unlock}</p>
+        {evidence?.source !== "account" ? <p className="mt-3 text-xs text-muted-foreground">Mia's sample view — sample data never ticks a box. Sign in to save your own evidence.</p> : null}
       </div>
-      {rows.length ? <GateList rows={rows} onTarget={onTarget} /> : <p className="mt-3 text-sm text-muted-foreground">Sign in to track your tasks.</p>}
-    </section>
+    </JourneyCard>
   );
 }
 
-export function NextStepCard({ status, evidence, onTarget }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget: (target: TowerTarget) => void }) {
+export function NextStepCard({ status, evidence, onTarget }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget: TowerTargetHandler }) {
   const navigate = useNavigate();
   const { setActiveModule } = useDemo();
   const step: TowerStep | null = evidence ? nextStep(status.next?.id ?? null, evidence, status.xpToNext) : null;
-  if (!step) {
-    return (
-      <section className="rounded-2xl bg-primary p-6 text-primary-foreground shadow-home-glow">
-        <h2 className="font-display text-2xl font-extrabold tracking-tight">{status.next ? evidence ? "Your next tasks open in class" : "Sign in to see your next step" : "You reached the Penthouse"}</h2>
-      </section>
-    );
-  }
   const go = () => {
+    if (!step) return;
     if (step.target) return onTarget(step.target);
     if (step.to === "/dashboard") return onTarget("stage0");
     if (step.module) setActiveModule(step.module);
     void navigate(step.to === "/equityed" ? { to: "/equityed", search: { open: step.module ?? 1 } } : { to: step.to });
   };
+  const badge = step?.target === "stage0" ? "First Watch" : step?.target === "explain" ? "Explained a Move" : step?.to === "/portfolio" && step.title.includes("first") ? "First Trade" : null;
   return (
-    <section aria-labelledby="next-step" className="rounded-2xl bg-primary p-6 text-primary-foreground shadow-home-glow sm:p-7">
-      <p className="text-sm font-semibold uppercase tracking-wide">Your next step</p>
-      <h2 id="next-step" className="mt-1 font-display text-3xl font-extrabold tracking-tight">{step.title}</h2>
-      <p className="mt-2 flex flex-wrap gap-4 text-base">
-        <span className="inline-flex items-center gap-1"><Clock className="size-4" aria-hidden /> About {step.minutes} min</span>
-        {step.xp ? <span className="inline-flex items-center gap-1"><Star className="size-4" aria-hidden /> Up to {step.xp} XP</span> : null}
-      </p>
-      <Button onClick={go} className="mt-5 min-h-12 bg-card px-6 text-base font-bold text-primary hover:bg-card/90">
-        Start <ArrowRight className="size-5" aria-hidden />
-      </Button>
-    </section>
+    <JourneyCard step={5} icon={FLOOR_ICONS[status.floor.id]} title="One next step" instruction="Do this one thing first; it is the first Still-needed task you can act on now." emerald>
+      {step ? <>
+        <h3 id="next-step" className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{step.title}</h3>
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <span className="inline-flex items-center gap-1"><Clock className="size-4" aria-hidden /> About {step.minutes} min</span>
+          {step.xp ? <span className="inline-flex items-center gap-1"><Star className="size-4" aria-hidden /> Up to {step.xp} XP</span> : null}
+          {badge ? <span className="inline-flex items-center gap-1"><Award className="size-4" aria-hidden /> May earn {badge} badge</span> : null}
+        </p>
+        <Button onClick={go} className="mt-5 min-h-12 bg-card px-6 text-base font-bold text-primary hover:bg-card/90">Start <ArrowRight className="size-5" aria-hidden /></Button>
+      </> : <h3 id="next-step" className="font-display text-2xl font-extrabold tracking-tight">{status.next ? "Your next available task is being prepared" : "You reached the Penthouse"}</h3>}
+    </JourneyCard>
   );
 }
 
@@ -305,14 +308,8 @@ export function StarterPicker({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <section id="starter-picker" aria-labelledby="starter" className="scroll-mt-6 rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-card sm:p-6">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-        <img src={WATCHLIST_ICONS["watchlist"]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
-        <div className="min-w-0">
-          <h2 id="starter" className="font-display text-2xl font-extrabold tracking-tight">Pick a company you know</h2>
-          <p className="mt-1 text-sm text-muted-foreground">You have $10,000 practice money. You don't have to spend it today.</p>
-        </div>
-      </div>
+    <JourneyCard id="starter-picker" step={6} icon={WATCHLIST_ICONS["watchlist"]!} title="Do it now · pick a company you know" instruction="Add a real Watchlist reason; your XP, badge and checklist refresh when it saves.">
+      <p className="mb-4 rounded-xl bg-secondary p-3 text-sm font-semibold">You have $10,000 practice money. You don't have to spend it today.</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {STARTER_COMPANIES.map((c) => {
           const item = WATCHLIST_ITEMS.find((w) => w.code === c.code);
@@ -357,7 +354,7 @@ export function StarterPicker({ onDone }: { onDone: () => void }) {
           {saved.length >= 3 ? <button type="button" onClick={onDone} className="ml-2 min-h-11 underline">Done for now</button> : null}
         </p>
       ) : null}
-    </section>
+    </JourneyCard>
   );
 }
 

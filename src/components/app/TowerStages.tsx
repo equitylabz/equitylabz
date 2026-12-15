@@ -8,27 +8,16 @@ import { CORE_TARGET_PERCENT, guardrailCheck, HOLDING_CAP_PERCENT, MOVE_STARTERS
 import { INSTRUMENTS, money, quote } from "@/lib/demo-market";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { useDemo } from "./DemoProvider";
-import { FLOOR_ICONS } from "./EquityTower";
+import { FLOOR_ICONS, JourneyCard } from "./EquityTower";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 function TaskShell({ id, icon, title, line, onClose, children }: { id: string; icon: string; title: string; line: string; onClose?: () => void; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-card sm:p-6">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4">
-        <img src={icon} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card sm:size-20" />
-        <div className="min-w-0">
-          <h2 id={`${id}-title`} className="font-display text-2xl font-extrabold tracking-tight">{title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{line}</p>
-        </div>
-        {onClose ? (
-          <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 place-items-center rounded-full hover:bg-muted">
-            <X className="size-5" aria-hidden />
-          </button>
-        ) : null}
-      </div>
-      <div className="mt-5">{children}</div>
-    </section>
+    <JourneyCard id={id} step={6} icon={icon} title={`Do it now · ${title}`} instruction={line}>
+      {onClose ? <div className="mb-3 flex justify-end"><button type="button" onClick={onClose} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-muted"><X className="size-4" aria-hidden /> Close task</button></div> : null}
+      {children}
+    </JourneyCard>
   );
 }
 
@@ -333,7 +322,7 @@ export function PromotionBanner({ userId, floor }: { userId: string; floor: Floo
   useEffect(() => {
     const key = `tower-seen-floor:${userId}`;
     const seen = Number(window.localStorage.getItem(key) ?? "0");
-    if (seen && floor > seen) setShow(true);
+    if (seen > 0 && floor > seen) setShow(true);
     if (floor > seen) window.localStorage.setItem(key, String(floor));
   }, [userId, floor]);
   if (!show) return null;

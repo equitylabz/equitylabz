@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { useDemo } from "@/components/app/DemoProvider";
@@ -45,7 +45,7 @@ export const towerRecordsQuery = (userId: string, xp: number) =>
 export function useTower() {
   const account = useAccount();
   const { state, guest } = useDemo();
-  const q = useQuery({ ...towerRecordsQuery(account.userId, account.xp), enabled: !guest });
+  const q = useQuery({ ...towerRecordsQuery(account.userId, account.xp), enabled: !guest, placeholderData: keepPreviousData });
   const evidence = q.data && !guest ? buildEvidence(q.data, state) : null;
   const status = towerStatus(
     evidence ?? { ...buildEvidence({ xp: 0, awardKeys: [], watchlistReasons: 0, comparisons: 0, priceMoveExplanations: 0, weeklyReviews: 0, recordedCloses: 0, latestTotalProfit: null, defenseSubmitted: false, overrides: [] }, state), source: "sample" },

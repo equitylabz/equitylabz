@@ -42,3 +42,4 @@
 
 - [x] Rotation Lens redesign — dated ticker journey, peer evidence and URL research filters; review/profile shortcuts verified in guest and signed-in Yahoo views, laptop/phone/dark mode; 214 tests passed.
 - [x] Equity Tower Step 4 — mobile summary, floor icons on pills, glow + lift car, stage panels, compare/explain/weekly-review screens, guest lands on Tower.
+- [x] Equity Tower Step 4A — nine numbered teaching cards with shared floor inspection, real evidence progress, next action and task, XP/badges, seven-floor guide and demoted market; Mia guest sample, compact phone cards and smooth XP refresh verified with a disposable Junior Cadet (3 saves, 30 XP, 3-of-3 gate and First Watch) plus the owner's Analyst view; 282 tests passed.

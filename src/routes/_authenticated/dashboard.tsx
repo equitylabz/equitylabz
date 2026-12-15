@@ -9,9 +9,11 @@ import { money } from "@/lib/demo-market";
 import { aestDate, pulseStreak, recordPulse } from "@/lib/foundation";
 import { useTower } from "@/hooks/use-tower";
 import type { FloorId } from "@/lib/equity-tower";
-import { NextFloorChecklist, NextStepCard, StarterPicker, TowerGraphic, TowerSummary } from "@/components/app/EquityTower";
-import { CompareCompanies, ExplainMove, GuardrailMeter, PromotionBanner, StageTools, WeeklyReview, YourMovers } from "@/components/app/TowerStages";
-import { towerStage, type TowerTarget } from "@/lib/tower-steps";
+import { JourneyCard, NextFloorChecklist, NextStepCard, StarterPicker, TowerGraphic } from "@/components/app/EquityTower";
+import { CompareCompanies, ExplainMove, GuardrailMeter, PromotionBanner, WeeklyReview, YourMovers } from "@/components/app/TowerStages";
+import { AccessCard, DoItNowCard, FloorGuideCard, WelcomeCard, XpBadgesCard } from "@/components/app/TowerJourney";
+import { nextStep, towerStage, type TowerTarget } from "@/lib/tower-steps";
+import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import {
   arrow,
   closeLabel,
@@ -113,21 +115,23 @@ function Home() {
   const [stage0, setStage0] = useState(false);
   const [openFloor, setOpenFloor] = useState<FloorId | null>(null);
   const [marketOpen, setMarketOpen] = useState(false);
-  const stage0Open = stage0 || (!!tower.evidence && tower.status.floor.id === 1 && tower.evidence.watchlistReasons === 0);
-  const starterReasonCount = tower.evidence?.watchlistReasons;
-  useEffect(() => {
-    if (starterReasonCount === 0 && tower.status.floor.id === 1) setStage0(true);
-  }, [starterReasonCount, tower.status.floor.id]);
+  const [task, setTask] = useState<"compare" | "explain" | "review" | null>(null);
+  const [taskDismissed, setTaskDismissed] = useState(false);
   const metrics = portfolioMetrics(state, portfolioFeed);
   const closeTag = index.source === "sample" ? `Close · ${label} · sample` : `Close · ${label}`;
   const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
   const marketVisible = tower.status.floor.id > 1 || marketOpen;
   const stage = towerStage(tower.status.floor.id);
-  const [task, setTask] = useState<"compare" | "explain" | "review" | null>(null);
+  const journeyReady = ready && !tower.loading;
+  const currentStep = tower.evidence ? nextStep(tower.status.next?.id ?? null, tower.evidence, tower.status.xpToNext) : null;
+  const stage0Open = stage0 || currentStep?.target === "stage0";
+  const activeTask = task ?? (!taskDismissed && (currentStep?.target === "compare" || currentStep?.target === "explain" || currentStep?.target === "review") ? currentStep.target : null);
+  const inspectedFloor = openFloor ?? tower.status.next?.id ?? tower.status.floor.id;
   const onTarget = (t: TowerTarget) => {
     if (t === "stage0") return showStage0();
     if (t === "pulse") return showPulse();
     setTask(t);
+    setTaskDismissed(false);
     setOpenFloor(null);
     scrollToPanel(`task-${t}`);
   };
@@ -142,103 +146,78 @@ function Home() {
     setOpenFloor(null);
     scrollToPanel("market-pulse");
   };
+  const inspectFloor = (floor: FloorId) => {
+    setOpenFloor(floor);
+    scrollToPanel("floor-inspection");
+  };
 
   return (
     <div className="-mt-2 flex flex-col gap-8">
-      <section aria-label="Your progress" className="order-0 grid gap-3 rounded-2xl border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{greeting}, {firstName}</p>
-          <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{tower.status.floor.name}<span className="text-muted-foreground"> · Floor {tower.status.floor.id}</span></h1>
-          <p className="mt-1 text-sm font-semibold tabular-nums">
-            ★ {tower.status.xp.toLocaleString("en-AU")} XP
-            <span className="font-normal text-muted-foreground"> · {tower.status.next ? `${tower.status.xpToNext.toLocaleString("en-AU")} XP to ${tower.status.next.name}` : "Top floor"}</span>
-          </p>
-        </div>
-        <dl className="grid grid-cols-3 gap-3 text-sm sm:flex sm:gap-6">
-          <div><dt className="text-muted-foreground">Practice value</dt><dd className="font-mono font-bold">{money(metrics.value)}</dd></div>
-          <div><dt className="text-muted-foreground">Cash</dt><dd className="font-mono font-bold">{money(state.cash)}</dd></div>
-          <div><dt className="text-muted-foreground">Watchlist</dt><dd className="font-mono font-bold">{state.watchlist.length}</dd></div>
-        </dl>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-primary sm:col-span-2">
-          <Clock className="size-4" aria-hidden /> {closeTag}
-        </span>
-      </section>
-
-      {ready && tower.evidence ? <div className="order-1"><PromotionBanner userId={account.userId} floor={tower.status.floor.id} /></div> : null}
-      {ready ? <div className="order-2 lg:hidden"><TowerSummary status={tower.status} /></div> : null}
-      <div className="order-6 lg:order-2">
-        {ready ? <TowerGraphic status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} onTarget={onTarget} /> : <Skeleton className="h-[40rem]" />}
-      </div>
-      {ready ? <div className="order-3"><NextStepCard status={tower.status} evidence={tower.evidence} onTarget={onTarget} /></div> : null}
-      {ready && stage0Open ? <div className="order-4"><StarterPicker onDone={() => setStage0(false)} /></div> : null}
-      {ready && task === "compare" ? <div className="order-4"><CompareCompanies onClose={() => setTask(null)} /></div> : null}
-      {ready && task === "explain" ? <div className="order-4"><ExplainMove onClose={() => setTask(null)} /></div> : null}
-      {ready && task === "review" ? <div className="order-4"><WeeklyReview evidence={tower.evidence} onClose={() => setTask(null)} /></div> : null}
-      {ready && !stage0Open && !task && openFloor === null ? <div className="order-5"><NextFloorChecklist status={tower.status} evidence={tower.evidence} onTarget={onTarget} /></div> : null}
-      {ready && stage >= 1 ? <div className="order-7"><StageTools status={tower.status} /></div> : null}
-      {ready && stage === 3 ? <div className="order-8"><YourMovers /></div> : null}
-      {ready && stage >= 2 ? <div className={stage === 3 ? "order-10" : "order-8"}><GuardrailMeter evidence={tower.evidence} /></div> : null}
-
-      <section aria-labelledby="today-market" className={stage === 3 ? "order-9" : "order-9"}>
-        {tower.status.floor.id === 1 ? (
-          <button type="button" aria-expanded={marketVisible} aria-controls="today-market-content" onClick={() => setMarketOpen((open) => !open)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left shadow-card focus-visible:outline-2 focus-visible:outline-ring">
-            <span className="min-w-0 flex-1">
-              <h2 id="today-market" className="font-display text-xl font-extrabold tracking-tight">Today's market</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">ASX 200, sectors and the Pulse · open when you are ready</p>
-            </span>
-            <ChevronDown className={`size-5 shrink-0 transition-transform motion-reduce:transition-none ${marketVisible ? "rotate-180" : ""}`} aria-hidden />
-          </button>
-        ) : (
-          <div>
-            <h2 id="today-market" className="font-display text-xl font-extrabold tracking-tight">Today's market</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{closeLine} · {streak > 0 ? `${streak}-day Pulse streak` : "Read the Pulse to start a streak"}</p>
+      {journeyReady ? (
+        <section aria-label="Your progress" className="hidden gap-3 rounded-2xl border bg-card p-5 shadow-card sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+          <div className="min-w-0">
+            <p className="text-sm text-muted-foreground">{greeting}, {firstName}</p>
+            <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{tower.status.floor.name}<span className="text-muted-foreground"> · Floor {tower.status.floor.id}</span></h1>
+            <p className="mt-1 text-sm font-semibold tabular-nums">★ {tower.status.xp.toLocaleString("en-AU")} XP<span className="font-normal text-muted-foreground"> · {tower.status.next ? `${tower.status.xpToNext.toLocaleString("en-AU")} XP to ${tower.status.next.name}` : "Top floor"}</span></p>
           </div>
+          <dl className="grid grid-cols-3 gap-3 text-sm sm:flex sm:gap-6">
+            <div><dt className="text-muted-foreground">Practice value</dt><dd className="font-mono font-bold">{money(metrics.value)}</dd></div>
+            <div><dt className="text-muted-foreground">Cash</dt><dd className="font-mono font-bold">{money(state.cash)}</dd></div>
+            <div><dt className="text-muted-foreground">Watchlist</dt><dd className="font-mono font-bold">{state.watchlist.length}</dd></div>
+          </dl>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary sm:col-span-2"><Clock className="size-4" aria-hidden /> {closeTag}</span>
+        </section>
+      ) : <Skeleton className="h-40" />}
+
+      {journeyReady ? <>
+        <WelcomeCard name={firstName} status={tower.status} />
+        <PromotionBanner userId={account.userId} floor={tower.status.floor.id} />
+        <AccessCard name={firstName} status={tower.status} />
+        <TowerGraphic status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={(floor) => floor ? inspectFloor(floor) : setOpenFloor(null)} />
+        <NextFloorChecklist status={tower.status} evidence={tower.evidence} floor={inspectedFloor} reveal={openFloor !== null} onTarget={onTarget} />
+        <NextStepCard status={tower.status} evidence={tower.evidence} onTarget={onTarget} />
+
+        {stage0Open ? <StarterPicker onDone={() => setStage0(false)} /> : activeTask === "compare" ? <CompareCompanies onClose={() => { setTask(null); setTaskDismissed(true); }} /> : activeTask === "explain" ? <ExplainMove onClose={() => { setTask(null); setTaskDismissed(true); }} /> : activeTask === "review" ? <WeeklyReview evidence={tower.evidence} onClose={() => { setTask(null); setTaskDismissed(true); }} /> : (
+          <DoItNowCard status={tower.status} evidence={tower.evidence} onTarget={onTarget}>
+            {stage >= 2 ? <div className="mt-5"><GuardrailMeter evidence={tower.evidence} /></div> : null}
+          </DoItNowCard>
         )}
-        {marketVisible ? (
-          <div id="today-market-content" className="mt-4 space-y-4">
-            {ready ? <Hero feed={index.data} live={live} weekday={weekday} /> : <Skeleton className="h-48" />}
-            {ready ? (
-              <Card title="Sectors — who led, who cooled" tag={sectors.source === "sample" ? "Sample close" : `Close · ${label}`}>
-                <SectorRows label="Leading" lines={sectors.data.leading} />
-                <SectorRows label="Cooling" lines={sectors.data.cooling} />
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {sectors.data.rising} of {sectors.data.total} {sectors.source === "sample" ? "sample " : ""}sectors rose. Which one would your thesis depend on?
-                </p>
-              </Card>
-            ) : null}
-            {ready ? (
-              <PulsePanel
-                intelligence={null}
-                pulse={pulse.data}
-                live={pulse.source === "live"}
-                label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
-                read={(state.pulseDays ?? []).includes(today)}
-                onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))}
-              />
+
+        <XpBadgesCard status={tower.status} evidence={tower.evidence} />
+        <FloorGuideCard status={tower.status} onInspect={inspectFloor} />
+
+        <JourneyCard step={9} icon={WATCHLIST_ICONS["rules"]!} title="Today's market + Sandbox" instruction="Finish your learning task first, then read the close and check the simulation rules.">
+          {stage === 3 ? <div className="mb-5"><YourMovers /></div> : null}
+          <div className="rounded-2xl border bg-card">
+            <button type="button" aria-expanded={marketVisible} aria-controls="today-market-content" onClick={() => setMarketOpen((open) => !open)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl p-4 text-left focus-visible:outline-2 focus-visible:outline-ring">
+              <span className="min-w-0 flex-1">
+                <h3 id="today-market" className="font-display text-xl font-extrabold tracking-tight">Today's market</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">{tower.status.floor.id === 1 ? "ASX 200, sectors and the Pulse · open when you are ready" : `${closeLine} · ${streak > 0 ? `${streak}-day Pulse streak` : "Read the Pulse to start a streak"}`}</p>
+              </span>
+              <ChevronDown className={`size-5 shrink-0 transition-transform motion-reduce:transition-none ${marketVisible ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+            {marketVisible ? (
+              <div id="today-market-content" className="space-y-4 p-4 pt-0">
+                <Hero feed={index.data} live={live} weekday={weekday} />
+                <Card title="Sectors — who led, who cooled" tag={sectors.source === "sample" ? "Sample close" : `Close · ${label}`}>
+                  <SectorRows label="Leading" lines={sectors.data.leading} />
+                  <SectorRows label="Cooling" lines={sectors.data.cooling} />
+                  <p className="mt-3 text-sm text-muted-foreground">{sectors.data.rising} of {sectors.data.total} {sectors.source === "sample" ? "sample " : ""}sectors rose. Which one would your thesis depend on?</p>
+                </Card>
+                <PulsePanel intelligence={null} pulse={pulse.data} live={pulse.source === "live"} label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)} read={(state.pulseDays ?? []).includes(today)} onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))} />
+              </div>
             ) : null}
           </div>
-        ) : null}
-      </section>
+          <details className="mt-4 rounded-2xl border bg-card p-4">
+            <summary className="min-h-11 cursor-pointer font-display text-lg font-extrabold tracking-tight">The Sandbox — simulation rules</summary>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {HOME_SANDBOX_RULES.map((r) => <li key={r.title} className="flex gap-3 rounded-xl bg-secondary p-3"><Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /><span><span className="block font-bold">{r.title}</span><span className="text-sm text-muted-foreground">{r.body}</span></span></li>)}
+            </ul>
+          </details>
+        </JourneyCard>
+      </> : <div className="space-y-8"><Skeleton className="h-64" /><Skeleton className="h-64" /><Skeleton className="h-[40rem]" /></div>}
 
-      <details className="order-11 rounded-2xl border bg-card p-5 shadow-card">
-        <summary className="min-h-11 cursor-pointer font-display text-lg font-extrabold tracking-tight">The Sandbox — simulation rules</summary>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {HOME_SANDBOX_RULES.map((r) => (
-            <li key={r.title} className="flex gap-3 rounded-xl bg-secondary p-3">
-              <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <span>
-                <span className="block font-bold">{r.title}</span>
-                <span className="text-sm text-muted-foreground">{r.body}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </details>
-
-      <p className="order-12 pb-4 text-center text-xs text-muted-foreground">
-        Practice money only · General information only — not financial advice ·{" "}
-        {FEED_BASE_URL ? "End-of-day market feed, sample close when unavailable" : "Sample end-of-day data"}
-      </p>
+      <p className="pb-4 text-center text-xs text-muted-foreground">Practice money only · General information only — not financial advice · {FEED_BASE_URL ? "End-of-day market feed, sample close when unavailable" : "Sample end-of-day data"}</p>
     </div>
   );
 }

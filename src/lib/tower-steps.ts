@@ -41,14 +41,51 @@ export const GATE_STEPS: Record<string, TowerStep> = {
   "balanced-mastery": { title: "Submit your portfolio defense", minutes: 20, xp: 150, to: "/portfolio" },
 };
 
-export type GateRow = { key: string; label: string; done: boolean; step: TowerStep };
+export type GateRow = { key: string; label: string; done: boolean; progress: string; step: TowerStep };
 
-/** The floor's gates with Done / Still needed. Sample evidence never ticks a box. */
+const lessonCount = (e: TowerEvidence, modules: number[]) => modules.filter((n) => e.awardKeys.includes(`lesson:${n}`)).length;
+const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.core).reduce((sum, h) => sum + h.percent, 0);
+const largestCompany = (e: TowerEvidence) => Math.max(0, ...e.holdings.filter((h) => !h.etf).map((h) => h.percent));
+
+/** Real saved progress for a gate, always shown as now versus the evidence needed. */
+export function gateProgress(key: string, e: TowerEvidence): string {
+  if (e.source !== "account") return "Sample preview — no task is ticked";
+  if (e.overrides?.some((o) => o.kind === "gate" && o.gateKey === key)) return "Approved by your teacher";
+  const thesis = e.awardKeys.some((k) => /^activity:v2:\d+:thesis$/.test(k)) || e.ordersWithThesis >= 1;
+  const largest = largestCompany(e);
+  const core = corePercent(e);
+  const sectors = new Set(e.holdings.map((h) => h.sector)).size;
+  switch (key) {
+    case "watch-reasons": return `${Math.min(3, e.watchlistReasons)} of 3 companies with reasons`;
+    case "module-1": return `${lessonCount(e, [1])} of 1 module check passed`;
+    case "module-2": return `${lessonCount(e, [2])} of 1 module check passed`;
+    case "compare": return `${Math.min(1, e.comparisons)} of 1 comparison saved`;
+    case "thesis-sentence": return `${thesis ? 1 : 0} of 1 thesis sentence saved`;
+    case "first-order": return `${Math.min(1, e.ordersWithThesis)} of 1 order with a thesis`;
+    case "modules-3-4": return `${lessonCount(e, [3, 4])} of 2 module checks passed`;
+    case "pulse-3": return `${Math.min(3, new Set(e.pulseDays).size)} of 3 Pulse days`;
+    case "spread": return `${e.holdings.length} of 4 investments · ${sectors} of 3 sectors`;
+    case "cap-20": return e.holdings.length ? `Largest company ${largest.toFixed(1)}% · limit 20%` : "No holdings yet · limit 20%";
+    case "core-started": return `${core.toFixed(1)}% core ETF · 10% needed to start`;
+    case "modules-5-6": return `${lessonCount(e, [5, 6])} of 2 module checks passed`;
+    case "explain-move": return `${Math.min(1, e.priceMoveExplanations)} of 1 explanation saved`;
+    case "guardrails": return `${core.toFixed(1)}% core ETF · largest company ${largest.toFixed(1)}%`;
+    case "modules-7-8": return `${lessonCount(e, [7, 8])} of 2 module checks passed`;
+    case "weekly-reviews": return `${Math.min(2, e.weeklyReviews)} of 2 weekly reviews`;
+    case "modules-9-10": return `${lessonCount(e, [9, 10])} of 2 module checks passed`;
+    case "sustained": return `${Math.min(10, e.balancedCloses)} of 10 balanced closes · ${core.toFixed(1)}% core ETF`;
+    case "balanced-mastery": return e.defenseSubmitted ? "Portfolio defense submitted" : "No portfolio defense submitted yet";
+    default: return "Saved evidence required";
+  }
+}
+
+/** The floor's gates with Done / Still needed and real current progress. Sample evidence never ticks a box. */
 export function gateRows(floor: FloorId, e: TowerEvidence): GateRow[] {
   return GATES[floor].map((g) => ({
     key: g.key,
     label: g.label,
     done: e.source === "account" && (e.overrides?.some((o) => o.kind === "gate" && o.gateKey === g.key) || g.met(e)),
+    progress: gateProgress(g.key, e),
     step: GATE_STEPS[g.key]!,
   }));
 }
