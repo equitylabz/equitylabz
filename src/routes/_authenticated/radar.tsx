@@ -24,9 +24,9 @@ function RadarPage() {
   const { guest } = useDemo();
   if (guest || status.radarUnlocked) return <RadarDemo />;
   return (
-    <section className="rounded-[2rem] border-2 border-home-violet/30 bg-home-violet-soft p-8 text-center shadow-card">
-      <img src={FLOOR_ICONS[RADAR_FLOOR]} alt="" width={96} height={96} className="mx-auto size-24 opacity-60 grayscale" />
-      <h1 className="mt-4 inline-flex items-center gap-2 text-3xl font-bold"><Lock className="size-6 text-home-violet" aria-hidden /> ASX Radar is locked</h1>
+    <section className="rounded-2xl border-2 border-home-violet/30 bg-home-violet-soft p-8 text-center shadow-card">
+      <img src={FLOOR_ICONS[RADAR_FLOOR]} alt="" width={96} height={96} className="mx-auto size-24 rounded-2xl border-2 border-home-violet/30 bg-card object-contain p-1 shadow-card" />
+      <h1 className="mt-4 inline-flex items-center gap-2 font-display text-3xl font-extrabold tracking-tight"><Lock className="size-6 text-home-violet" aria-hidden /> ASX Radar is locked</h1>
       <p className="mx-auto mt-2 max-w-md text-muted-foreground">
         Radar opens when you reach Floor {RADAR_FLOOR}, Analyst. You're on {status.floor.name}. Climb the Equity Tower to unlock it.
       </p>

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Clock } from "lucide-react";
+import { Check, ChevronDown, Clock } from "lucide-react";
 import { useAccount } from "@/hooks/use-account";
 import { useMarketFeed, FEED_BASE_URL } from "@/hooks/use-market-feed";
 import { pageHead } from "@/lib/head";
@@ -8,6 +8,7 @@ import { HOME_SANDBOX_RULES } from "@/lib/sandbox-rules";
 import { money } from "@/lib/demo-market";
 import { aestDate, pulseStreak, recordPulse } from "@/lib/foundation";
 import { useTower } from "@/hooks/use-tower";
+import type { FloorId } from "@/lib/equity-tower";
 import { NextFloorChecklist, NextStepCard, StarterPicker, TowerGraphic } from "@/components/app/EquityTower";
 import {
   arrow,
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
     pageHead(
       "Get Started",
-      "Your market morning: last close, your portfolio alerts, the Equity Market Pulse and sandbox rules.",
+      "Climb the Equity Tower, complete your next learning task and read the latest end-of-day Market Pulse.",
     ),
   component: Home,
 });
@@ -38,7 +39,7 @@ function Skeleton({ className = "" }: { className?: string }) {
 }
 function SourceTag({ live, children }: { live: boolean; children: ReactNode }) {
   return (
-    <span className="rounded-full border border-current/30 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide opacity-90">
+    <span className="rounded-full border border-current/30 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide opacity-90">
       {live ? "● " : ""}
       {children}
     </span>
@@ -74,6 +75,13 @@ function useCountUp(target: number, run: boolean) {
   return value;
 }
 
+function scrollToPanel(id: string) {
+  window.setTimeout(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, 50);
+}
+
 function Home() {
   const account = useAccount();
   const { state, setState, ready } = useDemo();
@@ -101,17 +109,35 @@ function Home() {
 
   const tower = useTower();
   const [stage0, setStage0] = useState(false);
+  const [openFloor, setOpenFloor] = useState<FloorId | null>(null);
+  const [marketOpen, setMarketOpen] = useState(false);
   const stage0Open = stage0 || (!!tower.evidence && tower.status.floor.id === 1 && tower.evidence.watchlistReasons === 0);
+  const starterReasonCount = tower.evidence?.watchlistReasons;
+  useEffect(() => {
+    if (starterReasonCount === 0 && tower.status.floor.id === 1) setStage0(true);
+  }, [starterReasonCount, tower.status.floor.id]);
   const metrics = portfolioMetrics(state, portfolioFeed);
   const closeTag = index.source === "sample" ? `Close · ${label} · sample` : `Close · ${label}`;
   const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
+  const marketVisible = tower.status.floor.id > 1 || marketOpen;
+
+  const showStage0 = () => {
+    setStage0(true);
+    setOpenFloor(null);
+    scrollToPanel("starter-picker");
+  };
+  const showPulse = () => {
+    setMarketOpen(true);
+    setOpenFloor(null);
+    scrollToPanel("market-pulse");
+  };
 
   return (
-    <div className="-mt-2 space-y-10">
-      <section aria-label="Your progress" className="grid gap-3 rounded-[2rem] border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+    <div className="-mt-2 space-y-8">
+      <section aria-label="Your progress" className="grid gap-3 rounded-2xl border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{greeting}, {firstName}</p>
-          <h1 className="truncate text-2xl font-bold sm:text-3xl">{tower.status.floor.name}<span className="text-muted-foreground"> · Floor {tower.status.floor.id}</span></h1>
+          <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{tower.status.floor.name}<span className="text-muted-foreground"> · Floor {tower.status.floor.id}</span></h1>
           <p className="mt-1 text-sm font-semibold tabular-nums">
             ★ {tower.status.xp.toLocaleString("en-AU")} XP
             <span className="font-normal text-muted-foreground"> · {tower.status.next ? `${tower.status.xpToNext.toLocaleString("en-AU")} XP to ${tower.status.next.name}` : "Top floor"}</span>
@@ -122,49 +148,63 @@ function Home() {
           <div><dt className="text-muted-foreground">Cash</dt><dd className="font-mono font-bold">{money(state.cash)}</dd></div>
           <div><dt className="text-muted-foreground">Watchlist</dt><dd className="font-mono font-bold">{state.watchlist.length}</dd></div>
         </dl>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-home-teal-soft px-3 py-1 text-sm font-semibold text-home-teal sm:col-span-2">
+        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-primary sm:col-span-2">
           <Clock className="size-4" aria-hidden /> {closeTag}
         </span>
       </section>
 
-      {ready ? <TowerGraphic status={tower.status} evidence={tower.evidence} /> : <Skeleton className="h-[40rem]" />}
-      {ready ? <NextStepCard status={tower.status} evidence={tower.evidence} onStage0={() => setStage0(true)} /> : null}
+      {ready ? <TowerGraphic status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} /> : <Skeleton className="h-[40rem]" />}
+      {ready ? <NextStepCard status={tower.status} evidence={tower.evidence} onStage0={showStage0} onPulse={showPulse} /> : null}
       {ready && stage0Open ? <StarterPicker onDone={() => setStage0(false)} /> : null}
-      {ready ? <NextFloorChecklist status={tower.status} evidence={tower.evidence} /> : null}
+      {ready && !stage0Open && openFloor === null ? <NextFloorChecklist status={tower.status} evidence={tower.evidence} /> : null}
 
-      <section aria-labelledby="today-market" className="space-y-4">
-        <div>
-          <h2 id="today-market" className="text-xl font-bold">Today's market</h2>
-          <p className="text-sm text-muted-foreground">{closeLine} · {streak > 0 ? `${streak}-day Pulse streak` : "Read the Pulse to start a streak"}</p>
-        </div>
-        {ready ? <Hero feed={index.data} live={live} weekday={weekday} /> : <Skeleton className="h-48" />}
-        {ready ? (
-          <Card title="Sectors — who led, who cooled" tag={sectors.source === "sample" ? "Sample close" : `Close · ${label}`}>
-            <SectorRows label="Leading" lines={sectors.data.leading} />
-            <SectorRows label="Cooling" lines={sectors.data.cooling} />
-            <p className="mt-3 text-sm text-muted-foreground">
-              {sectors.data.rising} of {sectors.data.total} {sectors.source === "sample" ? "sample " : ""}sectors rose. Which one would your thesis depend on?
-            </p>
-          </Card>
-        ) : null}
-        {ready ? (
-          <PulsePanel
-            intelligence={null}
-            pulse={pulse.data}
-            live={pulse.source === "live"}
-            label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
-            read={(state.pulseDays ?? []).includes(today)}
-            onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))}
-          />
+      <section aria-labelledby="today-market">
+        {tower.status.floor.id === 1 ? (
+          <button type="button" aria-expanded={marketVisible} aria-controls="today-market-content" onClick={() => setMarketOpen((open) => !open)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left shadow-card focus-visible:outline-2 focus-visible:outline-ring">
+            <span className="min-w-0 flex-1">
+              <h2 id="today-market" className="font-display text-xl font-extrabold tracking-tight">Today's market</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">ASX 200, sectors and the Pulse · open when you are ready</p>
+            </span>
+            <ChevronDown className={`size-5 shrink-0 transition-transform motion-reduce:transition-none ${marketVisible ? "rotate-180" : ""}`} aria-hidden />
+          </button>
+        ) : (
+          <div>
+            <h2 id="today-market" className="font-display text-xl font-extrabold tracking-tight">Today's market</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{closeLine} · {streak > 0 ? `${streak}-day Pulse streak` : "Read the Pulse to start a streak"}</p>
+          </div>
+        )}
+        {marketVisible ? (
+          <div id="today-market-content" className="mt-4 space-y-4">
+            {ready ? <Hero feed={index.data} live={live} weekday={weekday} /> : <Skeleton className="h-48" />}
+            {ready ? (
+              <Card title="Sectors — who led, who cooled" tag={sectors.source === "sample" ? "Sample close" : `Close · ${label}`}>
+                <SectorRows label="Leading" lines={sectors.data.leading} />
+                <SectorRows label="Cooling" lines={sectors.data.cooling} />
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {sectors.data.rising} of {sectors.data.total} {sectors.source === "sample" ? "sample " : ""}sectors rose. Which one would your thesis depend on?
+                </p>
+              </Card>
+            ) : null}
+            {ready ? (
+              <PulsePanel
+                intelligence={null}
+                pulse={pulse.data}
+                live={pulse.source === "live"}
+                label={pulse.data.closeDate ?? (pulse.source !== "sample" && market.source !== "sample" ? market.data.closeDate : sampleClose.label)}
+                read={(state.pulseDays ?? []).includes(today)}
+                onRead={() => today && setState((s) => ({ ...s, pulseDays: recordPulse(s.pulseDays ?? [], today) }))}
+              />
+            ) : null}
+          </div>
         ) : null}
       </section>
 
       <details className="rounded-2xl border bg-card p-5 shadow-card">
-        <summary className="min-h-11 cursor-pointer text-lg font-bold">The Sandbox — simulation rules</summary>
+        <summary className="min-h-11 cursor-pointer font-display text-lg font-extrabold tracking-tight">The Sandbox — simulation rules</summary>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {HOME_SANDBOX_RULES.map((r) => (
-            <li key={r.title} className="flex gap-3 rounded-xl bg-home-teal-soft p-3">
-              <Check className="mt-0.5 size-5 shrink-0 text-home-teal" aria-hidden />
+            <li key={r.title} className="flex gap-3 rounded-xl bg-secondary p-3">
+              <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <span>
                 <span className="block font-bold">{r.title}</span>
                 <span className="text-sm text-muted-foreground">{r.body}</span>
@@ -200,27 +240,27 @@ function Hero({ feed, live, weekday }: { feed: ReturnType<typeof sampleIndex>; l
   const up = feed.change >= 0;
   const context = feed.streak > 1 ? `${feed.streak} sessions in a row ${up ? "up" : "down"}` : up ? "Up on the session" : "Down on the session";
   return (
-    <section aria-labelledby="hero" className="home-fade-in rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
+    <section aria-labelledby="hero" className="home-fade-in rounded-2xl border bg-card p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="hero" className="text-sm font-semibold uppercase tracking-wide text-home-on-navy-muted">
+        <h2 id="hero" className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           ASX 200 · {weekday} close {live ? "" : "· sample"}
         </h2>
         <SourceTag live={live}>{live ? "Index feed" : "Sample index"}</SourceTag>
       </div>
       <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
-          <p className="font-mono text-5xl font-bold text-home-up sm:text-6xl">
+          <p className="font-mono text-5xl font-bold text-primary sm:text-6xl">
             {level.toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
           </p>
-          <p className={`mt-2 font-mono text-lg font-bold ${up ? "text-home-up" : "text-home-down"}`}>
-            {arrow(feed.points)} {signed(feed.points)} ({signed(feed.change, 2)}%) <span className="font-sans font-semibold text-home-on-navy-muted">· {context}</span>
+          <p className={`mt-2 font-mono text-lg font-bold ${up ? "text-primary" : "text-destructive"}`}>
+            {arrow(feed.points)} {signed(feed.points)} ({signed(feed.change, 2)}%) <span className="font-sans font-semibold text-muted-foreground">· {context}</span>
           </p>
         </div>
-        <div className={up ? "text-home-up" : "text-home-down"}>
+        <div className={up ? "text-primary" : "text-destructive"}>
           <Sparkline series={feed.series} label={`ASX 200 last six sessions, from ${feed.series[0]} to ${feed.series[feed.series.length - 1]}`} />
         </div>
       </div>
-      <p className="mt-4 max-w-3xl text-base text-home-on-navy-muted">{feed.story}</p>
+      <p className="mt-4 max-w-3xl text-base text-muted-foreground">{feed.story}</p>
     </section>
   );
 }
@@ -229,8 +269,8 @@ function Card({ title, tag, children, className = "" }: { title: string; tag: st
   return (
     <section className={`home-fade-in rounded-2xl border bg-card p-5 shadow-card ${className}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">{title}</h2>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{tag}</span>
+        <h2 className="font-display text-lg font-extrabold tracking-tight">{title}</h2>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tag}</span>
       </div>
       {children}
     </section>
@@ -238,8 +278,8 @@ function Card({ title, tag, children, className = "" }: { title: string; tag: st
 }
 
 const TONES = {
-  teal: "bg-home-teal-soft text-home-teal",
-  amber: "bg-home-amber-soft text-home-amber-ink",
+  teal: "bg-secondary text-primary",
+  amber: "bg-gold-soft text-gold-foreground",
   coral: "bg-home-coral-soft text-home-coral",
   violet: "bg-home-violet-soft text-home-violet",
 } as const;
@@ -259,18 +299,18 @@ function SectorRows({ label, lines }: { label: string; lines: { name: string; ch
 }
 
 function PulsePanel({ pulse, live, label, read, onRead, intelligence }: { intelligence: ReactNode; pulse: ReturnType<typeof samplePulse>; live: boolean; label: string; read: boolean; onRead: () => void }) {
-  const box = "rounded-xl bg-home-navy-2 p-4";
+  const box = "rounded-xl bg-home-navy-2 p-3";
   return (
-    <section aria-labelledby="pulse-title" className="home-fade-in rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
+    <section id="market-pulse" aria-labelledby="pulse-title" className="home-fade-in scroll-mt-6 rounded-2xl bg-home-hero p-4 text-home-on-navy shadow-home-glow sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="pulse-title" className="text-xl font-bold">Equity Market Pulse — {label} close</h2>
-        <span className="flex gap-2">
-          <span className="rounded-full bg-home-amber px-3 py-1 text-sm font-bold text-home-navy">Vibe {pulse.vibe} / 10</span>
+        <h2 id="pulse-title" className="font-display text-lg font-extrabold tracking-tight">Equity Market Pulse — {label} close</h2>
+        <span className="flex flex-wrap gap-2">
+          <span className="rounded-full bg-home-amber px-3 py-1 text-xs font-bold text-home-navy">Vibe {pulse.vibe} / 10</span>
           <SourceTag live={live}>{live ? "Nightly close feed" : "Sample briefing"}</SourceTag>
         </span>
       </div>
-      <p className="mt-2 text-home-on-navy-muted">{pulse.intro}</p>
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
+      <p className="mt-2 text-sm text-home-on-navy-muted">{pulse.intro}</p>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
         <div className={box}><h3 className="font-bold text-home-amber">1 · The Close</h3><p className="mt-1 text-sm">{pulse.close}</p></div>
         <div className={box}><h3 className="font-bold text-home-amber">2 · Sector Rotation</h3><p className="mt-1 text-sm">{pulse.rotation}</p></div>
         <div className={box}>
@@ -279,9 +319,9 @@ function PulsePanel({ pulse, live, label, read, onRead, intelligence }: { intell
         </div>
         <div className={box}><h3 className="font-bold text-home-amber">4 · The Wider Screen</h3><p className="mt-1 text-sm">{pulse.wider}</p></div>
       </div>
-      <div className="mt-4">{intelligence}</div>
-      <div className="mt-4 rounded-xl border border-home-on-navy/20 p-4">
-        <h3 className="font-bold">Teacher walk-through — 2 to 3 minutes, before the simulation starts</h3>
+      <div className="mt-3">{intelligence}</div>
+      <details className="mt-3 rounded-xl border border-home-on-navy/20 p-3">
+        <summary className="min-h-11 cursor-pointer font-bold">Teacher walk-through — 2 to 3 minutes</summary>
         <ol className="mt-2 space-y-2 text-sm">
           <li><strong>1) Read the Close aloud (30 sec)</strong> — the index move, the streak, the Vibe score.</li>
           <li><strong>2) Tell the one big story (60 sec)</strong> — {pulse.bigStory}</li>
@@ -290,9 +330,9 @@ function PulsePanel({ pulse, live, label, read, onRead, intelligence }: { intell
             <ol className="mt-1 list-decimal space-y-1 pl-5">{pulse.questions.map((q) => <li key={q}>{q}</li>)}</ol>
           </li>
         </ol>
-      </div>
-      <p className="mt-4 text-sm"><strong>What to watch in the simulation today:</strong> {pulse.watch}</p>
-      <Button variant="secondary" className="mt-4 min-h-12" disabled={read} onClick={onRead}>
+      </details>
+      <p className="mt-3 text-sm"><strong>What to watch in the simulation today:</strong> {pulse.watch}</p>
+      <Button variant="secondary" className="mt-3 min-h-12" disabled={read} onClick={onRead}>
         <Check className="size-4" /> {read ? "Pulse read today — streak counted" : "I've read today's Pulse"}
       </Button>
     </section>

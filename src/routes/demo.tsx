@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { z } from "zod";
 import { DemoProvider, useDemo } from "@/components/app/DemoProvider";
 import { TeacherDemo, ParentDemo } from "@/components/app/ClassroomViews";
@@ -8,10 +9,12 @@ import { CertificateBanner, ModuleList } from "@/components/app/LessonPreview";
 import { WatchlistDemo } from "@/components/app/DemoTrading";
 import { PortfolioDemo } from "@/components/app/PortfolioDemo";
 import { RadarDemo } from "@/components/app/DemoRadar";
+import { NextStepCard, TowerGraphic } from "@/components/app/EquityTower";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
 import { CompetitionViews } from "@/components/app/CompetitionViews";
+import { towerStatus, type FloorId, type TowerEvidence } from "@/lib/equity-tower";
 
 const searchSchema = z.object({
   rotation: z.string().optional(),
@@ -21,7 +24,7 @@ const searchSchema = z.object({
     .optional()
     .catch(undefined),
   panel: z
-    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "competition"])
+    .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "competition", "tower"])
     .catch("student"),
 });
 export const Route = createFileRoute("/demo")({
@@ -29,7 +32,7 @@ export const Route = createFileRoute("/demo")({
   head: () =>
     pageHead(
       "Classroom guest demo",
-      "Explore fictional student learning, practice trading, Teacherboard and Parent Companion without an account.",
+      "Explore the sample Equity Tower, fictional student learning, practice trading, Teacherboard and Parent Companion without an account.",
     ),
   component: GuestDemo,
 });
@@ -38,6 +41,35 @@ function GuestDemo() {
     <DemoProvider userId="public-guest" guest>
       <GuestWorkspace />
     </DemoProvider>
+  );
+}
+const GUEST_TOWER_EVIDENCE: TowerEvidence = {
+  source: "sample",
+  xp: 0,
+  awardKeys: [],
+  watchlist: [],
+  watchlistReasons: 0,
+  comparisons: 0,
+  ordersWithThesis: 0,
+  holdings: [],
+  pulseDays: [],
+  priceMoveExplanations: 0,
+  weeklyReviews: 0,
+  balancedCloses: 0,
+  recordedCloses: 0,
+  defenseSubmitted: false,
+  latestTotalProfit: null,
+};
+const GUEST_TOWER_STATUS = towerStatus(GUEST_TOWER_EVIDENCE);
+
+function GuestTowerPreview() {
+  const [openFloor, setOpenFloor] = useState<FloorId | null>(null);
+  return (
+    <div className="space-y-6">
+      <p className="rounded-2xl border bg-secondary p-4 text-sm font-semibold text-primary">Sample Tower preview · explore every floor's gates without saving progress.</p>
+      <TowerGraphic status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={setOpenFloor} />
+      <NextStepCard status={GUEST_TOWER_STATUS} evidence={null} onStage0={() => undefined} onPulse={() => undefined} />
+    </div>
   );
 }
 function GuestWorkspace() {
@@ -69,6 +101,7 @@ function GuestWorkspace() {
         <nav className="flex flex-wrap gap-2" aria-label="Guest classroom menu">
           {(
             [
+              ["tower", "Get Started"],
               ["lessons", "Equity Literacy"],
               ["portfolio", "Portfolio"],
               ["watchlist", "Watchlist"],
@@ -107,6 +140,8 @@ function GuestWorkspace() {
           <CompetitionViews xp={demoXp(state)} />
         ) : panel === "radar" ? (
           <RadarDemo />
+        ) : panel === "tower" ? (
+          <GuestTowerPreview />
         ) : (
           <>
             <CertificateBanner />

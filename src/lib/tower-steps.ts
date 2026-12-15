@@ -5,18 +5,28 @@ import { INSTRUMENTS, quote } from "./demo-market";
 import { isCoreEtf } from "./watchlist-data";
 
 export type StepLink = "/watchlist" | "/equityed" | "/portfolio" | "/dashboard";
-export type TowerStep = { title: string; minutes: number; xp: number; to: StepLink; module?: number };
+export type TowerStep = { title: string; minutes: number; xp: number; to: StepLink; module?: number; target?: "stage0" | "pulse" };
+
+/** These evidence screens are planned for guided classwork, not linked as dead-end student actions. */
+const CLASSROOM_ONLY_GATES = new Set(["compare", "explain-move", "weekly-reviews"]);
+export const gateOpensInClass = (key: string) => CLASSROOM_ONLY_GATES.has(key);
+
+export const WATCHLIST_REASON_MIN = 8;
+export function watchlistReasonOk(reason: string) {
+  const clean = reason.trim();
+  return clean.length >= WATCHLIST_REASON_MIN && clean.includes(" ") && reason.length <= 2000;
+}
 
 /** Plain-English action for each gate: verb + outcome, time estimate, XP it can earn and where it happens. */
 export const GATE_STEPS: Record<string, TowerStep> = {
-  "watch-reasons": { title: "Add 3 companies you know, each with a reason", minutes: 2, xp: 30, to: "/dashboard" },
+  "watch-reasons": { title: "Add 3 companies you know, each with a reason", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
   "module-1": { title: "Finish Module 1 and pass its check", minutes: 15, xp: 100, to: "/equityed", module: 1 },
   "module-2": { title: "Finish Module 2 on core and satellite investing", minutes: 15, xp: 100, to: "/equityed", module: 2 },
   compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/watchlist" },
   "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: 25, to: "/equityed", module: 1 },
   "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
   "modules-3-4": { title: "Finish Modules 3 and 4", minutes: 30, xp: 200, to: "/equityed", module: 3 },
-  "pulse-3": { title: "Read the Market Pulse on 3 different days", minutes: 3, xp: 15, to: "/dashboard" },
+  "pulse-3": { title: "Read the Market Pulse on 3 different days", minutes: 3, xp: 15, to: "/dashboard", target: "pulse" },
   spread: { title: "Hold 4 investments across 3 sectors", minutes: 10, xp: 0, to: "/portfolio" },
   "cap-20": { title: "Keep every company at 20% or less", minutes: 5, xp: 0, to: "/portfolio" },
   "core-started": { title: "Start your core ETF toward 40%", minutes: 5, xp: 0, to: "/portfolio" },
@@ -45,9 +55,10 @@ export function gateRows(floor: FloorId, e: TowerEvidence): GateRow[] {
 /** Single next action: the first still-needed gate on the next floor; Stage 0 asks for one familiar company first. */
 export function nextStep(next: FloorId | null, e: TowerEvidence, xpToNext: number): TowerStep | null {
   if (!next) return null;
-  const first = gateRows(next, e).find((r) => !r.done);
-  if (first?.key === "watch-reasons" && e.watchlistReasons === 0)
-    return { title: "Pick a company you know", minutes: 2, xp: 10, to: "/dashboard" };
+  const rows = gateRows(next, e);
+  const first = rows.find((r) => !r.done && !gateOpensInClass(r.key));
+  if (rows.some((r) => r.key === "watch-reasons" && !r.done) && e.watchlistReasons === 0)
+    return { title: "Pick a company you know", minutes: 2, xp: 10, to: "/dashboard", target: "stage0" };
   if (first) return first.step;
   if (xpToNext > 0) return { title: `Earn ${xpToNext} more XP in the next module`, minutes: 15, xp: 100, to: "/equityed" };
   return null;

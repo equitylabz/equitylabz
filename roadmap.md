@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Step 3.5 visual-only Tower repair — connected illustrated building, full-colour icons, one checklist, compact market/Pulse flow, class-only task labels, Stage 0 picker repair, guest preview, Analyst/mobile/desktop screenshots and dated Watchlist label; no progression or XP changes. Exactly five Watchlist columns verified; short reason "I shop there" saved; Pulse scroll, Analyst Radar and 278 tests passed.
+
 - [x] Prepare ASX Company Profiles secure sync — replaced the invalid database credential save step with the app-owned sync URL and Header Auth; reset N8N_SYNC_SECRET through the secure form. Weekday 5:15pm Sydney schedule and BHP-only test mode unchanged.
 - [x] Expand company-profile sync — active n8n workflow now covers all 128 Watchlist instruments once, including all twelve current portfolio holdings and the original eleven; BHP authenticated save verified 13 Dec 2026.
 - [ ] Verify the first full company-profile run — the expanded weekday 5:15pm Sydney workflow is active, but its first complete 128-ticker execution has not run yet.

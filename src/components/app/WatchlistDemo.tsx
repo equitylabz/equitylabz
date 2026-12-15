@@ -38,8 +38,8 @@ const FILTER_OPTIONS: { key: keyof WatchlistFilters; label: string }[] = [
 
 const signed = (n: number, digits = 2) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}`;
 
-function DataBadge({ source }: { source: FeedSource }) {
-  return <Badge variant="outline" className={source === "live" ? "border-home-up bg-home-up text-home-navy" : "bg-card"}>{source === "live" ? "Close · feed" : sourceLabel(source)}</Badge>;
+function DataBadge({ source, closeDate }: { source: FeedSource; closeDate: string }) {
+  return <Badge variant="outline" className={source === "live" ? "border-home-up bg-home-up text-home-navy" : "bg-card"}>{source === "live" ? `Close · ${closeDate}` : sourceLabel(source)}</Badge>;
 }
 
 function SectionHeader({ icon, id, title, children, aside }: { icon: string; id: string; title: string; children?: ReactNode; aside?: ReactNode }) {
@@ -122,13 +122,13 @@ export function WatchlistDemo() {
   return <div className="space-y-10 pb-20">
     {/* 1 · My Watchlist */}
     <section aria-labelledby="my-watchlist-title" className="space-y-4">
-      <SectionHeader icon="watchlist" id="my-watchlist-title" title="My Watchlist" aside={<div className="flex flex-wrap items-center gap-2"><DataBadge source={feed.source} /><span className="text-xs text-muted-foreground">Close {feed.data.closeDate}</span></div>}>
+      <SectionHeader icon="watchlist" id="my-watchlist-title" title="My Watchlist" aside={<div className="flex flex-wrap items-center gap-2"><DataBadge source={feed.source} closeDate={feed.data.closeDate} />{feed.source === "live" ? null : <span className="text-xs text-muted-foreground">Close {feed.data.closeDate}</span>}</div>}>
         Companies and ETFs you are observing · {saved.length} saved · <span className="font-semibold text-primary">{rising} rising</span> · <span className="font-semibold text-destructive">{falling} falling</span>
       </SectionHeader>
       <div className="overflow-hidden rounded-2xl border bg-card shadow-card">
         {saved.length === 0 ? <div className="p-8 text-center"><p className="font-bold">Your Watchlist is empty</p><p className="mt-1 text-sm text-muted-foreground">Pick a sector below and press Watch to start observing companies.</p></div> : <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm">
           <caption className="sr-only">Your watchlist at the last close. Select a ticker to open its card.</caption>
-          <thead><tr className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground"><th scope="col" className="px-4 py-3">Ticker</th><th scope="col" className="px-4 py-3 text-right">Price</th><th scope="col" className="px-4 py-3 text-right">Change</th><th scope="col" className="px-4 py-3 text-right">Change %</th><th scope="col" className="px-4 py-3 text-right">Volume</th><th scope="col" className="w-12 px-2 py-3"><span className="sr-only">Remove</span></th></tr></thead>
+          <thead><tr className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground"><th scope="col" className="px-4 py-3">Ticker</th><th scope="col" className="px-4 py-3 text-right">Price</th><th scope="col" className="px-4 py-3 text-right">Change</th><th scope="col" className="px-4 py-3 text-right">Change %</th><th scope="col" className="px-4 py-3 text-right">Volume</th></tr></thead>
           <tbody>{saved.map((item) => {
             const quote = getQuote(item);
             const up = quote.change >= 0;
@@ -139,7 +139,6 @@ export function WatchlistDemo() {
               <td className={`px-4 py-3 text-right font-mono font-bold tabular-nums ${tone}`}>{signed(dollarChange(quote.price, quote.change), 3)}</td>
               <td className="px-4 py-3 text-right"><span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 font-mono text-xs font-bold tabular-nums ${up ? "bg-tone-emerald-soft text-primary" : "bg-destructive/10 text-destructive"}`}>{up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}{signed(quote.change)}%</span></td>
               <td className="px-4 py-3 text-right font-mono tabular-nums">{quote.volumeShares.toLocaleString("en-AU")}</td>
-              <td className="px-2 py-3"><button type="button" aria-label={`Remove ${item.code} from Watchlist`} disabled={!ready} onClick={(event) => { event.stopPropagation(); toggleWatchlist(item); }} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"><X className="size-4" /></button></td>
             </tr>;
           })}</tbody>
         </table></div>}

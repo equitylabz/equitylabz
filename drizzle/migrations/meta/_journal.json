@@ -141,6 +141,13 @@
       "when": 1797312755914,
       "tag": "0019_equity_tower_evidence",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797313723423,
+      "tag": "0020_shorter_watchlist_reasons",
+      "breakpoints": true
     }
   ]
 }

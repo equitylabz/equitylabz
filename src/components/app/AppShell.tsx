@@ -45,7 +45,7 @@ function ProfileHub() {
         <div className="min-w-0">
           <p className="truncate font-semibold text-foreground">{account.handle}</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
               {isTeacher
                 ? "Teacher"
                 : account.requestedRole === "teacher"
@@ -53,7 +53,7 @@ function ProfileHub() {
                   : current.name}
             </span>
             {account.classCode ? (
-              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-foreground">
+              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-semibold text-gold-foreground">
                 Class {account.classCode}
               </span>
             ) : null}
@@ -78,7 +78,7 @@ function ProfileHub() {
             </span>
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />
-          <p className="mt-2 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             Saved to your account · mastery, learning activities, theses and balanced closes
           </p>
         </div>
