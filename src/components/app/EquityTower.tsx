@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowRight, Check, Clock, Lock, Sparkles, Star } from "lucide-react";
 import f1 from "@/assets/tower-icons/floor-1.webp.asset.json";
 import f2 from "@/assets/tower-icons/floor-2.webp.asset.json";
@@ -11,7 +11,7 @@ import f6 from "@/assets/tower-icons/floor-6.webp.asset.json";
 import f7 from "@/assets/tower-icons/floor-7.webp.asset.json";
 import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
 import { FLOORS, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
-import { gateOpensInClass, gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep } from "@/lib/tower-steps";
+import { gateOpensInClass, gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,9 +44,9 @@ const PILL: Record<FloorState, string> = {
 };
 
 const BADGE: Record<FloorState, string> = {
-  earned: "bg-primary-foreground/20 text-primary-foreground",
-  current: "bg-home-navy/15 text-home-navy",
-  locked: "bg-tower-locked-foreground/15 text-tower-locked-foreground",
+  earned: "bg-primary text-primary-foreground",
+  current: "bg-home-amber text-home-navy",
+  locked: "bg-home-violet text-primary-foreground",
 };
 
 const STATE_LABEL: Record<FloorState, string> = {
@@ -76,23 +76,20 @@ function FloorPill({
         isOpen ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""
       }`}
     >
-      <span className={`grid size-9 shrink-0 place-items-center rounded-full sm:size-10 ${BADGE[state]}`}>
-        {state === "earned" ? (
-          <Check className="size-5" aria-hidden />
-        ) : state === "current" ? (
-          <span aria-hidden className="size-3 rounded-full bg-home-navy" />
-        ) : (
-          <Lock className="size-4" aria-hidden />
-        )}
+      <span className="relative shrink-0">
+        <img src={FLOOR_ICONS[floor.id]} alt="" width={48} height={48} className="size-11 rounded-full bg-card object-contain p-0.5 sm:size-12" />
+        <span className={`absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full ring-2 ring-card ${BADGE[state]}`}>
+          {state === "earned" ? <Check className="size-3.5" aria-hidden /> : state === "current" ? <span aria-hidden className="size-2 rounded-full bg-home-navy" /> : <Lock className="size-3" aria-hidden />}
+        </span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">
+        <span className="block truncate font-mono text-xs font-bold uppercase tracking-[0.12em] opacity-80">
           F{floor.id}
           {floor.nickname ? ` · ${floor.nickname}` : ""}
         </span>
         <span className="block truncate font-display text-base font-extrabold tracking-tight sm:text-lg">{floor.name}</span>
       </span>
-      <span className="shrink-0 text-right text-[11px] font-bold uppercase tracking-wide opacity-90 sm:text-xs">
+      <span className="shrink-0 text-right text-xs font-bold uppercase tracking-wide opacity-90">
         {state === "locked" ? `${floor.minXp.toLocaleString("en-AU")} XP` : STATE_LABEL[state]}
       </span>
     </button>
@@ -104,11 +101,13 @@ export function TowerGraphic({
   evidence,
   openFloor,
   onOpenFloor,
+  onTarget,
 }: {
   status: TowerStatus;
   evidence: TowerEvidence | null;
   openFloor: FloorId | null;
   onOpenFloor: (floor: FloorId | null) => void;
+  onTarget?: (target: TowerTarget) => void;
 }) {
   const current = status.floor.id;
   const sample = evidence?.source !== "account";
@@ -128,8 +127,8 @@ export function TowerGraphic({
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)]">
-        <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:max-w-[290px]">
+      <div className="relative mt-6 grid gap-6 lg:block">
+        <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:mx-0 lg:max-w-[290px]">
           <img
             src={towerArt.url}
             alt="The Equity Tower, a seven-storey building with an external lift shaft"
@@ -139,6 +138,19 @@ export function TowerGraphic({
           />
           <span
             aria-hidden
+            className="pointer-events-none absolute left-[36%] h-[8%] w-[54%] -translate-y-1/2 rounded-lg bg-home-amber/35 mix-blend-screen ring-2 ring-home-amber/80 shadow-home-glow transition-[top] duration-700 motion-reduce:transition-none"
+            style={{ top: `${FLOOR_BAND_PCT[current]}%` }}
+          />
+          <span
+            aria-hidden
+            data-testid="lift-car"
+            className="pointer-events-none absolute left-[7.5%] h-[7%] w-[13%] -translate-y-1/2 rounded-md border-2 border-home-navy bg-home-amber shadow-home-glow transition-[top] duration-700 motion-reduce:transition-none"
+            style={{ top: `${FLOOR_BAND_PCT[current]}%` }}
+          >
+            <span className="absolute inset-x-[30%] top-[18%] bottom-[18%] rounded-sm bg-home-navy/70" />
+          </span>
+          <span
+            aria-hidden
             className="absolute -right-4 grid size-8 -translate-y-1/2 place-items-center rounded-full border-2 border-card bg-primary font-mono text-sm font-extrabold text-primary-foreground shadow-home-glow transition-[top] duration-500 motion-reduce:transition-none sm:-right-5 sm:size-9 sm:text-base"
             style={{ top: `${FLOOR_BAND_PCT[current]}%` }}
           >
@@ -146,11 +158,11 @@ export function TowerGraphic({
           </span>
         </div>
 
-        <ol className="grid gap-2.5 lg:h-full lg:grid-rows-[15fr_repeat(7,11.7fr)_3.3fr] lg:gap-0">
+        <ol className="grid gap-2.5 lg:absolute lg:inset-y-0 lg:left-[322px] lg:right-0 lg:block">
           {[...FLOORS].reverse().map((f) => {
             const state: FloorState = f.id < current ? "earned" : f.id === current ? "current" : "locked";
             return (
-              <li key={f.id} className="flex items-center">
+              <li key={f.id} className="flex items-center lg:absolute lg:inset-x-0 lg:top-(--band) lg:-translate-y-1/2" style={{ "--band": `${FLOOR_BAND_PCT[f.id]}%` } as CSSProperties}>
                 <FloorPill floor={f} state={state} isOpen={openFloor === f.id} onToggle={() => onOpenFloor(openFloor === f.id ? null : f.id)} />
               </li>
             );
@@ -164,7 +176,7 @@ export function TowerGraphic({
             To enter {openFloorData.name}: {openFloorData.minXp.toLocaleString("en-AU")} XP
             {openRows.length ? " plus these tasks" : ""}
           </p>
-          {openRows.length ? <GateList rows={openRows} /> : <p className="mt-2 text-sm text-muted-foreground">Everyone starts in the Lobby.</p>}
+          {openRows.length ? <GateList rows={openRows} onTarget={onTarget} /> : <p className="mt-2 text-sm text-muted-foreground">Everyone starts in the Lobby.</p>}
           {sample ? <p className="mt-3 text-xs text-muted-foreground">Sample view — sign in and complete a task to tick it off.</p> : null}
         </div>
       ) : null}
@@ -174,7 +186,7 @@ export function TowerGraphic({
 
 const goClass = "inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:underline";
 
-function GateList({ rows }: { rows: ReturnType<typeof gateRows> }) {
+function GateList({ rows, onTarget }: { rows: ReturnType<typeof gateRows>; onTarget?: ((target: TowerTarget) => void) | undefined }) {
   const { setActiveModule } = useDemo();
   return (
     <ul className="mt-3 space-y-2">
@@ -188,7 +200,11 @@ function GateList({ rows }: { rows: ReturnType<typeof gateRows> }) {
               <span className={`text-xs font-semibold ${r.done ? "text-primary" : "text-muted-foreground"}`}>{r.done ? "Done" : "Still needed"}</span>
             </span>
             {!r.done ? (
-              inClass ? <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">Opens in class</span> : r.step.to === "/equityed" ? (
+              inClass ? <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">Opens in class</span> : r.step.target && onTarget ? (
+                <button type="button" onClick={() => onTarget(r.step.target!)} className={goClass}>
+                  Go <ArrowRight className="size-4" aria-hidden />
+                </button>
+              ) : r.step.to === "/equityed" ? (
                 <Link to="/equityed" search={{ open: r.step.module ?? 1 }} onClick={() => setActiveModule(r.step.module ?? 1)} className={goClass}>
                   Go <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -205,7 +221,7 @@ function GateList({ rows }: { rows: ReturnType<typeof gateRows> }) {
   );
 }
 
-export function NextFloorChecklist({ status, evidence }: { status: TowerStatus; evidence: TowerEvidence | null }) {
+export function NextFloorChecklist({ status, evidence, onTarget }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget?: (target: TowerTarget) => void }) {
   if (!status.next) return null;
   const rows = evidence ? gateRows(status.next.id, evidence) : [];
   return (
@@ -219,12 +235,12 @@ export function NextFloorChecklist({ status, evidence }: { status: TowerStatus; 
           </p>
         </div>
       </div>
-      {rows.length ? <GateList rows={rows} /> : <p className="mt-3 text-sm text-muted-foreground">Sign in to track your tasks.</p>}
+      {rows.length ? <GateList rows={rows} onTarget={onTarget} /> : <p className="mt-3 text-sm text-muted-foreground">Sign in to track your tasks.</p>}
     </section>
   );
 }
 
-export function NextStepCard({ status, evidence, onStage0, onPulse }: { status: TowerStatus; evidence: TowerEvidence | null; onStage0: () => void; onPulse: () => void }) {
+export function NextStepCard({ status, evidence, onTarget }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget: (target: TowerTarget) => void }) {
   const navigate = useNavigate();
   const { setActiveModule } = useDemo();
   const step: TowerStep | null = evidence ? nextStep(status.next?.id ?? null, evidence, status.xpToNext) : null;
@@ -236,8 +252,8 @@ export function NextStepCard({ status, evidence, onStage0, onPulse }: { status: 
     );
   }
   const go = () => {
-    if (step.target === "pulse") return onPulse();
-    if (step.target === "stage0" || step.to === "/dashboard") return onStage0();
+    if (step.target) return onTarget(step.target);
+    if (step.to === "/dashboard") return onTarget("stage0");
     if (step.module) setActiveModule(step.module);
     void navigate(step.to === "/equityed" ? { to: "/equityed", search: { open: step.module ?? 1 } } : { to: step.to });
   };
@@ -341,6 +357,24 @@ export function StarterPicker({ onDone }: { onDone: () => void }) {
           {saved.length >= 3 ? <button type="button" onClick={onDone} className="ml-2 min-h-11 underline">Done for now</button> : null}
         </p>
       ) : null}
+    </section>
+  );
+}
+
+/** Compact tower summary used on phones above the Next step; the full building follows further down. */
+export function TowerSummary({ status }: { status: TowerStatus }) {
+  const pct = status.next ? Math.min(100, Math.max(0, Math.round(((status.xp - status.floor.minXp) / Math.max(1, status.next.minXp - status.floor.minXp)) * 100))) : 100;
+  return (
+    <section aria-label="Your floor" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border bg-card p-4 shadow-card">
+      <img src={FLOOR_ICONS[status.floor.id]} alt="" width={80} height={80} className="size-16 rounded-2xl bg-card object-contain p-1 shadow-card" />
+      <div className="min-w-0">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Equity Tower · Floor {status.floor.id} of 7</p>
+        <p className="truncate font-display text-xl font-extrabold tracking-tight">{status.floor.name}</p>
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={status.next ? `XP toward ${status.next.name}` : "Top floor"}>
+          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">{status.next ? `${status.xpToNext.toLocaleString("en-AU")} XP to ${status.next.name}` : "You reached the Penthouse"}</p>
+      </div>
     </section>
   );
 }

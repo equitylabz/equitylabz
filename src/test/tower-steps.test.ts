@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialDemo } from "@/lib/demo-engine";
-import { buildEvidence, gateRows, nextStep, watchlistReasonOk, type AccountRecords } from "@/lib/tower-steps";
-import { towerStatus } from "@/lib/equity-tower";
+import { buildEvidence, gateRows, guardrailCheck, nextStep, towerStage, watchlistReasonOk, type AccountRecords } from "@/lib/tower-steps";
+import { towerStatus, type FloorId } from "@/lib/equity-tower";
 
 const base: AccountRecords = { xp: 0, awardKeys: [], watchlistReasons: 0, comparisons: 0, priceMoveExplanations: 0, weeklyReviews: 0, recordedCloses: 0, latestTotalProfit: null, defenseSubmitted: false, overrides: [] };
 
@@ -19,12 +19,12 @@ describe("tower next step", () => {
     expect(firstNeeded.key).toBe("module-1");
     expect(nextStep(s.next!.id, e, s.xpToNext)?.title).toBe(firstNeeded.step.title);
   });
-  it("class-only tasks never become the next step", () => {
+  it("compare is now a student step on Floor 3", () => {
     const e = buildEvidence({ ...base, xp: 200, watchlistReasons: 3, awardKeys: ["lesson:1", "lesson:2"] }, initialDemo());
     const s = towerStatus(e);
     expect(s.next?.id).toBe(3);
     expect(gateRows(3, e).find((r) => r.key === "compare")?.done).toBe(false);
-    expect(nextStep(3, e, s.xpToNext)?.title).toBe("Write one thesis sentence");
+    expect(nextStep(3, e, s.xpToNext)?.target).toBe("compare");
   });
   it("sample evidence never ticks a box", () => {
     const e = { ...buildEvidence({ ...base, watchlistReasons: 5 }, initialDemo()), source: "sample" as const };
@@ -45,5 +45,20 @@ describe("short Watchlist reasons", () => {
   it("still requires a few words and eight characters", () => {
     expect(watchlistReasonOk("shopping")).toBe(false);
     expect(watchlistReasonOk("I shop")).toBe(false);
+  });
+  it("stages group floors in pairs after the Lobby", () => {
+    expect([1, 2, 3, 4, 5, 6, 7].map((f) => towerStage(f as FloorId))).toEqual([0, 1, 1, 2, 2, 3, 3]);
+  });
+  it("guardrail meter flags a holding over 20% and a core under 40%", () => {
+    const g = guardrailCheck([
+      { code: "VAS", sector: "ETF", etf: true, core: true, percent: 30 },
+      { code: "CBA", sector: "Financials", etf: false, core: false, percent: 25 },
+      { code: "BHP", sector: "Materials", etf: false, core: false, percent: 15 },
+      { code: "CSL", sector: "Health Care", etf: false, core: false, percent: 10 },
+    ]);
+    expect(g.core.ok).toBe(false);
+    expect(g.largest).toMatchObject({ code: "CBA", ok: false });
+    expect(g.holdings.ok).toBe(true);
+    expect(g.sectors).toMatchObject({ count: 4, ok: true });
   });
 });

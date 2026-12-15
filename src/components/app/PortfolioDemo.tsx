@@ -52,7 +52,7 @@ const RULES = [
   "Balanced Mastery scoring: return + diversification + learning mastery",
 ];
 
-function DataBadge({ source }: { source: FeedSource }) {
+function DataBadge({ source, date }: { source: FeedSource; date?: string | undefined }) {
   return (
     <Badge
       variant="outline"
@@ -62,7 +62,7 @@ function DataBadge({ source }: { source: FeedSource }) {
           : "border-border bg-card text-foreground"
       }
     >
-      {source === "live" ? "Close · feed" : sourceLabel(source)}
+      {source === "live" ? (date ? `Close · ${date}` : "Close") : sourceLabel(source)}
     </Badge>
   );
 }
@@ -306,7 +306,7 @@ function Holdings({
                 <td className="p-3">{row.shares}</td>
                 <td className="p-3">
                   <div className="flex items-center gap-1 font-semibold">
-                    {money(row.price)} <DataBadge source={portfolioQuoteSource(feed, row.code, source)} />
+                    {money(row.price)} <DataBadge source={portfolioQuoteSource(feed, row.code, source)} date={feed.closeDate} />
                   </div>
                   <p
                     className={
@@ -377,7 +377,7 @@ function Holdings({
                 <h3 className="font-bold">{row.code}</h3>
                 <p className="text-xs text-muted-foreground">{row.name}</p>
               </div>
-              <DataBadge source={portfolioQuoteSource(feed, row.code, source)} />
+              <DataBadge source={portfolioQuoteSource(feed, row.code, source)} date={feed.closeDate} />
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               {[
@@ -514,7 +514,7 @@ export function PortfolioDemo() {
             />
             </div>
           </div>
-          <DataBadge source={mixed ? "sample" : source} />
+          <DataBadge source={mixed ? "sample" : source} date={feed.closeDate} />
         </div>
         <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
@@ -595,7 +595,7 @@ export function PortfolioDemo() {
               {feed.index.change.toFixed(2)}% · close {feed.index.date}
             </p>
           </div>
-          <DataBadge source={source} />
+          <DataBadge source={source} date={feed.closeDate} />
         </div>
       </section>
       <PortfolioChart state={displayState} feed={feed} source={source} {...(observedHistory ? { observedHistory } : {})} />

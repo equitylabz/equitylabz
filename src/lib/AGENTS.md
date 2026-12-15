@@ -33,3 +33,5 @@
 - PersonalTickerNews starts collapsed; shared readers show at most two relevance-first stories and ten complete summary sentences, with no thesis exercise. Why: compact reading must stay consistent across entry points.
 
 - Equity Tower floors, gates, grandfathering and badges live in pure src/lib/equity-tower.ts; callers pass account-saved evidence only (source "sample" never satisfies a gate). New Tower evidence and XP (reasons, comparisons, moves, weekly reviews, overrides) is written only through security-definer save_* / grant_tower_override functions; Get Started, the menu profile and the Radar lock read it through useTower (tower-steps maps gates to next steps); the retired tiers ladder is no longer shown there. Why: XP alone never promotes and evidence must be server-checked.
+
+- Tower pills, glow band and lift car sit at FLOOR_BAND_PCT over the illustration; re-measure when artwork changes. Stage and guardrail rules live in tower-steps, stage panels in TowerStages. Why: one alignment source, testable stages.

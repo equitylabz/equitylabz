@@ -64,7 +64,7 @@ function DemoRoleLinks() {
     <div className="grid gap-2">
       {(
         [
-          { panel: "student", label: "Guest Student", hint: "Learner sandbox & portfolio", kind: "dashboard" as BentoKind, tone: "bg-tone-emerald-soft text-tone-emerald border-tone-emerald/25" },
+          { panel: "tower", label: "Guest Student", hint: "Learner sandbox & portfolio", kind: "dashboard" as BentoKind, tone: "bg-tone-emerald-soft text-tone-emerald border-tone-emerald/25" },
           { panel: "teacher", label: "Educator Teacherboard", hint: "Curriculum & class analytics", kind: "teacher" as BentoKind, tone: "bg-tone-amber-soft text-tone-amber border-tone-amber/25" },
           { panel: "parent", label: "Parent Companion", hint: "Student progress overview", kind: "parent" as BentoKind, tone: "bg-tone-violet-soft text-tone-violet border-tone-violet/25" },
           { panel: "radar", label: "Explore the Radar", hint: "Instant explorer mode", kind: "radar" as BentoKind, tone: "bg-tone-sky-soft text-tone-sky border-tone-sky/25" },

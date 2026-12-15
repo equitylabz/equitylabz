@@ -25,7 +25,7 @@ const searchSchema = z.object({
     .catch(undefined),
   panel: z
     .enum(["student", "teacher", "parent", "portfolio", "watchlist", "radar", "lessons", "competition", "tower"])
-    .catch("student"),
+    .catch("tower"),
 });
 export const Route = createFileRoute("/demo")({
   validateSearch: searchSchema,
@@ -68,7 +68,7 @@ function GuestTowerPreview() {
     <div className="space-y-6">
       <p className="rounded-2xl border bg-secondary p-4 text-sm font-semibold text-primary">Sample Tower preview · explore every floor's gates without saving progress.</p>
       <TowerGraphic status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={setOpenFloor} />
-      <NextStepCard status={GUEST_TOWER_STATUS} evidence={null} onStage0={() => undefined} onPulse={() => undefined} />
+      <NextStepCard status={GUEST_TOWER_STATUS} evidence={null} onTarget={() => undefined} />
     </div>
   );
 }

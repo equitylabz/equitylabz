@@ -9,7 +9,9 @@ import { money } from "@/lib/demo-market";
 import { aestDate, pulseStreak, recordPulse } from "@/lib/foundation";
 import { useTower } from "@/hooks/use-tower";
 import type { FloorId } from "@/lib/equity-tower";
-import { NextFloorChecklist, NextStepCard, StarterPicker, TowerGraphic } from "@/components/app/EquityTower";
+import { NextFloorChecklist, NextStepCard, StarterPicker, TowerGraphic, TowerSummary } from "@/components/app/EquityTower";
+import { CompareCompanies, ExplainMove, GuardrailMeter, PromotionBanner, StageTools, WeeklyReview, YourMovers } from "@/components/app/TowerStages";
+import { towerStage, type TowerTarget } from "@/lib/tower-steps";
 import {
   arrow,
   closeLabel,
@@ -120,6 +122,15 @@ function Home() {
   const closeTag = index.source === "sample" ? `Close · ${label} · sample` : `Close · ${label}`;
   const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
   const marketVisible = tower.status.floor.id > 1 || marketOpen;
+  const stage = towerStage(tower.status.floor.id);
+  const [task, setTask] = useState<"compare" | "explain" | "review" | null>(null);
+  const onTarget = (t: TowerTarget) => {
+    if (t === "stage0") return showStage0();
+    if (t === "pulse") return showPulse();
+    setTask(t);
+    setOpenFloor(null);
+    scrollToPanel(`task-${t}`);
+  };
 
   const showStage0 = () => {
     setStage0(true);
@@ -133,8 +144,8 @@ function Home() {
   };
 
   return (
-    <div className="-mt-2 space-y-8">
-      <section aria-label="Your progress" className="grid gap-3 rounded-2xl border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
+    <div className="-mt-2 flex flex-col gap-8">
+      <section aria-label="Your progress" className="order-0 grid gap-3 rounded-2xl border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{greeting}, {firstName}</p>
           <h1 className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{tower.status.floor.name}<span className="text-muted-foreground"> · Floor {tower.status.floor.id}</span></h1>
@@ -153,12 +164,22 @@ function Home() {
         </span>
       </section>
 
-      {ready ? <TowerGraphic status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} /> : <Skeleton className="h-[40rem]" />}
-      {ready ? <NextStepCard status={tower.status} evidence={tower.evidence} onStage0={showStage0} onPulse={showPulse} /> : null}
-      {ready && stage0Open ? <StarterPicker onDone={() => setStage0(false)} /> : null}
-      {ready && !stage0Open && openFloor === null ? <NextFloorChecklist status={tower.status} evidence={tower.evidence} /> : null}
+      {ready && tower.evidence ? <div className="order-1"><PromotionBanner userId={account.userId} floor={tower.status.floor.id} /></div> : null}
+      {ready ? <div className="order-2 lg:hidden"><TowerSummary status={tower.status} /></div> : null}
+      <div className="order-6 lg:order-2">
+        {ready ? <TowerGraphic status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} onTarget={onTarget} /> : <Skeleton className="h-[40rem]" />}
+      </div>
+      {ready ? <div className="order-3"><NextStepCard status={tower.status} evidence={tower.evidence} onTarget={onTarget} /></div> : null}
+      {ready && stage0Open ? <div className="order-4"><StarterPicker onDone={() => setStage0(false)} /></div> : null}
+      {ready && task === "compare" ? <div className="order-4"><CompareCompanies onClose={() => setTask(null)} /></div> : null}
+      {ready && task === "explain" ? <div className="order-4"><ExplainMove onClose={() => setTask(null)} /></div> : null}
+      {ready && task === "review" ? <div className="order-4"><WeeklyReview evidence={tower.evidence} onClose={() => setTask(null)} /></div> : null}
+      {ready && !stage0Open && !task && openFloor === null ? <div className="order-5"><NextFloorChecklist status={tower.status} evidence={tower.evidence} onTarget={onTarget} /></div> : null}
+      {ready && stage >= 1 ? <div className="order-7"><StageTools status={tower.status} /></div> : null}
+      {ready && stage === 3 ? <div className="order-8"><YourMovers /></div> : null}
+      {ready && stage >= 2 ? <div className={stage === 3 ? "order-10" : "order-8"}><GuardrailMeter evidence={tower.evidence} /></div> : null}
 
-      <section aria-labelledby="today-market">
+      <section aria-labelledby="today-market" className={stage === 3 ? "order-9" : "order-9"}>
         {tower.status.floor.id === 1 ? (
           <button type="button" aria-expanded={marketVisible} aria-controls="today-market-content" onClick={() => setMarketOpen((open) => !open)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left shadow-card focus-visible:outline-2 focus-visible:outline-ring">
             <span className="min-w-0 flex-1">
@@ -199,7 +220,7 @@ function Home() {
         ) : null}
       </section>
 
-      <details className="rounded-2xl border bg-card p-5 shadow-card">
+      <details className="order-11 rounded-2xl border bg-card p-5 shadow-card">
         <summary className="min-h-11 cursor-pointer font-display text-lg font-extrabold tracking-tight">The Sandbox — simulation rules</summary>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {HOME_SANDBOX_RULES.map((r) => (
@@ -214,7 +235,7 @@ function Home() {
         </ul>
       </details>
 
-      <p className="pb-4 text-center text-xs text-muted-foreground">
+      <p className="order-12 pb-4 text-center text-xs text-muted-foreground">
         Practice money only · General information only — not financial advice ·{" "}
         {FEED_BASE_URL ? "End-of-day market feed, sample close when unavailable" : "Sample end-of-day data"}
       </p>

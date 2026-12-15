@@ -5,10 +5,11 @@ import { INSTRUMENTS, quote } from "./demo-market";
 import { isCoreEtf } from "./watchlist-data";
 
 export type StepLink = "/watchlist" | "/equityed" | "/portfolio" | "/dashboard";
-export type TowerStep = { title: string; minutes: number; xp: number; to: StepLink; module?: number; target?: "stage0" | "pulse" };
+export type TowerTarget = "stage0" | "pulse" | "compare" | "explain" | "review";
+export type TowerStep = { title: string; minutes: number; xp: number; to: StepLink; module?: number; target?: TowerTarget };
 
-/** These evidence screens are planned for guided classwork, not linked as dead-end student actions. */
-const CLASSROOM_ONLY_GATES = new Set(["compare", "explain-move", "weekly-reviews"]);
+/** Gates with no student screen yet; compare, explain-move and weekly-reviews now have their own screens on Get Started. */
+const CLASSROOM_ONLY_GATES = new Set<string>();
 export const gateOpensInClass = (key: string) => CLASSROOM_ONLY_GATES.has(key);
 
 export const WATCHLIST_REASON_MIN = 8;
@@ -22,7 +23,7 @@ export const GATE_STEPS: Record<string, TowerStep> = {
   "watch-reasons": { title: "Add 3 companies you know, each with a reason", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
   "module-1": { title: "Finish Module 1 and pass its check", minutes: 15, xp: 100, to: "/equityed", module: 1 },
   "module-2": { title: "Finish Module 2 on core and satellite investing", minutes: 15, xp: 100, to: "/equityed", module: 2 },
-  compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/watchlist" },
+  compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/dashboard", target: "compare" },
   "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: 25, to: "/equityed", module: 1 },
   "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
   "modules-3-4": { title: "Finish Modules 3 and 4", minutes: 30, xp: 200, to: "/equityed", module: 3 },
@@ -31,10 +32,10 @@ export const GATE_STEPS: Record<string, TowerStep> = {
   "cap-20": { title: "Keep every company at 20% or less", minutes: 5, xp: 0, to: "/portfolio" },
   "core-started": { title: "Start your core ETF toward 40%", minutes: 5, xp: 0, to: "/portfolio" },
   "modules-5-6": { title: "Finish Modules 5 and 6", minutes: 30, xp: 200, to: "/equityed", module: 5 },
-  "explain-move": { title: "Explain one price move in your own words", minutes: 5, xp: 25, to: "/portfolio" },
+  "explain-move": { title: "Explain one price move in your own words", minutes: 5, xp: 25, to: "/dashboard", target: "explain" },
   guardrails: { title: "Reach 40% core ETF while keeping the 20% cap", minutes: 10, xp: 0, to: "/portfolio" },
   "modules-7-8": { title: "Finish Modules 7 and 8", minutes: 30, xp: 200, to: "/equityed", module: 7 },
-  "weekly-reviews": { title: "Do 2 weekly reviews with a thesis update", minutes: 10, xp: 50, to: "/portfolio" },
+  "weekly-reviews": { title: "Do 2 weekly reviews with a thesis update", minutes: 10, xp: 50, to: "/dashboard", target: "review" },
   "modules-9-10": { title: "Finish Modules 9 and 10", minutes: 30, xp: 200, to: "/equityed", module: 9 },
   sustained: { title: "Keep a balanced portfolio for 10 closes", minutes: 5, xp: 250, to: "/portfolio" },
   "balanced-mastery": { title: "Submit your portfolio defense", minutes: 20, xp: 150, to: "/portfolio" },
@@ -121,3 +122,33 @@ export const STARTER_COMPANIES: { code: string; line: string }[] = [
   { code: "QAN", line: "Qantas flies people around Australia and overseas." },
   { code: "WES", line: "Owns Bunnings, Kmart and Officeworks." },
 ];
+
+/** Get Started stage for a floor: 0 Junior Cadet, 1 Teller/Banker, 2 Analyst/Investor, 3 Wealth Planner/Portfolio Manager. */
+export type TowerStage = 0 | 1 | 2 | 3;
+export function towerStage(floor: FloorId): TowerStage {
+  return floor <= 1 ? 0 : floor <= 3 ? 1 : floor <= 5 ? 2 : 3;
+}
+
+export const CORE_TARGET_PERCENT = 40;
+export const HOLDING_CAP_PERCENT = 20;
+
+/** Guardrail meter: core ETF share, largest single company, holdings and sectors, each with its target. */
+export function guardrailCheck(holdings: HoldingEvidence[]) {
+  const core = holdings.filter((h) => h.core).reduce((s, h) => s + h.percent, 0);
+  const companies = holdings.filter((h) => !h.etf);
+  const largest = companies.reduce<HoldingEvidence | null>((m, h) => (!m || h.percent > m.percent ? h : m), null);
+  const sectors = new Set(holdings.map((h) => h.sector)).size;
+  return {
+    core: { percent: core, ok: core >= CORE_TARGET_PERCENT },
+    largest: { code: largest?.code ?? null, percent: largest?.percent ?? 0, ok: (largest?.percent ?? 0) <= HOLDING_CAP_PERCENT },
+    holdings: { count: holdings.length, ok: holdings.length >= 4 },
+    sectors: { count: sectors, ok: sectors >= 3 },
+  };
+}
+
+/** Sentence starters for explaining a price move, by scope. */
+export const MOVE_STARTERS: Record<"company" | "sector" | "market", string[]> = {
+  company: ["The price moved because the company ", "I think this was about the company because "],
+  sector: ["Other companies in the same sector also ", "This looks like a sector move because "],
+  market: ["The whole market moved, so ", "This was probably a market move because "],
+};

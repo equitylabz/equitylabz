@@ -41,3 +41,4 @@
 - [ ] Publish Radar history update — app publication is needed for future scheduled Cloud retention; next scheduled run of the updated Yahoo workflow remains unverified.
 
 - [x] Rotation Lens redesign — dated ticker journey, peer evidence and URL research filters; review/profile shortcuts verified in guest and signed-in Yahoo views, laptop/phone/dark mode; 214 tests passed.
+- [x] Equity Tower Step 4 — mobile summary, floor icons on pills, glow + lift car, stage panels, compare/explain/weekly-review screens, guest lands on Tower.
