@@ -2,6 +2,7 @@ import { INSTRUMENTS, money, quote } from "./demo-market";
 import { fillDay, orderError, type DemoState, type Order } from "./demo-engine";
 import { sampleIndex } from "./market-feed";
 import { isCoreEtf } from "./watchlist-data";
+import type { DailyMarketBar } from "./radar-history";
 
 export type FeedSource = "live" | "cached" | "sample";
 export type PortfolioQuote = { price: number; change: number };
@@ -15,6 +16,7 @@ export type PortfolioFeed = {
 
 export const PORTFOLIO_RANGES = [
   { key: "1d", label: "1 day", days: 1 },
+  { key: "1w", label: "1 week", days: 5 },
   { key: "1m", label: "1 month", days: 21 },
   { key: "3m", label: "3 months", days: 63 },
   { key: "6m", label: "6 months", days: 126 },
@@ -23,7 +25,7 @@ export const PORTFOLIO_RANGES = [
 ] as const;
 export type PortfolioRange = (typeof PORTFOLIO_RANGES)[number]["key"];
 
-export function portfolioCloseLabel(day: number) {
+function portfolioCloseDate(day: number) {
   const date = new Date("2026-12-03T00:00:00Z");
   const direction = day < 0 ? -1 : 1;
   for (let i = 0; i < Math.abs(day); i++) {
@@ -31,7 +33,21 @@ export function portfolioCloseLabel(day: number) {
     while (date.getUTCDay() === 0 || date.getUTCDay() === 6)
       date.setUTCDate(date.getUTCDate() + direction);
   }
-  return date.toLocaleDateString("en-AU", {
+  return date;
+}
+
+export function portfolioCloseLabel(day: number) {
+  return portfolioCloseDate(day).toLocaleDateString("en-AU", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function formatDateKey(dateKey: string) {
+  return new Date(`${dateKey}T00:00:00Z`).toLocaleDateString("en-AU", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -230,6 +246,128 @@ export function portfolioHistory(
       }, 0);
     return { date: portfolioCloseLabel(historicalDay), equity: Number(equity.toFixed(2)) };
   });
+}
+
+export type PortfolioFillMarker = {
+  id: string;
+  code: string;
+  side: Order["side"];
+  quantity: number;
+  price: number;
+};
+
+export type ObservedPortfolioPoint = {
+  date: string;
+  dateKey: string;
+  equity: number;
+  startingCash: number;
+  fills: PortfolioFillMarker[];
+  basis: "market" | "recorded" | "current" | "fills";
+};
+
+/**
+ * Rebuild connected history from every executed order and actual dated closes.
+ * Order-day fallbacks use execution prices only; sample prices never enter this
+ * series. Recorded account closes and the latest covered close take precedence.
+ */
+export function observedPortfolioHistory(
+  state: DemoState,
+  feed: PortfolioFeed,
+  currentDateKey: string | null,
+  recorded: { date: string; dateKey: string; equity: number }[],
+  marketHistory: Record<string, DailyMarketBar[] | undefined>,
+): ObservedPortfolioPoint[] {
+  const fills = state.orders.flatMap((order) => {
+    if (order.status !== "filled" || order.fillPrice === undefined) return [];
+    // Immediate fills belong to their order day. Older accounts did not store a
+    // calendar timestamp, so their saved simulation day supplies the date key.
+    const day = order.filledDay ?? order.placedDay;
+    return [{
+      order,
+      dateKey: portfolioCloseDate(day).toISOString().slice(0, 10),
+      marker: {
+        id: order.id,
+        code: order.code,
+        side: order.side,
+        quantity: order.quantity,
+        price: order.fillPrice,
+      },
+    }];
+  }).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  const bars = new Map<string, Map<string, number>>();
+  for (const [code, history] of Object.entries(marketHistory)) {
+    const byDate = new Map<string, number>();
+    for (const bar of history ?? []) byDate.set(bar.date, bar.price);
+    bars.set(code, byDate);
+  }
+  const earliest = [...fills.map((fill) => fill.dateKey), ...recorded.map((point) => point.dateKey)]
+    .sort()[0];
+  if (!earliest) return [];
+  const latest = [
+    currentDateKey,
+    ...recorded.map((point) => point.dateKey),
+    ...fills.map((fill) => fill.dateKey),
+    ...[...bars.values()].flatMap((history) => [...history.keys()]),
+  ].filter((key): key is string => Boolean(key)).sort().at(-1) ?? earliest;
+  const recordedByDate = new Map(recorded.map((point) => [point.dateKey, point]));
+  const dates = new Set<string>([earliest, latest]);
+  for (const fill of fills) dates.add(fill.dateKey);
+  for (const point of recorded) dates.add(point.dateKey);
+  if (currentDateKey) dates.add(currentDateKey);
+  for (const history of bars.values()) {
+    for (const date of history.keys()) {
+      if (date >= earliest && date <= latest) dates.add(date);
+    }
+  }
+
+  let cash = 10000;
+  const holdings: Record<string, number> = {};
+  const latestFillPrice = new Map<string, number>();
+  const points: ObservedPortfolioPoint[] = [];
+  for (const dateKey of [...dates].filter((date) => date >= earliest && date <= latest).sort()) {
+    const dayFills = fills.filter((fill) => fill.dateKey === dateKey);
+    for (const { order, marker } of dayFills) {
+      const direction = order.side === "buy" ? 1 : -1;
+      cash = Number((cash - direction * order.quantity * marker.price).toFixed(2));
+      holdings[order.code] = (holdings[order.code] ?? 0) + direction * order.quantity;
+      latestFillPrice.set(order.code, marker.price);
+    }
+    const held = Object.entries(holdings).filter(([, shares]) => shares !== 0);
+    const isCurrent = dateKey === currentDateKey;
+    const currentCovered = isCurrent && held.every(([code]) =>
+      feed.quotes[code] && !feed.sampleCodes?.includes(code));
+    const recordedPoint = recordedByDate.get(dateKey);
+    let equity: number | undefined;
+    let basis: ObservedPortfolioPoint["basis"] = "market";
+    if (currentCovered) {
+      equity = cash + held.reduce((sum, [code, shares]) => sum + shares * (feed.quotes[code]?.price ?? 0), 0);
+      basis = "current";
+    } else if (recordedPoint) {
+      equity = recordedPoint.equity;
+      basis = "recorded";
+    } else {
+      const prices = held.map(([code]) => {
+        const marketPrice = bars.get(code)?.get(dateKey);
+        if (marketPrice !== undefined) return marketPrice;
+        // Keep every order visible even when its market bar is unavailable.
+        return dayFills.length ? latestFillPrice.get(code) : undefined;
+      });
+      if (prices.every((price): price is number => price !== undefined)) {
+        equity = cash + held.reduce((sum, [, shares], index) => sum + shares * (prices[index] ?? 0), 0);
+        if (dayFills.length && held.some(([code]) => bars.get(code)?.get(dateKey) === undefined)) basis = "fills";
+      }
+    }
+    if (equity === undefined) continue;
+    points.push({
+      date: isCurrent ? feed.closeDate : recordedPoint?.date ?? formatDateKey(dateKey),
+      dateKey,
+      equity: Number(equity.toFixed(2)),
+      startingCash: 10000,
+      fills: dayFills.map((fill) => fill.marker),
+      basis,
+    });
+  }
+  return points;
 }
 
 export function allocationGap(state: DemoState, feed: PortfolioFeed) {

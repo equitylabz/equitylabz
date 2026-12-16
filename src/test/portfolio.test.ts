@@ -3,6 +3,7 @@ import { initialDemo, orderError, type Order } from "@/lib/demo-engine";
 import {
   allocationGap,
   holdingRows,
+  observedPortfolioHistory,
   portfolioHistory,
   portfolioMetrics,
   positionsMarketValue,
@@ -74,10 +75,11 @@ describe("Portfolio redesign calculations", () => {
     expect(allocationGap(state, feed).percent).toBeCloseTo(29.3, 1);
     expect(allocationGap(state, feed).gap).toBeCloseTo(1120.96, 2);
   });
-  it("switches chart data and period lengths for all six ranges without decorative toggles", () => {
+  it("switches chart data and period lengths for all seven ranges without decorative toggles", () => {
     const state = samplePortfolioState();
     const feed = samplePortfolioFeed(0);
     expect(portfolioHistory(state, feed, "1d")).toHaveLength(2);
+    expect(portfolioHistory(state, feed, "1w")).toHaveLength(6);
     expect(portfolioHistory(state, feed, "1m")).toHaveLength(22);
     expect(portfolioHistory(state, feed, "3m")).toHaveLength(64);
     const sixMonths = portfolioHistory(state, feed, "6m");
@@ -87,6 +89,65 @@ describe("Portfolio redesign calculations", () => {
     expect(sixMonths[0]?.date).not.toBe(sixMonths.at(-1)?.date);
     expect(sixMonths[0]?.equity).not.toBe(sixMonths.at(-1)?.equity);
     expect(sixMonths.at(-1)?.equity).toBeCloseTo(10482.4, 2);
+  });
+  it("keeps every filled order in connected history, including 3 December, and excludes other statuses", () => {
+    const state = initialDemo();
+    state.orders = [
+      { ...validDraft, id: "dec-3-bhp", quantity: 10, placedDay: 0, status: "filled", fillPrice: 50 },
+      { ...validDraft, id: "dec-3-vas", code: "VAS", quantity: 5, placedDay: 0, status: "filled", fillPrice: 100 },
+      { ...validDraft, id: "dec-7-sell", quantity: 2, side: "sell", placedDay: 2, filledDay: 2, status: "filled", fillPrice: 55 },
+      { ...validDraft, id: "pending", placedDay: 0, status: "pending" },
+      { ...validDraft, id: "rejected", placedDay: 0, status: "rejected" },
+    ];
+    const feed = samplePortfolioFeed(2);
+    feed.closeDate = "Tue 15 Dec 2026";
+    feed.quotes["BHP"] = { price: 60, change: 0 };
+    feed.quotes["VAS"] = { price: 110, change: 0 };
+    const history = observedPortfolioHistory(state, feed, "2026-12-15", [], {
+      BHP: [
+        { date: "2026-12-03", price: 51, volume: 100 },
+        { date: "2026-12-04", price: 52, volume: 100 },
+        { date: "2026-12-07", price: 53, volume: 100 },
+      ],
+      VAS: [
+        { date: "2026-12-03", price: 101, volume: 100 },
+        { date: "2026-12-04", price: 102, volume: 100 },
+        { date: "2026-12-07", price: 103, volume: 100 },
+      ],
+    });
+    expect(history[0]?.dateKey).toBe("2026-12-03");
+    expect(history[0]?.fills.map((fill) => fill.id)).toEqual(["dec-3-bhp", "dec-3-vas"]);
+    expect(history[0]?.equity).toBe(10015);
+    expect(history.find((point) => point.dateKey === "2026-12-07")?.fills.map((fill) => fill.id)).toEqual(["dec-7-sell"]);
+    expect(history.at(-1)?.dateKey).toBe("2026-12-15");
+    expect(history.flatMap((point) => point.fills)).toHaveLength(3);
+    expect(history.flatMap((point) => point.fills).some((fill) => fill.id === "pending" || fill.id === "rejected")).toBe(false);
+  });
+  it("uses execution prices only as an order-day fallback and preserves recorded closes", () => {
+    const state = initialDemo();
+    state.orders = [
+      { ...validDraft, id: "buy", quantity: 10, placedDay: 0, status: "filled", fillPrice: 50 },
+    ];
+    const feed = samplePortfolioFeed(2);
+    feed.closeDate = "Tue 15 Dec 2026";
+    feed.quotes["BHP"] = { price: 50, change: 0 };
+    const history = observedPortfolioHistory(state, feed, "2026-12-15", [
+      { date: "Tue 8 Dec 2026", dateKey: "2026-12-08", equity: 9876 },
+    ], {});
+    expect(history[0]).toMatchObject({ dateKey: "2026-12-03", equity: 10000, basis: "fills" });
+    expect(history.find((point) => point.dateKey === "2026-12-08")).toMatchObject({ equity: 9876, basis: "recorded" });
+    expect(history.at(-1)).toMatchObject({ dateKey: "2026-12-15", basis: "current" });
+  });
+  it("never adds a sample current price to connected portfolio history", () => {
+    const state = initialDemo();
+    state.orders = [
+      { ...validDraft, id: "buy", quantity: 10, placedDay: 0, status: "filled", fillPrice: 50 },
+    ];
+    const feed = samplePortfolioFeed(0);
+    feed.closeDate = "Tue 15 Dec 2026";
+    feed.sampleCodes = ["BHP"];
+    const history = observedPortfolioHistory(state, feed, "2026-12-15", [], {});
+    expect(history.map((point) => point.dateKey)).toEqual(["2026-12-03"]);
   });
   it("requires both a full sentence and a student-selected quadrant before queueing", () => {
     expect(readinessMessage(initialDemo(), { ...validDraft, thesis: "", quadrant: "" })).toBe(

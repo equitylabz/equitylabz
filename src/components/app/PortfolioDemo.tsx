@@ -481,10 +481,10 @@ export function PortfolioDemo() {
     );
   }, [ready, hasPending, market.loading, market.data, state.day, setState]);
   const currentDate = closeDateKey(feed.closeDate);
-  const observedHistory = source !== "sample" && mode === "mine"
-    ? [...(closes.data ?? []).filter(point => currentDate && point.close_date < currentDate)
-        .map(point => ({ date: point.close_label, equity: point.equity })),
-        { date: feed.closeDate, equity: metrics.value }]
+  const observedHistory = source !== "sample" && mode === "mine" && currentDate
+    ? [...(closes.data ?? []).filter(point => point.close_date < currentDate)
+        .map(point => ({ date: point.close_label, dateKey: point.close_date, equity: point.equity })),
+        { date: feed.closeDate, dateKey: currentDate, equity: metrics.value }]
     : undefined;
   const mixed = Object.entries(displayState.holdings).some(([code, shares]) => shares > 0 && portfolioQuoteSource(feed, code, source) === "sample") && source !== "sample";
   const empty = holdingRows(displayState, feed).length === 0;
@@ -612,7 +612,13 @@ export function PortfolioDemo() {
           <DataBadge source={source} date={feed.closeDate} />
         </div>
       </section>
-      <PortfolioChart state={displayState} feed={feed} source={source} {...(observedHistory ? { observedHistory } : {})} />
+      <PortfolioChart
+        state={displayState}
+        feed={feed}
+        source={mode === "sample" ? "sample" : source}
+        marketHistory={Object.fromEntries(Object.entries(evidence.data.items).map(([code, item]) => [code, item.daily]))}
+        {...(observedHistory ? { observedHistory } : {})}
+      />
       <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
