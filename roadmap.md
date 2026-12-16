@@ -49,3 +49,4 @@
 - [ ] Owner to decide: move the daily Pulse from Get Started to Portfolio (it is currently the only place a student can mark it read), and whether "explore the sector tiles" should become a checked task.
 - [x] Upgraded the Portfolio value chart with professional styling, accurate all-order history from 3 December, fill tooltips and a 1W view; desktop, phone, periods and 301 tests verified.
 - [x] Brought the Portfolio page up to the Watchlist visual benchmark with six custom glossy 3D section icons, vivid badges, clearer hierarchy and spacing; preserved all calculations and verified every section on desktop, phone and dark mode, with 301 tests passing.
+- [ ] Choose one of three bright, crisp 3D header-banner concepts for “Financial Literacy Simulation for High Schools”; keep the logo, ticker and right-side Menu placement unchanged, and do not change the app until the owner picks a direction.
