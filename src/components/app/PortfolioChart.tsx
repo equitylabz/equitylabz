@@ -26,6 +26,7 @@ import {
 } from "@/lib/portfolio";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PortfolioSectionHeader } from "./PortfolioSectionHeader";
 
 const STARTING_CASH = 10000;
 
@@ -138,25 +139,24 @@ export function PortfolioChart({
       aria-labelledby="portfolio-chart-title"
     >
       <div className="p-4 sm:p-6">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <PortfolioSectionHeader
+          icon="performance"
+          id="portfolio-chart-title"
+          eyebrow="Track · understand · review"
+          title="Stock portfolio"
+          description="Portfolio value and every executed order, plotted against available closing prices."
+          aside={<Badge variant="outline" className="rounded-full bg-tone-emerald-soft px-3 py-1 font-mono text-[10px] tracking-wide text-primary">{connected ? "ORDERS + CLOSES" : "SAMPLE HISTORY"}</Badge>}
+        />
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 id="portfolio-chart-title" className="text-lg font-extrabold tracking-tight">
-                Stock portfolio
-              </h2>
-              <Badge variant="outline" className="font-mono text-[10px] tracking-wide">
-                {connected ? "ORDERS + CLOSES" : "SAMPLE HISTORY"}
-              </Badge>
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">Portfolio value and executed-order history</p>
-            <p className="mt-5 font-mono text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{money(last)}</p>
+            <p className="font-mono text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">{money(last)}</p>
             <p className={`mt-1.5 flex flex-wrap items-center gap-1 font-mono text-sm font-bold tabular-nums ${gain >= 0 ? "text-primary" : "text-destructive"}`}>
               {gain >= 0 ? <ArrowUpRight className="size-4" aria-hidden /> : <ArrowDownRight className="size-4" aria-hidden />}
               {gain >= 0 ? "+" : ""}{money(gain)} ({gainPercent >= 0 ? "+" : ""}{gainPercent.toFixed(2)}%)
               <span className="font-sans font-normal text-muted-foreground">· {period}</span>
             </p>
           </div>
-          <div className="flex max-w-full flex-wrap gap-1 self-start rounded-xl border bg-muted/50 p-1" role="group" aria-label="Portfolio chart period">
+          <div className="flex max-w-full flex-wrap gap-1 rounded-xl border bg-muted/50 p-1" role="group" aria-label="Portfolio chart period">
             {PORTFOLIO_RANGES.map((item) => (
               <Button
                 key={item.key}

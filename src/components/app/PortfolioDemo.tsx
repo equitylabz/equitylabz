@@ -6,7 +6,7 @@ import { closeDateKey } from "@/lib/portfolio-closes";
 import {
   ArrowRight,
   BookOpenCheck,
-  Building2,
+  ChevronDown,
   ListChecks,
   NotebookPen,
   PieChart as PieIcon,
@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { CompanyProfileAccordion } from "./CompanyProfileAccordion";
 import { BentoIcon, type BentoKind } from "./BrandIcons";
+import { PortfolioIcon, PortfolioSectionHeader } from "./PortfolioSectionHeader";
 import { isWatchlistFeed, sampleWatchlistFeed, type WatchlistFeed } from "@/lib/watchlist-feed";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { diversificationBreakdown } from "@/lib/classroom-learning";
@@ -152,8 +153,17 @@ function AllocationAndHealth({
     { name: "Companies", value: companyValue, color: "bg-tone-violet" },
   ];
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.7fr)]">
-      <section className="rounded-2xl border bg-card p-5 shadow-card">
+    <section className="space-y-5" aria-labelledby="allocation-health-title">
+      <PortfolioSectionHeader
+        icon="health"
+        id="allocation-health-title"
+        eyebrow="Balance · protect · reflect"
+        title="Allocation & portfolio health"
+        description="See how cash, companies and ETFs work together, then complete one evidence-based health check."
+        aside={<><Badge className="rounded-full bg-tone-sky-soft px-3 py-1 text-tone-sky hover:bg-tone-sky-soft">Core {core.percent.toFixed(1)}%</Badge><Badge className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary hover:bg-tone-emerald-soft">Score {health.score}/100</Badge></>}
+      />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.7fr)]">
+      <section className="rounded-2xl border border-tone-violet/20 bg-linear-to-br from-card to-tone-violet-soft/50 p-5 shadow-card">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <PieIcon className="size-5 text-tone-violet" />
           Allocation
@@ -242,7 +252,8 @@ function AllocationAndHealth({
           </p>
         </div>
       </PortfolioHealthCheck>
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -274,13 +285,18 @@ function Holdings({
         : `Within cap · ${row.weight.toFixed(1)}%`;
   return (
     <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="your-holdings-title">
-      <h2 id="your-holdings-title" className="text-xl font-bold">Your Holdings</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Values, weights and returns use the displayed close and remaining filled buy lots.
-      </p>
-      <div className="mt-4 hidden overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b text-xs text-muted-foreground">
+      <PortfolioSectionHeader
+        icon="holdings"
+        id="your-holdings-title"
+        eyebrow="Your practice positions"
+        title="Your Holdings"
+        description="Values, weights and returns use the displayed close and remaining filled buy lots."
+        aside={<><Badge className="rounded-full bg-tone-violet-soft px-3 py-1 text-tone-violet hover:bg-tone-violet-soft">{rows.length} positions</Badge><Badge variant="outline" className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary">{valuationLabel}</Badge></>}
+      />
+      <div className="mt-6 hidden overflow-x-auto rounded-2xl border md:block">
+        <table className="w-full min-w-[760px] table-fixed text-left text-sm">
+          <colgroup><col className="w-[25%]" /><col className="w-[8%]" /><col className="w-[16%]" /><col className="w-[16%]" /><col className="w-[17%]" /><col className="w-[18%]" /></colgroup>
+          <thead className="border-b bg-muted/60 text-[11px] uppercase tracking-wide text-muted-foreground">
             <tr>
               {[
                 "Company",
@@ -288,7 +304,6 @@ function Holdings({
                 "Price / day",
                 "Value / weight",
                 "Return since bought",
-                "Saved thesis",
                 "Guardrail",
               ].map((heading) => (
                 <th key={heading} className="p-3 align-top">
@@ -299,54 +314,45 @@ function Holdings({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.code} className="border-b align-top">
+              <tr key={row.code} className="border-b align-top transition-colors last:border-0 hover:bg-tone-emerald-soft/35 motion-reduce:transition-none">
                 <td className="p-3">
-                  <p className="font-bold">{row.code}</p>
-                  <p className="text-xs text-muted-foreground">{row.name}</p>
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet">{row.code}</span>
+                    <div className="min-w-0"><p className="font-mono font-extrabold">{row.code}</p><p className="max-w-40 truncate text-xs text-muted-foreground">{row.name}</p></div>
+                  </div>
+                  <details className="mt-2 text-xs">
+                    <summary className="cursor-pointer font-semibold text-primary">Saved thesis</summary>
+                    <p className="mt-2 max-w-64 whitespace-normal leading-relaxed text-muted-foreground">{row.thesis}</p>
+                  </details>
                 </td>
-                <td className="p-3">{row.shares}</td>
+                <td className="p-3 font-mono font-semibold tabular-nums">{row.shares}</td>
                 <td className="p-3">
-                  <div className="flex items-center gap-1 font-semibold">
-                    {money(row.price)} <DataBadge source={portfolioQuoteSource(feed, row.code, source)} date={feed.closeDate} />
+                  <div className="flex flex-col items-start gap-1 font-semibold">
+                    <span className="font-mono tabular-nums">{money(row.price)}</span>
+                    <Badge variant="outline" className="rounded-full px-2 py-0 text-[9px]">{sourceLabel(portfolioQuoteSource(feed, row.code, source))}</Badge>
                   </div>
                   <p
-                    className={
-                      row.dayChange >= 0 ? "text-xs text-primary" : "text-xs text-destructive"
-                    }
+                    className={`mt-1 inline-flex rounded-full px-2 py-1 font-mono text-xs font-bold tabular-nums ${row.dayChange >= 0 ? "bg-tone-emerald-soft text-primary" : "bg-destructive/10 text-destructive"}`}
                   >
                     {row.dayChange >= 0 ? "+" : ""}
                     {money(row.dayChange)} · {row.dayPercent.toFixed(2)}%
                   </p>
                 </td>
                 <td className="p-3">
-                  <p className="font-semibold">{money(row.value)}</p>
-                  <p className="text-xs text-muted-foreground">{row.weight.toFixed(1)}%</p>
+                  <p className="font-mono font-bold tabular-nums">{money(row.value)}</p>
+                  <Badge variant="outline" className="mt-1 rounded-full bg-tone-sky-soft px-2 text-[10px] text-tone-sky">{row.weight.toFixed(1)}% of portfolio</Badge>
                 </td>
                 <td className="p-3">
-                  <p
-                    className={
-                      row.returnValue === undefined
-                        ? ""
-                        : row.returnValue >= 0
-                          ? "text-primary"
-                          : "text-destructive"
-                    }
-                  >
-                    {row.returnValue === undefined
-                      ? "—"
-                      : `${row.returnValue >= 0 ? "+" : ""}${money(row.returnValue)} · ${row.returnPercent?.toFixed(1)}%`}
+                  <p className={`font-mono font-bold tabular-nums ${row.returnValue === undefined ? "" : row.returnValue >= 0 ? "text-primary" : "text-destructive"}`}>
+                    {row.returnValue === undefined ? "—" : `${row.returnValue >= 0 ? "+" : ""}${money(row.returnValue)}`}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {row.buyPrice === undefined
-                      ? "Buy price unavailable"
-                      : `Bought ${money(row.buyPrice)}`}
+                  <p className={`mt-0.5 font-mono text-xs font-bold ${row.returnValue === undefined ? "" : row.returnValue >= 0 ? "text-primary" : "text-destructive"}`}>{row.returnPercent === undefined ? "Return unavailable" : `${row.returnPercent >= 0 ? "+" : ""}${row.returnPercent.toFixed(1)}%`}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {row.buyPrice === undefined ? "Buy price unavailable" : `Bought ${money(row.buyPrice)}`}
                   </p>
                 </td>
-                <td className="max-w-64 p-3 text-xs leading-relaxed">{row.thesis}</td>
-                <td
-                  className={`p-3 text-xs font-bold ${row.overCap ? "text-destructive" : "text-primary"}`}
-                >
-                  {guardrail(row)}
+                <td className="p-3 text-xs font-bold">
+                  <span className={`inline-flex rounded-full px-2.5 py-1.5 ${row.overCap ? "bg-destructive/10 text-destructive" : "bg-tone-emerald-soft text-primary"}`}>{guardrail(row)}</span>
                 </td>
               </tr>
             ))}
@@ -362,7 +368,7 @@ function Holdings({
                 {returnText}
                 {marketValue.gain !== undefined ? <p className="mt-1 font-sans text-xs font-normal text-muted-foreground">since bought</p> : null}
               </td>
-              <td colSpan={2} className="p-3 text-xs text-muted-foreground">
+              <td className="p-3 text-xs leading-relaxed text-muted-foreground">
                 Excludes cash and pending orders.
                 {marketValue.cost !== undefined ? ` Remaining purchase cost: ${money(marketValue.cost)}.` : ""}
               </td>
@@ -372,13 +378,13 @@ function Holdings({
       </div>
       <div className="mt-4 space-y-3 md:hidden">
         {rows.map((row) => (
-          <article key={row.code} className="rounded-xl border p-4">
+          <article key={row.code} className="rounded-2xl border bg-linear-to-br from-card to-tone-violet-soft/45 p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="font-bold">{row.code}</h3>
-                <p className="text-xs text-muted-foreground">{row.name}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet">{row.code}</span>
+                <div className="min-w-0"><h3 className="font-mono font-extrabold">{row.code}</h3><p className="truncate text-xs text-muted-foreground">{row.name}</p></div>
               </div>
-              <DataBadge source={portfolioQuoteSource(feed, row.code, source)} date={feed.closeDate} />
+              <Badge variant="outline" className="shrink-0 rounded-full px-2 text-[9px]">{sourceLabel(portfolioQuoteSource(feed, row.code, source))}</Badge>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               {[
@@ -512,31 +518,28 @@ export function PortfolioDemo() {
       </div>
     );
   return (
-    <div className="space-y-6 pb-16">
-      <section className="rounded-2xl bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-4">
-            <BentoIcon kind="portfolio" className="size-12 border-home-on-navy/20" />
-            <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-home-up">
-              Practice · Reflect
-            </p>
-            <h1 className="mt-1 text-3xl font-bold">Your portfolio today</h1>
-            <span
-              aria-hidden
-              className="mt-2 block h-1 w-16 rounded-full bg-home-up shadow-home-glow"
-            />
+    <div className="space-y-12 pb-20">
+      <section aria-labelledby="portfolio-overview-title" className="relative isolate overflow-hidden rounded-[2rem] bg-home-hero p-5 text-home-on-navy shadow-home-glow sm:p-8">
+        <div className="absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-home-up/15 blur-3xl" aria-hidden />
+        <div className="absolute -bottom-28 left-1/4 -z-10 size-72 rounded-full bg-home-violet/20 blur-3xl" aria-hidden />
+        <div className="relative grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="rounded-full border border-home-up/40 bg-home-up/15 px-3 py-1 text-[10px] tracking-[0.14em] text-home-up hover:bg-home-up/15">PRACTICE · REFLECT · REVIEW</Badge>
+              <DataBadge source={mixed ? "sample" : source} date={feed.closeDate} />
             </div>
+            <h1 id="portfolio-overview-title" className="mt-4 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Your portfolio <span className="text-home-up">today</span></h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-home-on-navy-muted sm:text-base">See what you own, understand what changed, and make your next decision with evidence—not pressure.</p>
           </div>
-          <DataBadge source={mixed ? "sample" : source} date={feed.closeDate} />
+          <PortfolioIcon name="overview" priority className="mx-auto size-40 drop-shadow-2xl sm:size-48 lg:size-52" />
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             ["Portfolio value", money(metrics.value), `${sourceLabel(source)} · ${feed.closeDate}`],
             [
               "Day change",
               `${metrics.dayChange >= 0 ? "+" : ""}${money(metrics.dayChange)} (${metrics.dayPercent.toFixed(2)}%)`,
-              "Current holdings × close-to-close price movement",
+              "Current holdings × close-to-close movement",
             ],
             [
               "Total profit / loss",
@@ -545,71 +548,52 @@ export function PortfolioDemo() {
             ],
             ["Cash available", money(metrics.cash), "Virtual AUD only"],
           ].map(([label, value, detail]) => (
-            <div key={label}>
-              <p className="text-xs text-home-on-navy-muted">{label}</p>
-              <p className="mt-1 break-words font-mono text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
-              <p className="mt-1 text-[11px] text-home-on-navy-muted">{detail}</p>
+            <div key={label} className="min-w-0 rounded-2xl border border-home-on-navy/15 bg-home-on-navy/5 p-4 backdrop-blur-sm">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-home-on-navy-muted">{label}</p>
+              <p className={`mt-2 break-words font-mono text-lg font-bold tabular-nums sm:text-2xl ${label === "Day change" ? (metrics.dayChange >= 0 ? "text-home-up" : "text-home-down") : label === "Total profit / loss" ? (metrics.totalProfit >= 0 ? "text-home-up" : "text-home-down") : ""}`}>{value}</p>
+              <p className="mt-1.5 text-[10px] leading-relaxed text-home-on-navy-muted">{detail}</p>
             </div>
           ))}
         </div>
-        <div
-          className="mt-5 flex flex-wrap gap-2 border-t border-home-up/30 pt-4"
-          role="group"
-          aria-label="Portfolio view"
-        >
-          <Button
-            size="sm"
-            variant={mode === "mine" ? "secondary" : "ghost"}
-            aria-pressed={mode === "mine"}
-            onClick={() => setMode("mine")}
-          >
-            My portfolio
-          </Button>
-          <Button
-            size="sm"
-            variant={mode === "sample" ? "secondary" : "ghost"}
-            aria-pressed={mode === "sample"}
-            onClick={() => setMode("sample")}
-          >
-            Guided sample{" "}
-            <Badge variant="outline" className="ml-1">
-              SAMPLE
-            </Badge>
+        <div className="relative mt-5 flex flex-wrap gap-2 border-t border-home-up/25 pt-5" role="group" aria-label="Portfolio view">
+          <Button size="sm" variant={mode === "mine" ? "secondary" : "ghost"} className={mode === "mine" ? "rounded-full px-4" : "rounded-full px-4 text-home-on-navy"} aria-pressed={mode === "mine"} onClick={() => setMode("mine")}>My portfolio</Button>
+          <Button size="sm" variant={mode === "sample" ? "secondary" : "ghost"} className={mode === "sample" ? "rounded-full px-4" : "rounded-full px-4 text-home-on-navy"} aria-pressed={mode === "sample"} onClick={() => setMode("sample")}>
+            Guided sample <Badge variant="outline" className="ml-1">SAMPLE</Badge>
           </Button>
         </div>
       </section>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Portfolio learning indicators">
-        {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-2xl border bg-card p-4 shadow-card">
-            <BentoIcon kind={kpi.kind} />
-            <dt className="mt-3 text-xs font-semibold text-muted-foreground">{kpi.label}</dt>
-            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">{kpi.value}</dd>
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Portfolio learning indicators">
+        {kpis.map((kpi) => {
+          const tone = kpi.kind === "equity" ? "border-primary/25 bg-linear-to-br from-tone-emerald-soft to-card" : kpi.kind === "core" ? "border-tone-sky/25 bg-linear-to-br from-tone-sky-soft to-card" : kpi.kind === "balance" ? "border-tone-teal/25 bg-linear-to-br from-tone-teal-soft to-card" : "border-tone-violet/25 bg-linear-to-br from-tone-violet-soft to-card";
+          return <div key={kpi.label} className={`rounded-2xl border p-4 shadow-card sm:p-5 ${tone}`}>
+            <div className="flex items-center justify-between gap-2"><BentoIcon kind={kpi.kind} className="size-12" /><Badge variant="outline" className="rounded-full bg-card/70 text-[9px] tracking-wide">LEARNING</Badge></div>
+            <dt className="mt-4 text-xs font-bold text-muted-foreground">{kpi.label}</dt>
+            <dd className="mt-1 font-mono text-2xl font-extrabold tabular-nums">{kpi.value}</dd>
             <p className="mt-1 text-[11px] text-muted-foreground">{kpi.note}</p>
-          </div>
-        ))}
+          </div>;
+        })}
       </dl>
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        <span className="font-bold">Data badges:</span> CLOSE means a valid end-of-day feed response;
-        CACHED means the last valid saved feed response; SAMPLE means fictional classroom data.
-        Fallback order: live feed → last saved close → labelled sample. Practice orders and fills
-        remain simulated.
-        {mixed ? " Portfolio totals include sample prices for uncovered holdings; check each holding's price badge." : ""}
-      </p>
-      <section className="rounded-2xl border bg-card p-4 shadow-card sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-tone-violet">
-              Market Context
-            </p>
-            <h2 className="mt-1 text-xl font-bold">
-              ASX 200 · {feed.index.level.toLocaleString("en-AU")}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {feed.index.change >= 0 ? "+" : ""}
-              {feed.index.change.toFixed(2)}% · close {feed.index.date}
-            </p>
+      <details className="group rounded-2xl border bg-card/70 px-4 py-3 shadow-card">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-bold [&::-webkit-details-marker]:hidden">How CLOSE, CACHED and SAMPLE data badges work<ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
+        <p className="mt-3 border-t pt-3 text-xs leading-relaxed text-muted-foreground">
+          CLOSE means a valid end-of-day feed response; CACHED means the last valid saved feed response; SAMPLE means fictional classroom data. Fallback order: live feed → last saved close → labelled sample. Practice orders and fills remain simulated.
+          {mixed ? " Portfolio totals include sample prices for uncovered holdings; check each holding's price badge." : ""}
+        </p>
+      </details>
+      <section className="overflow-hidden rounded-2xl border border-tone-violet/20 bg-linear-to-r from-tone-violet-soft via-card to-tone-emerald-soft p-4 shadow-card sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <BentoIcon kind="portfolio" className="size-12 border-tone-violet/20" />
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-tone-violet">Market context</p>
+              <h2 className="mt-0.5 font-display text-xl font-extrabold">ASX 200 · {feed.index.level.toLocaleString("en-AU")}</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Close {feed.index.date}</p>
+            </div>
           </div>
-          <DataBadge source={source} date={feed.closeDate} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className={`rounded-full px-3 py-1 font-mono ${feed.index.change >= 0 ? "bg-tone-emerald-soft text-primary hover:bg-tone-emerald-soft" : "bg-destructive/10 text-destructive hover:bg-destructive/10"}`}>{feed.index.change >= 0 ? "+" : ""}{feed.index.change.toFixed(2)}%</Badge>
+            <DataBadge source={source} date={feed.closeDate} />
+          </div>
         </div>
       </section>
       <PortfolioChart
@@ -622,11 +606,15 @@ export function PortfolioDemo() {
       <Holdings state={displayState} feed={feed} source={source} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
-      <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="holding-profiles-title">
-        <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tone-emerald-soft text-primary" aria-hidden><Building2 className="size-7" fill="currentColor" fillOpacity={0.14} /></span>
-          <div><h2 id="holding-profiles-title" className="text-xl font-extrabold">Company profiles</h2><p className="mt-1 text-sm text-muted-foreground">Choose a holding to investigate its business, risks, financial figures and supplied briefings.</p></div>
-        </div>
+      <section className="space-y-5 rounded-2xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="holding-profiles-title">
+        <PortfolioSectionHeader
+          icon="profiles"
+          id="holding-profiles-title"
+          eyebrow="Investigate what you own"
+          title="Company profiles"
+          description="Choose a holding to investigate its business, risks, financial figures and supplied briefings."
+          aside={<Badge className="rounded-full bg-tone-violet-soft px-3 py-1 text-tone-violet hover:bg-tone-violet-soft">{holdingCodes.length} available</Badge>}
+        />
         {holdingCodes.length ? <>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a holding company profile">
             {holdingCodes.map(code => <Button key={code} type="button" size="sm" variant={selectedProfileCode === code ? "default" : "outline"} aria-pressed={selectedProfileCode === code} onClick={() => setProfileCode(code)}>{code}</Button>)}
@@ -646,7 +634,16 @@ export function PortfolioDemo() {
           </Button>
         </section>
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
+      <section className="space-y-5" aria-labelledby="portfolio-activity-title">
+        <PortfolioSectionHeader
+          icon="activity"
+          id="portfolio-activity-title"
+          eyebrow="Decisions · reasoning · next steps"
+          title="Activity & reflection"
+          description="Review every decision, revisit your reasoning and choose one useful next step."
+          aside={<Badge className="rounded-full bg-tone-sky-soft px-3 py-1 text-tone-sky hover:bg-tone-sky-soft">{activity.length} decisions</Badge>}
+        />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
         <section className="rounded-2xl border bg-card p-5 shadow-card">
           <h2 className="flex items-center gap-2 text-xl font-bold">
             <ListChecks className="size-5 text-tone-sky" />
@@ -655,7 +652,7 @@ export function PortfolioDemo() {
           {activity.length ? (
             <ol className="mt-4 space-y-3">
               {activity.map((order) => (
-                <li key={order.id} className="rounded-xl border p-4">
+                <li key={order.id} className="rounded-2xl border bg-linear-to-br from-card to-tone-sky-soft/35 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-bold">
@@ -666,13 +663,13 @@ export function PortfolioDemo() {
                         {order.fillPrice === undefined ? "" : ` · filled at ${money(order.fillPrice)}`}
                       </p>
                     </div>
-                    <Badge variant={order.status === "rejected" ? "destructive" : "outline"}>
+                    <Badge variant={order.status === "rejected" ? "destructive" : "outline"} className={`rounded-full ${order.status === "filled" ? "bg-tone-emerald-soft text-primary" : ""}`}>
                       {order.status === "pending"
                         ? "Queued"
                         : order.status[0]?.toUpperCase() + order.status.slice(1)}
                     </Badge>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed">
+                  <p className="mt-3 rounded-xl bg-muted/45 p-3 text-sm leading-relaxed">
                     <span className="font-semibold">Thesis: </span>
                     {order.thesis}
                   </p>
@@ -732,28 +729,30 @@ export function PortfolioDemo() {
               </Button>
             ) : null}
           </section>
-          <section className="rounded-2xl border bg-card p-5 shadow-card">
-            <h2 className="flex items-center gap-2 text-lg font-bold">
-              <BookOpenCheck className="size-5 text-primary" />
-              Sandbox rules
-            </h2>
-            <ol className="mt-3 space-y-2">
+          <details className="group rounded-2xl border bg-card shadow-card">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+              <PortfolioIcon name="rules" className="size-14" />
+              <span className="min-w-0 flex-1"><span className="flex items-center gap-2 font-display text-lg font-extrabold"><BookOpenCheck className="size-5 text-primary" />Sandbox rules</span><span className="mt-0.5 block text-xs text-muted-foreground">Virtual money, closing prices and practice guardrails</span></span>
+              <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+            </summary>
+            <ol className="grid gap-2 border-t p-4">
               {RULES.map((rule, index) => (
-                <li key={rule} className="flex gap-2 text-xs leading-relaxed">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground">
-                    {index + 1}
-                  </span>
+                <li key={rule} className="flex items-center gap-2 rounded-lg bg-tone-emerald-soft/60 p-2 text-xs leading-relaxed">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground">{index + 1}</span>
                   {rule}
                 </li>
               ))}
             </ol>
-          </section>
+          </details>
         </div>
-      </div>
+        </div>
+      </section>
       {mode === "mine" ? (
-        <details className="rounded-2xl border bg-card p-5 shadow-card">
-          <summary className="cursor-pointer font-bold">
-            Thesis Journal & post-trade reflections
+        <details className="group rounded-2xl border bg-card p-5 shadow-card">
+          <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+            <PortfolioIcon name="activity" className="size-12" />
+            <span className="min-w-0 flex-1"><span className="block font-display text-lg font-extrabold">Thesis Journal & post-trade reflections</span><span className="mt-0.5 block text-xs font-normal text-muted-foreground">Review the reasoning behind your filled orders</span></span>
+            <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
           </summary>
           <div className="mt-5">
             <ThesisJournal />

@@ -29,6 +29,7 @@ import {
 } from "@/lib/portfolio";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
+import { PortfolioSectionHeader } from "./PortfolioSectionHeader";
 
 export function PortfolioOrderTicket({
   feed,
@@ -113,16 +114,13 @@ export function PortfolioOrderTicket({
       className="surface-data scroll-mt-4 rounded-2xl border p-4 shadow-card sm:p-6"
       aria-labelledby="order-ticket-title"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="order-ticket-title" className="text-xl font-bold">
-            Order ticket
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Practise the decision process with virtual money.
-          </p>
-        </div>
-        <Button
+      <PortfolioSectionHeader
+        icon="order"
+        id="order-ticket-title"
+        eyebrow="Practice · no real money"
+        title="Order ticket"
+        description="Practise the decision process with virtual money and a clear thesis."
+        aside={<Button
           variant="outline"
           size="sm"
           disabled={!ready}
@@ -133,8 +131,8 @@ export function PortfolioOrderTicket({
         >
           <FastForward />
           Advance to next close
-        </Button>
-      </div>
+        </Button>}
+      />
       <p className="mt-3 rounded-lg bg-tone-sky-soft p-3 text-xs leading-relaxed text-tone-sky">
         Orders fill straight away at the latest closing price shown below, so your portfolio updates
         at once. Advance to next close only moves the sample market forward one session.
