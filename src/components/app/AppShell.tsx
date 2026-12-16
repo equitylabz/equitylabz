@@ -155,12 +155,9 @@ function AppShellContent({ children }: { children: ReactNode }) {
       <ComplianceBar view={view} onViewChange={setView} />
       <header className={`relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] ${showTicker ? "" : "lg:hidden"}`}>
         <Link to="/dashboard" className="flex min-w-0 items-center gap-2">
-          <BrandMark size={88} />
-          <span className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-            Equity<span className="text-brand-labz">labz</span>
-          </span>
+          <BrandMark size={128} />
         </Link>
-        {showTicker ? <MarketTicker className="hidden md:flex" /> : null}
+        {showTicker ? <MarketTicker className="hidden w-full md:flex" /> : null}
         <div className={showTicker ? "hidden sm:block md:hidden" : "hidden sm:block"} />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
