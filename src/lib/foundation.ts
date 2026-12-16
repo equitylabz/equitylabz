@@ -1,4 +1,4 @@
-import { coreValue, totalValue, type DemoState, type Order } from "./demo-engine";
+import { coreValue, fillDay, totalValue, type DemoState, type Order } from "./demo-engine";
 import { quote } from "./demo-market";
 
 export const THESIS_STARTERS = [
@@ -57,7 +57,7 @@ export function equityHistory(state: DemoState) {
   const holdings: Record<string, number> = {};
   const fills = state.orders.filter((o) => o.status === "filled" && o.fillPrice !== undefined);
   return Array.from({ length: state.day + 1 }, (_, day) => {
-    for (const o of fills.filter((o) => o.placedDay + 1 === day)) {
+    for (const o of fills.filter((o) => fillDay(o) === day)) {
       const direction = o.side === "buy" ? 1 : -1;
       cash = Number((cash - direction * o.quantity * (o.fillPrice ?? 0)).toFixed(2));
       holdings[o.code] = (holdings[o.code] ?? 0) + direction * o.quantity;

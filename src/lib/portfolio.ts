@@ -1,5 +1,5 @@
 import { INSTRUMENTS, money, quote } from "./demo-market";
-import { orderError, type DemoState, type Order } from "./demo-engine";
+import { fillDay, orderError, type DemoState, type Order } from "./demo-engine";
 import { sampleIndex } from "./market-feed";
 import { isCoreEtf } from "./watchlist-data";
 
@@ -215,7 +215,7 @@ export function portfolioHistory(
       if (
         order.status !== "filled" ||
         order.fillPrice === undefined ||
-        order.placedDay + 1 > historicalDay
+        fillDay(order) > historicalDay
       )
         continue;
       const direction = order.side === "buy" ? 1 : -1;
@@ -362,7 +362,7 @@ export function readinessMessage(
   if (!draft.quadrant) missing.push("pick the Radar quadrant you observed");
   if (missing.length) return `Not ready yet — ${missing.join("; ")}.`;
   const error = orderError(state, draft, price, equity);
-  return error ? `Not ready yet — ${error}` : "Ready to queue for the next simulated close.";
+  return error ? `Not ready yet — ${error}` : "Ready to place at the latest closing price.";
 }
 
 export { money };

@@ -15,7 +15,7 @@ import {
   QUADRANTS,
   quote,
 } from "@/lib/demo-market";
-import { advanceClose, orderError, type Order } from "@/lib/demo-engine";
+import { advanceClose, fillNow, orderError, type Order } from "@/lib/demo-engine";
 import { captureRadar, EVIDENCE } from "@/lib/demo-radar";
 import { THESIS_STARTERS, appendThesis, thesisPhrase } from "@/lib/foundation";
 import {
@@ -97,13 +97,15 @@ export function PortfolioOrderTicket({
       placedDay: state.day,
       ...(observation ? { radar: observation } : {}),
     };
-    setState((old) => ({ ...old, orders: [...old.orders, order] }));
+    setState((old) => fillNow(old, order, currentPrice, metrics.value));
     setFormError(null);
     setThesis("");
     setQuadrant("");
     setEvidence([]);
     onQueued();
-    toast.success("Order queued for the next simulated close");
+    toast.success(
+      `${side === "buy" ? "Bought" : "Sold"} ${quantityNumber} ${code} at ${money(currentPrice)}`,
+    );
   }
   return (
     <section
@@ -134,8 +136,8 @@ export function PortfolioOrderTicket({
         </Button>
       </div>
       <p className="mt-3 rounded-lg bg-tone-sky-soft p-3 text-xs leading-relaxed text-tone-sky">
-        Orders queue now. Advance to next close uses a fictional next-session fill, not Friday's
-        displayed price or an automatic Monday market fill. Queued orders are checked again before filling.
+        Orders fill straight away at the latest closing price shown below, so your portfolio updates
+        at once. Advance to next close only moves the sample market forward one session.
       </p>
       <form onSubmit={submit} className="mt-5 space-y-5">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -233,7 +235,7 @@ export function PortfolioOrderTicket({
             <li>
               {capBreach
                 ? `This buy is blocked. Reduce shares so ${code} stays at or below 20% of portfolio value (about $2,000 at the $10,000 starting value).`
-                : "Price, cash, quantity and concentration are checked again at the next close."}
+                : "Price, cash, quantity and concentration are checked when you place the order."}
             </li>
           </ul>
         </div>
@@ -354,7 +356,7 @@ export function PortfolioOrderTicket({
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
           <Button type="submit" disabled={!canQueue}>
             <Plus />
-            Queue order
+            Place order
           </Button>
           <p
             role="status"

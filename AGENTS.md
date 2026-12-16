@@ -35,7 +35,7 @@ use the editor.
 - Signed-in sections live under src/routes/_authenticated/ and share AppShell; menu items come from src/lib/nav.ts. Why: one source for the main menu.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
 - Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
-- Market data is end-of-day; queued orders fill at the next close, by the student's button or the nightly schedule. Why: no time pressure.
+- Market data is end-of-day; orders fill at once at the latest close via fillNow, never left pending. Why: students see the holding immediately, no time pressure.
 - Signed-in classroom state lives in a user-keyed DemoProvider synced to classroom_workspaces (newest wins) inside AppShell; /demo uses a non-persisted guest provider and DemoLink; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
 - Demo quote generation and trading rules are pure functions separate from lesson content and views. Why: next-close fills, guardrails and once-only quiz rewards can be tested independently.
 - Sample Radar history, sector aggregation and activity ranking live in pure demo-radar functions; order records carry decision snapshots and device-local reflections, with only the selected code passed to the current-session ticket. Why: keeps analysis reproducible, preserves trade reasoning and prevents replay prices becoming order context.

@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useDemo } from "./DemoProvider";
 import { money, quadrant, QUADRANTS, quote as sampleQuote } from "@/lib/demo-market";
-import { orderError, type Order } from "@/lib/demo-engine";
+import { fillNow, orderError, type Order } from "@/lib/demo-engine";
 import { watchlistAmountError, type WatchlistItem } from "@/lib/watchlist-data";
 import type { WatchlistFeedItem } from "@/lib/watchlist-feed";
 
@@ -111,8 +111,8 @@ function OrderForm({
       status: "pending",
       placedDay: state.day,
     };
-    setState((old) => ({ ...old, orders: [...old.orders, order] }));
-    toast.success(`${item.code} practice order queued for the next close`);
+    setState((old) => fillNow(old, order, quote.price, equity));
+    toast.success(`${item.code} added to your portfolio at ${money(quote.price)}`);
     close();
   }
   return (
@@ -120,7 +120,7 @@ function OrderForm({
       <DialogHeader>
         <DialogTitle>Practise with {item.code}</DialogTitle>
         <DialogDescription>
-          {item.name} · {money(quote.price)} per unit. Nothing is added until you queue the order.
+          {item.name} · {money(quote.price)} per unit. Nothing is added until you place the order.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
@@ -193,15 +193,15 @@ function OrderForm({
           </p>
         ) : null}
         <p className="text-xs leading-relaxed text-muted-foreground">
-          End-of-day simulation only. The order queues now; Advance to next close fills at a
-          fictional next-session price, not the displayed market close. No real money is used.
+          End-of-day simulation only. The order fills straight away at the latest closing price
+          shown above. No real money is used.
         </p>
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" onClick={close}>
             Keep investigating
           </Button>
           <Button type="submit" disabled={!ready || Boolean(ruleError)}>
-            Queue practice order
+            Place practice order
           </Button>
         </div>
       </form>

@@ -143,7 +143,7 @@ export const module01: LessonDeck = {
     {
       title: "Inside Equitylabz · your sandbox controls",
       points: [
-        "The core target is gentle guidance. Orders remain virtual, require reasoning and fill at the next simulated close.",
+        "The core target is gentle guidance. Orders remain virtual, require reasoning and fill at the latest closing price.",
       ],
       layout: "guide",
       tiles: [
@@ -203,7 +203,7 @@ export const module01: LessonDeck = {
         steps: [
           "Select 1M in ASX Radar; inspect VAS or A200 if supplied.",
           "Open Portfolio and plan at least $4,000 of an eligible core ETF.",
-          "Write a thesis, queue a practice order, then review after the next simulated close.",
+          "Write a thesis, place a practice order, then review after the next simulated close.",
         ],
       },
     },

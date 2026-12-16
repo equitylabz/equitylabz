@@ -86,7 +86,7 @@ export const LESSON_DECKS: Record<number, LessonDeck> = Object.fromEntries(
         title: "Inside Equitylabz",
         points: [
           module.mission,
-          "Virtual orders require a thesis and use the next simulated close.",
+          "Virtual orders require a thesis and fill at the latest closing price.",
         ],
       },
       {

@@ -304,7 +304,7 @@ export function RadarInformation(props: Props) {
                 {preview.cashMet
                   ? "Enough virtual cash for the hypothetical position."
                   : "Not enough virtual cash for this hypothetical position."}{" "}
-                No order is placed; whole-unit pricing and queued orders are checked in the ticket.
+                No order is placed; whole-unit pricing and the guardrails are checked in the ticket.
               </p>
             </>
           ) : (

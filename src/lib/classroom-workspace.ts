@@ -35,6 +35,7 @@ export const savedSchema = z.object({
       placedDay: z.number().int(),
       status: z.enum(["pending", "filled", "rejected", "cancelled"]),
       fillPrice: z.number().optional(),
+      filledDay: z.number().int().optional(),
       reason: z.string().optional(),
       review: z.string().max(1000).optional(),
       radar: z
@@ -65,9 +66,10 @@ export function parseWorkspace(
     state: {
       ...savedDemo,
       ...(lastCloseDate ? { lastCloseDate } : {}),
-      orders: parsed.data.orders.map(({ fillPrice, reason, radar, review, ...order }) => ({
+      orders: parsed.data.orders.map(({ fillPrice, filledDay, reason, radar, review, ...order }) => ({
         ...order,
         ...(fillPrice === undefined ? {} : { fillPrice }),
+        ...(filledDay === undefined ? {} : { filledDay }),
         ...(reason === undefined ? {} : { reason }),
         ...(radar === undefined ? {} : { radar }),
         ...(review === undefined ? {} : { review }),

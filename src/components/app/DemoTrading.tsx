@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useDemo } from "./DemoProvider";
 import { PageHeader } from "./Page";
 import { INSTRUMENTS, money, quadrant, quote, QUADRANTS, sessionLabel } from "@/lib/demo-market";
-import { advanceClose, coreValue, orderError, totalValue, type Order } from "@/lib/demo-engine";
+import { advanceClose, coreValue, fillNow, orderError, totalValue, type Order } from "@/lib/demo-engine";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,17 +68,17 @@ export function PortfolioDemo() {
       placedDay: state.day,
       ...(observation ? { radar: observation } : {}),
     };
-    setState((old) => ({ ...old, orders: [...old.orders, order] }));
+    setState((old) => fillNow(old, order, quote(order.code, old.day)?.price));
     setFormError(null);
     setThesis("");
-    toast.success("Demo order queued for the next closing session");
+    toast.success("Demo order filled at the latest sample close");
   }
   const holdings = Object.entries(state.holdings).filter(([, qty]) => qty > 0);
   return (
     <div className="space-y-6">
       <PageHeader
         title="Practice portfolio"
-        intro="Virtual money only · Orders queue now and fill at the next simulated close"
+        intro="Virtual money only · Orders fill straight away at the latest sample close"
       />
       <MorningPulse />
       <PortfolioInsights />
@@ -129,9 +129,8 @@ export function PortfolioDemo() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Next sample session: {sessionLabel(state.day + 1)}. Queued orders are checked again at
-            the new price; insufficient cash or a cap breach rejects the order. No real market
-            connection.
+            Next sample session: {sessionLabel(state.day + 1)}. Advancing moves the sample
+            market forward; orders already filled keep their price. No real market connection.
           </p>
           <section className="border-y py-5">
             <h2 className="text-xl font-bold">Holdings</h2>
@@ -162,8 +161,8 @@ export function PortfolioDemo() {
               </div>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">
-                Your $10,000 is currently in virtual cash. Queue an order below, then advance to the
-                next close.
+                Your $10,000 is currently in virtual cash. Place an order below to add
+                your first holding.
               </p>
             )}
           </section>
@@ -220,8 +219,8 @@ export function PortfolioDemo() {
               </div>
               <p className="text-sm text-muted-foreground">
                 Latest sample close {money(instrument?.price ?? 0)} · Estimated order{" "}
-                {money(Number(quantity) * (instrument?.price ?? 0))} · Excludes brokerage. Actual
-                demo fill uses the next closing price.
+                {money(Number(quantity) * (instrument?.price ?? 0))} · Excludes brokerage. The demo
+                order fills at this price.
               </p>
               <p
                 className={`inline-flex rounded-md border px-3 py-2 text-xs font-bold ${cap.warning ? "border-destructive text-destructive" : "border-tone-teal/30 bg-tone-teal-soft text-tone-teal"}`}
@@ -363,7 +362,7 @@ export function PortfolioDemo() {
               ) : null}
               <Button type="submit" disabled={!ready}>
                 <Plus />
-                Queue demo order
+                Place demo order
               </Button>
             </form>
           </section>
@@ -384,7 +383,7 @@ export function PortfolioDemo() {
                     </div>
                     <p className="mt-2 text-sm">{o.thesis}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {o.quadrant} · Queued {sessionLabel(o.placedDay)}
+                      {o.quadrant} · Placed {sessionLabel(o.placedDay)}
                     </p>
                     {o.reason ? <p className="mt-2 text-sm text-destructive">{o.reason}</p> : null}
                     {o.status === "pending" ? (

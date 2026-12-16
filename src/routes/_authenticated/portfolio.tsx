@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/portfolio")({
   head: () =>
     pageHead(
       "Portfolio",
-      "Your $10,000 practice portfolio with Radar decision context, next-close orders, morning health checks and evidence-based reflections.",
+      "Your $10,000 practice portfolio with Radar decision context, latest-close orders, morning health checks and evidence-based reflections.",
     ),
   component: PortfolioDemo,
 });

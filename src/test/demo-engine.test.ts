@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   advanceClose,
+  fillDay,
+  fillNow,
+  fillPendingNow,
   coreValue,
   demoXp,
   initialDemo,
@@ -10,6 +13,8 @@ import {
   type Order,
 } from "@/lib/demo-engine";
 import { quadrant, quote, QUADRANTS } from "@/lib/demo-market";
+import { parseWorkspace } from "@/lib/classroom-workspace";
+import { initialEducation } from "@/lib/education-ecosystem";
 import { balancedScore } from "@/components/app/ClassroomViews";
 
 const order = (overrides: Partial<Order> = {}): Order => ({
@@ -144,5 +149,45 @@ describe("Classroom demo rules", () => {
   });
   it("weights leaderboard scores 50/30/20", () => {
     expect(balancedScore(80, 60, 100)).toBe(78);
+  });
+});
+
+describe("Immediate fills at the latest close", () => {
+  it("fills a new buy straight away at the supplied closing price without moving the day", () => {
+    const next = fillNow(initialDemo(), order({ quantity: 10 }), 100);
+    expect(next.day).toBe(0);
+    expect(next.orders[0]).toMatchObject({ status: "filled", fillPrice: 100, filledDay: 0 });
+    expect(next.holdings["VAS"]).toBe(10);
+    expect(next.cash).toBe(9000);
+  });
+  it("rejects instead of filling when the 20% company cap would be broken", () => {
+    const next = fillNow(initialDemo(), order({ code: "BHP", quantity: 50 }), 60);
+    expect(next.orders[0]?.status).toBe("rejected");
+    expect(next.cash).toBe(10000);
+    expect(next.holdings["BHP"]).toBeUndefined();
+  });
+  it("rejects when no closing price is available", () => {
+    const next = fillNow(initialDemo(), order(), undefined);
+    expect(next.orders[0]).toMatchObject({ status: "rejected" });
+    expect(next.cash).toBe(10000);
+  });
+  it("settles orders left in the old queue in order, rechecking cash after each", () => {
+    const state = {
+      ...initialDemo(),
+      cash: 300,
+      orders: [order({ id: "a", quantity: 10 }), order({ id: "b", quantity: 10 })],
+    };
+    const next = fillPendingNow(state, () => 20);
+    expect(next.orders.map((o) => o.status)).toEqual(["filled", "rejected"]);
+    expect(next.cash).toBe(100);
+    expect(next.holdings["VAS"]).toBe(10);
+    expect(fillPendingNow(next, () => 20)).toBe(next);
+  });
+  it("keeps the fill day through a saved workspace", () => {
+    const saved = fillNow({ ...initialDemo(), day: 3 }, order({ placedDay: 3, quantity: 1 }), 100);
+    const parsed = parseWorkspace({ ...saved, education: initialEducation() });
+    expect(parsed?.state.orders[0]?.filledDay).toBe(3);
+    expect(fillDay(parsed!.state.orders[0]!)).toBe(3);
+    expect(fillDay(order({ placedDay: 3 }))).toBe(4);
   });
 });

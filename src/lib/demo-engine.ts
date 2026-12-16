@@ -13,6 +13,8 @@ export type Order = {
   placedDay: number;
   status: "pending" | "filled" | "rejected" | "cancelled";
   fillPrice?: number;
+  // The simulated day an order filled on the spot. Older fills settled at placedDay + 1.
+  filledDay?: number;
   reason?: string;
   radar?: RadarSnapshot;
   review?: string;
@@ -116,6 +118,57 @@ export function orderError(
     return "This order exceeds the 20% single-company cap.";
   return null;
 }
+const NO_PRICE = "No closing price was available for this instrument.";
+
+/**
+ * Settle one order straight away at the latest closing price supplied.
+ *
+ * The simulated day does not move. The same cash, thesis, quadrant and 20%
+ * single-company checks apply; an order that fails them is recorded as rejected
+ * with its reason and leaves cash and holdings untouched.
+ */
+export function fillNow(
+  state: DemoState,
+  order: Order,
+  price: number | undefined,
+  equity?: number,
+): DemoState {
+  const valid = price !== undefined && Number.isFinite(price) && price > 0;
+  const error = valid ? orderError(state, order, price, equity) : NO_PRICE;
+  const settled: Order =
+    error || !valid
+      ? { ...order, status: "rejected", reason: error ?? NO_PRICE }
+      : { ...order, status: "filled", fillPrice: price, filledDay: state.day };
+  const orders = state.orders.some((item) => item.id === order.id)
+    ? state.orders.map((item) => (item.id === order.id ? settled : item))
+    : [...state.orders, settled];
+  if (settled.status !== "filled" || !valid) return { ...state, orders };
+  const direction = order.side === "buy" ? 1 : -1;
+  return {
+    ...state,
+    cash: Number((state.cash - direction * order.quantity * price).toFixed(2)),
+    holdings: {
+      ...state.holdings,
+      [order.code]: (state.holdings[order.code] ?? 0) + direction * order.quantity,
+    },
+    orders,
+  };
+}
+
+/** Settle every order still waiting from the old queue, oldest first, rechecking after each. */
+export function fillPendingNow(
+  state: DemoState,
+  priceOf: (code: string) => number | undefined,
+  equityOf?: (state: DemoState) => number,
+): DemoState {
+  return state.orders
+    .filter((order) => order.status === "pending")
+    .reduce((next, order) => fillNow(next, order, priceOf(order.code), equityOf?.(next)), state);
+}
+
+/** The simulated day a filled order entered the portfolio. */
+export const fillDay = (order: Order) => order.filledDay ?? order.placedDay + 1;
+
 export function advanceClose(state: DemoState): DemoState {
   let result: DemoState = {
     ...state,

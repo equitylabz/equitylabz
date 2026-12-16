@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fillPendingNow } from "@/lib/demo-engine";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { closeDateKey } from "@/lib/portfolio-closes";
@@ -45,7 +46,7 @@ const RULES = [
   "$10,000 virtual cash to start",
   "No real money—ever",
   "No crypto, no leverage, no betting",
-  "End-of-day fills at the next close",
+  "Orders fill at the latest closing price",
   "20% single-company cap",
   "40%+ core ETF target (a gentle learning reminder)",
   "Thesis before trading—no thesis, no trade",
@@ -87,7 +88,7 @@ function EmptyGuide() {
     [
       "4",
       "Place the order",
-      "Choose the Radar quadrant yourself and queue the practice order. It fills at the next simulated close.",
+      "Choose the Radar quadrant yourself and place the practice order. It fills straight away at the latest closing price.",
     ],
   ];
   return (
@@ -466,6 +467,19 @@ export function PortfolioDemo() {
   const source: FeedSource =
     mode === "sample" && market.source === "sample" ? "sample" : market.source;
   const metrics = portfolioMetrics(displayState, feed);
+  // Orders left waiting by the old queue settle at the latest close once prices have arrived.
+  const hasPending = state.orders.some((order) => order.status === "pending");
+  useEffect(() => {
+    if (!ready || !hasPending || market.loading) return;
+    const latest = completePortfolioFeed(market.data, state.day);
+    setState((old) =>
+      fillPendingNow(
+        old,
+        (code) => latest.quotes[code]?.price,
+        (next) => portfolioMetrics(next, latest).value,
+      ),
+    );
+  }, [ready, hasPending, market.loading, market.data, state.day, setState]);
   const currentDate = closeDateKey(feed.closeDate);
   const observedHistory = source !== "sample" && mode === "mine"
     ? [...(closes.data ?? []).filter(point => currentDate && point.close_date < currentDate)
@@ -619,7 +633,7 @@ export function PortfolioDemo() {
       ) : (
         <section className="rounded-2xl border border-dashed bg-card p-5 text-center">
           <p className="text-sm text-muted-foreground">
-            The guided sample is read-only. Switch to My portfolio to queue your own practice order.
+            The guided sample is read-only. Switch to My portfolio to place your own practice order.
           </p>
           <Button className="mt-3" onClick={() => setMode("mine")}>
             Start my $10,000 practice
@@ -643,6 +657,7 @@ export function PortfolioDemo() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {portfolioCloseLabel(order.placedDay)} · {order.quadrant}
+                        {order.fillPrice === undefined ? "" : ` · filled at ${money(order.fillPrice)}`}
                       </p>
                     </div>
                     <Badge variant={order.status === "rejected" ? "destructive" : "outline"}>
@@ -683,7 +698,7 @@ export function PortfolioDemo() {
             </ol>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">
-              No orders yet. Your queued, filled and rejected decisions will appear here with their
+              No orders yet. Your filled and rejected decisions will appear here with their
               reasoning.
             </p>
           )}

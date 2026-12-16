@@ -223,7 +223,7 @@ export const module02: LessonDeck = {
         steps: [
           "Read Core ETFs and the allocation chart in Portfolio.",
           "Plan towards ≥45% broad core; check company caps and available cash.",
-          "Queue a thesis-backed virtual adjustment and review the mix after its simulated fill.",
+          "Place a thesis-backed virtual adjustment and review the mix after its simulated fill.",
         ],
       },
     },

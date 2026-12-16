@@ -96,7 +96,7 @@ describe("Portfolio redesign calculations", () => {
       "Not ready yet — pick the Radar quadrant you observed.",
     );
     expect(readinessMessage(initialDemo(), validDraft)).toBe(
-      "Ready to queue for the next simulated close.",
+      "Ready to place at the latest closing price.",
     );
   });
   it("allows 34 BHP shares ($1,951.60) and blocks 35 ($2,009) at the $10,000 start", () => {

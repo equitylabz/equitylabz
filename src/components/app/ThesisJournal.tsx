@@ -110,7 +110,7 @@ export function ThesisJournal() {
             </table>
           </div>
         ) : (
-          <p className="mt-4 text-sm">Your first queued order will start your journal.</p>
+          <p className="mt-4 text-sm">Your first practice order will start your journal.</p>
         )}
       </section>
       <TradeReview />
