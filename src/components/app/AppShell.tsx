@@ -27,6 +27,7 @@ import { DemoProvider, useDemo } from "./DemoProvider";
 import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
 import { useXpSync } from "@/hooks/use-xp-sync";
 import { MarketTicker } from "./MarketTicker";
+import { IdentityBanner } from "./IdentityBanner";
 
 function ProfileHub() {
   const account = useAccount();
@@ -153,15 +154,11 @@ function AppShellContent({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <ComplianceBar view={view} onViewChange={setView} />
-      <header className={`relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card sm:grid-cols-[auto_minmax(0,1fr)_auto] ${showTicker ? "" : "lg:hidden"}`}>
-        <Link to="/dashboard" className="flex min-w-0 items-center gap-2">
-          <BrandMark size={128} />
-        </Link>
-        {showTicker ? <MarketTicker className="hidden w-full md:flex" /> : null}
-        <div className={showTicker ? "hidden sm:block md:hidden" : "hidden sm:block"} />
+      <header className={`relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-3xl border bg-card p-3 shadow-card sm:p-4 ${showTicker ? "" : "lg:hidden"}`}>
+        {showTicker ? <MarketTicker className="col-start-1 row-start-1 hidden h-12 w-full md:flex" /> : null}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" size="sm" className="col-start-2 row-start-1 shrink-0 sm:col-start-3">
+            <Button variant="outline" size="sm" className="col-start-2 row-start-1 h-10 shrink-0 rounded-xl px-4 md:h-12">
               <Menu className="size-4" /> Menu
             </Button>
           </SheetTrigger>
@@ -171,6 +168,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
             <NavList onNavigate={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
+        <div className="col-span-2 row-start-2 min-w-0"><IdentityBanner /></div>
       </header>
       <div className={`mx-auto flex max-w-6xl gap-6 px-4 pb-16 ${showTicker ? "pt-6" : "lg:pt-6"}`}>
         {showTicker ? (

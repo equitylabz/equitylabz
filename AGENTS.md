@@ -61,4 +61,5 @@ use the editor.
 - Watchlist news is optional in watchlist-feed; missing headlines render unavailable, not sample news. Why: valid EOD quotes must not depend on news coverage.
 - Feeds via authenticated RPC; guests see samples. Why: protect connector keys.
 - AppShell owns MarketTicker. Why: avoid duplicate logo/menu tickers.
+- AppShell renders IdentityBanner beneath its ticker/Menu row using shared BrandMark and CDN artwork; Crystal Glass tokens stay bright in both themes. Why: preserve the approved unified header across account pages.
 - Watchlist rows/tiles open RadarInformation; icons via watchlist-icons. Why: one inspection flow.

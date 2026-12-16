@@ -124,6 +124,16 @@
   --sidebar-border: oklch(1 0 0 / 72%);
   --sidebar-ring: oklch(0.508 0.118 165.6);
   --overlay: oklch(0.16 0.02 280 / 65%);
+  --identity-surface: oklch(1 0 0 / 96%);
+  --identity-lavender: oklch(0.955 0.024 295);
+  --identity-mint: oklch(0.965 0.04 165);
+  --identity-ink: oklch(0.24 0.045 275);
+  --identity-secondary: oklch(0.40 0.05 295);
+  --identity-emerald: oklch(0.53 0.12 165);
+  --identity-violet: oklch(0.61 0.22 295);
+  --identity-light: oklch(1 0 0 / 72%);
+  --identity-glow: oklch(0.72 0.13 295 / 20%);
+  --identity-shadow: oklch(0.30 0.08 290 / 15%);
 }
 
 .dark {
@@ -199,6 +209,68 @@
 @utility financial-figure {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Crystal Glass remains bright in both themes, as approved for the identity artwork. */
+.identity-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: 166px;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--identity-light);
+  background: linear-gradient(105deg, var(--identity-surface), var(--identity-lavender) 56%, var(--identity-mint));
+  box-shadow: inset 0 0 0 1px var(--identity-light), 0 10px 24px var(--identity-shadow);
+}
+.identity-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 76% 5%, var(--identity-glow), transparent 35%), linear-gradient(115deg, transparent 55%, var(--identity-light) 55.5%, transparent 56%);
+}
+.identity-banner-logo { position: relative; z-index: 3; flex-shrink: 0; margin-left: 20px; }
+.identity-banner-copy { position: relative; z-index: 3; min-width: 0; flex: 1; padding: 0 24px; margin-right: 250px; }
+.identity-banner-title { margin: 0; color: var(--identity-ink); font-size: 34px; line-height: 1.18; letter-spacing: -1.2px; font-weight: 800; }
+.identity-banner-title > span { color: var(--identity-emerald); }
+.identity-banner-subtitle { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; color: var(--identity-secondary); font-size: 26px; line-height: 1; font-weight: 700; letter-spacing: -.45px; }
+.identity-banner-for { position: relative; display: inline-block; padding: 0 3px 6px; font-family: "Caveat", cursive; font-size: 45px; line-height: .8; color: var(--identity-violet); transform: rotate(-10deg) translateY(-1px); }
+.identity-banner-for svg { position: absolute; inset: auto 0 0; width: 100%; height: 7px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.identity-banner-scene { position: absolute; inset: 0 0 0 auto; width: 290px; background: radial-gradient(ellipse at 50% 88%, var(--identity-shadow), transparent 28%), radial-gradient(circle at 55% 45%, var(--identity-light), transparent 60%); }
+.identity-banner-tower { position: absolute; right: 22px; bottom: -24px; height: 224px; width: auto; opacity: .7; filter: saturate(.85) drop-shadow(-10px 12px 11px var(--identity-shadow)); }
+.identity-banner-finance { position: absolute; right: 112px; bottom: -7px; width: 159px; height: 159px; object-fit: contain; filter: drop-shadow(0 11px 9px var(--identity-shadow)); }
+@media (max-width: 1100px) {
+  .identity-banner-copy { margin-right: 205px; padding: 0 16px; }
+  .identity-banner-title { font-size: 28px; }
+  .identity-banner-subtitle { font-size: 23px; }
+  .identity-banner-scene { width: 230px; }
+  .identity-banner-finance { right: 86px; width: 140px; height: 140px; }
+}
+@media (max-width: 767px) {
+  .identity-banner { height: 150px; }
+  .identity-banner-logo { margin-left: 12px; }
+  .identity-banner-logo img { width: 100px; height: 100px; }
+  .identity-banner-copy { padding: 0 14px; margin-right: 105px; }
+  .identity-banner-title { font-size: 23px; letter-spacing: -.7px; }
+  .identity-banner-subtitle { font-size: 19px; gap: 7px; }
+  .identity-banner-for { font-size: 34px; }
+  .identity-banner-scene { width: 120px; }
+  .identity-banner-tower { right: 8px; height: 175px; bottom: -15px; opacity: .6; }
+  .identity-banner-finance { right: 42px; width: 86px; height: 86px; bottom: 0; }
+}
+@media (max-width: 520px) {
+  .identity-banner { height: 175px; align-items: flex-start; }
+  .identity-banner-logo { margin-top: 14px; margin-left: 8px; }
+  .identity-banner-logo img { width: 82px; height: 82px; }
+  .identity-banner-copy { margin: 22px 0 0; padding: 0 10px; }
+  .identity-banner-title { font-size: 20px; }
+  .identity-banner-subtitle { font-size: 17px; gap: 6px; margin-top: 8px; }
+  .identity-banner-for { font-size: 30px; }
+  .identity-banner-scene { top: auto; height: 46px; width: 140px; }
+  .identity-banner-tower { height: 104px; bottom: -40px; right: 8px; }
+  .identity-banner-finance { height: 62px; width: 62px; right: 56px; bottom: -9px; }
 }
 
 @utility bg-gradient-primary {
