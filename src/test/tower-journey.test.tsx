@@ -38,12 +38,12 @@ const base = (over: Partial<TowerEvidence> = {}): TowerEvidence => ({
 
 const picks = { watchlist: ["CBA", "WOW", "BHP"], watchlistReasons: 3 };
 const tellerEvidence = base({ ...picks, xp: 30 });
-const analystEvidence = base({ ...picks, xp: 650, awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4"], ordersWithThesis: 1 });
-const investorEvidence = base({ ...analystEvidence, xp: 1000, awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4", "lesson:5", "lesson:6"], comparisons: 1 });
+const analystEvidence = base({ ...picks, xp: 650, awardKeys: ["lesson:1", "lesson:2", "lesson:6", "lesson:5"], ordersWithThesis: 1 });
+const investorEvidence = base({ ...analystEvidence, xp: 1000, awardKeys: ["lesson:1", "lesson:2", "lesson:6", "lesson:5", "lesson:3", "lesson:7"], comparisons: 1 });
 
 const cases: { floor: FloorId; evidence: TowerEvidence; action: string }[] = [
   { floor: 1, evidence: base(), action: "Pick a company you know" },
-  { floor: 2, evidence: tellerEvidence, action: "Finish Modules 1 and 2 and pass their quizzes" },
+  { floor: 2, evidence: tellerEvidence, action: "Finish Module 1 and pass its quiz" },
   { floor: 4, evidence: analystEvidence, action: "Compare 2 companies on your Watchlist" },
   { floor: 5, evidence: investorEvidence, action: "Hold 4 or more investments" },
 ];

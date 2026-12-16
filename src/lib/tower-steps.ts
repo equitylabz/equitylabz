@@ -1,5 +1,5 @@
 import type { FloorId, TowerEvidence, HoldingEvidence } from "./equity-tower";
-import { GATES } from "./equity-tower";
+import { GATES, moduleAt, modulePassed } from "./equity-tower";
 import type { DemoState } from "./demo-engine";
 import { INSTRUMENTS, quote } from "./demo-market";
 import { isCoreEtf } from "./watchlist-data";
@@ -16,28 +16,28 @@ export function watchlistReasonOk(reason: string) {
 
 /** Plain-English action for each gate: verb + outcome, time estimate, XP it can earn and where it happens. */
 export const GATE_STEPS: Record<string, TowerStep> = {
+  ...Object.fromEntries(
+    Array.from({ length: 10 }, (_, i) => i + 1).map((position): [string, TowerStep] => [
+      `module-${position}`,
+      { title: `Finish Module ${position} and pass its quiz`, minutes: 20, xp: 175, to: "/equityed", module: moduleAt(position)?.n ?? position },
+    ]),
+  ),
   "watch-3": { title: "Add 3 companies you know to your Watchlist", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
-  "modules-1-2": { title: "Finish Modules 1 and 2 and pass their quizzes", minutes: 30, xp: 200, to: "/equityed", module: 1 },
   "watch-reasons": { title: "Give a reason for each of your 3 picks", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
   "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: 25, to: "/equityed", module: 3 },
   "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
-  "modules-3-4": { title: "Finish Modules 3 and 4", minutes: 30, xp: 200, to: "/equityed", module: 3 },
   compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/dashboard", target: "compare" },
-  "modules-5-6": { title: "Finish Modules 5 and 6", minutes: 30, xp: 200, to: "/equityed", module: 5 },
   "hold-4": { title: "Hold 4 or more investments", minutes: 10, xp: 0, to: "/portfolio" },
   "core-40": { title: "Build your core ETF to 40%", minutes: 10, xp: 0, to: "/portfolio" },
   "cap-20": { title: "Keep every company at 20% or less", minutes: 5, xp: 0, to: "/portfolio" },
-  "modules-7-8": { title: "Finish Modules 7 and 8", minutes: 30, xp: 200, to: "/equityed", module: 7 },
   "weekly-reviews": { title: "Do 2 weekly reviews with a thesis update", minutes: 10, xp: 50, to: "/dashboard", target: "review" },
   "explain-move": { title: "Explain one price move in your own words", minutes: 5, xp: 25, to: "/dashboard", target: "explain" },
-  "modules-9-10": { title: "Finish Modules 9 and 10", minutes: 30, xp: 200, to: "/equityed", module: 9 },
   sustained: { title: "Keep a balanced portfolio for 10 closes", minutes: 5, xp: 250, to: "/portfolio" },
   "balanced-mastery": { title: "Submit your portfolio defense", minutes: 20, xp: 150, to: "/portfolio" },
 };
 
 export type GateRow = { key: string; label: string; done: boolean; progress: string; step: TowerStep };
 
-const lessonCount = (e: TowerEvidence, modules: number[]) => modules.filter((n) => e.awardKeys.includes(`lesson:${n}`)).length;
 const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.core).reduce((sum, h) => sum + h.percent, 0);
 const largestCompany = (e: TowerEvidence) => Math.max(0, ...e.holdings.filter((h) => !h.etf).map((h) => h.percent));
 
@@ -48,22 +48,23 @@ export function gateProgress(key: string, e: TowerEvidence): string {
   const thesis = e.awardKeys.some((k) => /^activity:v2:\d+:thesis$/.test(k)) || e.ordersWithThesis >= 1;
   const largest = largestCompany(e);
   const core = corePercent(e);
+  const modulePosition = /^module-(\d+)$/.exec(key)?.[1];
+  if (modulePosition) {
+    const position = Number(modulePosition);
+    const title = moduleAt(position)?.title ?? `Module ${position}`;
+    return modulePassed(e, position) ? `${title} · completed, quiz passed` : `${title} · quiz not passed yet`;
+  }
   switch (key) {
     case "watch-3": return `${Math.min(3, Math.max(e.watchlist.length, e.watchlistReasons))} of 3 companies added`;
-    case "modules-1-2": return `${lessonCount(e, [1, 2])} of 2 module quizzes passed`;
     case "watch-reasons": return `${Math.min(3, e.watchlistReasons)} of 3 companies with reasons`;
     case "thesis-sentence": return `${thesis ? 1 : 0} of 1 thesis sentence saved`;
     case "first-order": return `${Math.min(1, e.ordersWithThesis)} of 1 order with a thesis`;
-    case "modules-3-4": return `${lessonCount(e, [3, 4])} of 2 module quizzes passed`;
     case "compare": return `${Math.min(1, e.comparisons)} of 1 comparison saved`;
-    case "modules-5-6": return `${lessonCount(e, [5, 6])} of 2 module quizzes passed`;
     case "hold-4": return `${e.holdings.length} of 4 investments`;
     case "core-40": return `${core.toFixed(1)}% core ETF · 40% needed`;
     case "cap-20": return e.holdings.length ? `Largest company ${largest.toFixed(1)}% · limit 20%` : "No holdings yet · limit 20%";
-    case "modules-7-8": return `${lessonCount(e, [7, 8])} of 2 module quizzes passed`;
     case "weekly-reviews": return `${Math.min(2, e.weeklyReviews)} of 2 weekly reviews`;
     case "explain-move": return `${Math.min(1, e.priceMoveExplanations)} of 1 explanation saved`;
-    case "modules-9-10": return `${lessonCount(e, [9, 10])} of 2 module quizzes passed`;
     case "sustained": return `${Math.min(10, e.balancedCloses)} of 10 balanced closes · ${core.toFixed(1)}% core ETF`;
     case "balanced-mastery": return e.defenseSubmitted ? "Portfolio defense submitted" : "No portfolio defense submitted yet";
     default: return "Saved evidence required";

@@ -2,6 +2,8 @@
  * Equity Tower: seven floors. Promotion needs the XP threshold AND every gate on the floor.
  * Pure logic — callers build TowerEvidence from account-saved records only.
  */
+import { MODULES } from "./modules";
+
 export type FloorId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type Floor = { id: FloorId; name: string; minXp: number; nickname?: string };
 
@@ -51,7 +53,15 @@ export type TowerEvidence = {
 
 export type Gate = { key: string; label: string; met: (e: TowerEvidence) => boolean };
 
-const lesson = (e: TowerEvidence, n: number) => e.awardKeys.includes(`lesson:${n}`);
+/** Module gates use the course number students see; the award key keeps the permanent module identity. */
+export const moduleAt = (position: number) => MODULES.find((m) => m.position === position);
+export const modulePassed = (e: TowerEvidence, position: number) => e.awardKeys.includes(`lesson:${moduleAt(position)?.n ?? position}`);
+/** One task per module, so each is ticked off on its own. */
+const moduleGate = (position: number): Gate => ({
+  key: `module-${position}`,
+  label: `Finish Module ${position} and pass its quiz`,
+  met: (e) => modulePassed(e, position),
+});
 const guidedThesis = (e: TowerEvidence) => e.awardKeys.some((k) => /^activity:v2:\d+:thesis$/.test(k));
 const maxCompany = (e: TowerEvidence) => Math.max(0, ...e.holdings.filter((h) => !h.etf).map((h) => h.percent));
 const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.core).reduce((s, h) => s + h.percent, 0);
@@ -63,28 +73,33 @@ export const GATES: Record<FloorId, Gate[]> = {
   1: [],
   2: [{ key: "watch-3", label: "Add 3 companies you know to your Watchlist", met: (e) => e.watchlist.length >= 3 || e.watchlistReasons >= 3 }],
   3: [
-    { key: "modules-1-2", label: "Finish Modules 1 and 2 and pass their quizzes", met: (e) => lesson(e, 1) && lesson(e, 2) },
+    moduleGate(1),
+    moduleGate(2),
     { key: "watch-reasons", label: "Give a reason for each of your 3 picks", met: (e) => e.watchlistReasons >= 3 },
   ],
   4: [
     { key: "thesis-sentence", label: "Write a thesis sentence", met: (e) => guidedThesis(e) || e.ordersWithThesis >= 1 },
     { key: "first-order", label: "Place your first practice order with a thesis", met: (e) => e.ordersWithThesis >= 1 },
-    { key: "modules-3-4", label: "Finish Modules 3 and 4", met: (e) => lesson(e, 3) && lesson(e, 4) },
+    moduleGate(3),
+    moduleGate(4),
   ],
   5: [
     { key: "compare", label: "Compare 2 Watchlist companies", met: (e) => e.comparisons >= 1 },
-    { key: "modules-5-6", label: "Finish Modules 5 and 6", met: (e) => lesson(e, 5) && lesson(e, 6) },
+    moduleGate(5),
+    moduleGate(6),
   ],
   6: [
     { key: "hold-4", label: "Hold 4 or more investments", met: (e) => e.holdings.length >= 4 },
     { key: "core-40", label: "Build your core ETF to 40% or more", met: (e) => corePercent(e) >= 40 },
     { key: "cap-20", label: "Keep every company at 20% or less", met: capOk },
-    { key: "modules-7-8", label: "Finish Modules 7 and 8", met: (e) => lesson(e, 7) && lesson(e, 8) },
+    moduleGate(7),
+    moduleGate(8),
   ],
   7: [
     { key: "weekly-reviews", label: "Do 2 weekly reviews with a thesis update", met: (e) => e.weeklyReviews >= 2 },
     { key: "explain-move", label: "Explain one price move", met: (e) => e.priceMoveExplanations >= 1 },
-    { key: "modules-9-10", label: "Finish Modules 9 and 10", met: (e) => lesson(e, 9) && lesson(e, 10) },
+    moduleGate(9),
+    moduleGate(10),
     { key: "sustained", label: "Keep a balanced portfolio for 10 closes", met: (e) => capOk(e) && corePercent(e) >= 40 && e.balancedCloses >= 10 },
     { key: "balanced-mastery", label: "Submit your portfolio defense", met: (e) => e.defenseSubmitted },
   ],

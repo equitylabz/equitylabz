@@ -16,6 +16,29 @@ import { ModuleKit } from "./ModuleKit";
 import { pathwayProgress } from "@/lib/education-ecosystem";
 import { JcuCredentialModal } from "./JcuCredentialModal";
 import { CurriculumIcon } from "./CurriculumIcon";
+import { CheckCircle2 } from "lucide-react";
+import { moduleCompleted, moduleTasks } from "@/lib/module-progress";
+
+/** Completed badge, or how many of the module's tasks are done. */
+function ModuleStatus({ n }: { n: number }) {
+  const { state } = useDemo();
+  const tasks = moduleTasks(state, n);
+  const done = tasks.filter((t) => t.done).length;
+  if (moduleCompleted(state, n))
+    return (
+      <span className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <span className="inline-flex items-center gap-1 rounded-full bg-tone-emerald-soft px-2.5 py-1 font-bold text-tone-emerald">
+          <CheckCircle2 className="size-4" aria-hidden /> Completed
+        </span>
+        <span className="text-muted-foreground">Quiz passed · {done} of {tasks.length} tasks done{done < tasks.length ? " · the rest are optional extra XP" : " · nothing left to do"}</span>
+      </span>
+    );
+  return (
+    <span className="mt-2 block text-xs font-semibold text-primary">
+      {done ? `In progress · ${done} of ${tasks.length} tasks done · continue` : `${tasks.length} tasks · start`}
+    </span>
+  );
+}
 
 export function LessonPreview({ module }: { module: Module }) {
   return (
@@ -65,7 +88,6 @@ export function CertificateBanner() {
   );
 }
 export function ModuleList({ initialOpen }: { initialOpen?: number }) {
-  const { state } = useDemo();
   return (
     <div className="space-y-7">
       <p className="text-xs text-muted-foreground">
@@ -103,13 +125,7 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                             QCAA Senior Business · draft mapping
                           </span>
                         </span>
-                        <span className="mt-2 block text-xs text-primary">
-                          {(state.scores[String(m.n)] ?? 0) >= 2
-                            ? "Passed · revisit deck"
-                            : m.phase < 2
-                              ? `Complete Phase ${m.phase + 1} deck · start`
-                              : "15-slide expansion draft · start"}
-                        </span>
+                        <ModuleStatus n={m.n} />
                       </span>
                       <ArrowRight className="shrink-0" />
                     </Button>

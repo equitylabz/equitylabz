@@ -10,23 +10,23 @@ export const FLOOR_GUIDE: Record<FloorId, FloorGuide> = {
   },
   2: {
     proved: "You added three companies you know to your Watchlist.",
-    now: "Finish Modules 1 and 2 with their quizzes, and give a reason for each pick.",
+    now: "Finish Module 1, then Module 2, each with its quiz, and give a reason for each pick.",
   },
   3: {
     proved: "You passed Modules 1 and 2 and gave a reason for each pick.",
-    now: "Write a thesis sentence, place your first practice order, and finish Modules 3 and 4.",
+    now: "Write a thesis sentence, place your first practice order, and finish Module 3, then Module 4.",
   },
   4: {
     proved: "You wrote a thesis, placed your first practice order and passed Modules 3 and 4.",
-    now: "ASX Radar is open. Compare two companies, explore the sector tiles, and finish Modules 5 and 6.",
+    now: "ASX Radar is open. Compare two companies, explore the sector tiles, and finish Module 5, then Module 6.",
   },
   5: {
     proved: "You compared two companies and passed Modules 5 and 6.",
-    now: "Hold four or more investments, build your core ETF to 40%, keep every company at 20% or less, and finish Modules 7 and 8.",
+    now: "Hold four or more investments, build your core ETF to 40%, keep every company at 20% or less, and finish Module 7, then Module 8.",
   },
   6: {
     proved: "You built a balanced portfolio and passed Modules 7 and 8.",
-    now: "Review your portfolio each week, explain a price move, finish Modules 9 and 10, stay balanced for 10 closes, and defend your portfolio.",
+    now: "Review your portfolio each week, explain a price move, finish Module 9, then Module 10, stay balanced for 10 closes, and defend your portfolio.",
   },
   7: {
     proved: "You finished all ten modules, stayed balanced and defended your portfolio.",

@@ -17,7 +17,7 @@ describe("tower next step", () => {
     const s = towerStatus(e);
     expect(s.floor.name).toBe("Teller");
     const firstNeeded = gateRows(s.next!.id, e).find((r) => !r.done)!;
-    expect(firstNeeded.key).toBe("modules-1-2");
+    expect(firstNeeded.key).toBe("module-1");
     expect(nextStep(s.next!.id, e, s.xpToNext)?.title).toBe(firstNeeded.step.title);
   });
   it("picks added without reasons are asked for reasons to earn the Teller XP", () => {
@@ -41,7 +41,10 @@ describe("tower next step", () => {
     const e = buildEvidence({ ...base, watchlistReasons: 1, awardKeys: ["lesson:3"] }, { ...initialDemo(), watchlist: ["CBA"] });
     expect(gateRows(2, e).find((r) => r.key === "watch-3")?.progress).toBe("1 of 3 companies added");
     expect(gateRows(3, e).find((r) => r.key === "watch-reasons")?.progress).toBe("1 of 3 companies with reasons");
-    expect(gateRows(4, e).find((r) => r.key === "modules-3-4")?.progress).toBe("1 of 2 module quizzes passed");
+    // Course Module 5 is the permanent lesson 3; Module 3 is lesson 6.
+    expect(gateRows(5, e).find((r) => r.key === "module-5")).toMatchObject({ done: true, progress: "Company Fundamentals & Valuation · completed, quiz passed" });
+    expect(gateRows(5, e).find((r) => r.key === "module-6")?.done).toBe(false);
+    expect(gateRows(4, e).find((r) => r.key === "module-3")?.done).toBe(false);
   });
   it("grandfathered Analyst keeps Radar", () => {
     const e = buildEvidence({ ...base, xp: 440, startingFloor: { floor: 4, radarKept: true } }, initialDemo());

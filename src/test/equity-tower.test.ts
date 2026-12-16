@@ -30,23 +30,32 @@ describe("Equity Tower promotion", () => {
   it("places each task on the approved floor", () => {
     const keys = (f: 2 | 3 | 4 | 5 | 6 | 7) => GATES[f].map((g) => g.key);
     expect(keys(2)).toEqual(["watch-3"]);
-    expect(keys(3)).toEqual(["modules-1-2", "watch-reasons"]);
-    expect(keys(4)).toEqual(["thesis-sentence", "first-order", "modules-3-4"]);
-    expect(keys(5)).toEqual(["compare", "modules-5-6"]);
-    expect(keys(6)).toEqual(["hold-4", "core-40", "cap-20", "modules-7-8"]);
-    expect(keys(7)).toEqual(["weekly-reviews", "explain-move", "modules-9-10", "sustained", "balanced-mastery"]);
+    expect(keys(3)).toEqual(["module-1", "module-2", "watch-reasons"]);
+    expect(keys(4)).toEqual(["thesis-sentence", "first-order", "module-3", "module-4"]);
+    expect(keys(5)).toEqual(["compare", "module-5", "module-6"]);
+    expect(keys(6)).toEqual(["hold-4", "core-40", "cap-20", "module-7", "module-8"]);
+    expect(keys(7)).toEqual(["weekly-reviews", "explain-move", "module-9", "module-10", "sustained", "balanced-mastery"]);
   });
   it("Teller needs Modules 1 and 2 plus a reason for each pick to reach Banker", () => {
     expect(towerStatus(base({ ...tellerReady, awardKeys: ["lesson:1"], xp: 400 })).floor.name).toBe("Teller");
     expect(towerStatus(base({ ...bankerReady, xp: 350 })).floor.name).toBe("Banker");
   });
+  it("each module is its own task, ticked off one at a time by the course number students see", () => {
+    // Course Module 5 is permanent lesson 3 and Module 6 is lesson 7.
+    const analyst = base({ xp: 5000, comparisons: 1, startingFloor: { floor: 4, radarKept: true } });
+    const one = towerStatus({ ...analyst, awardKeys: ["lesson:3"] });
+    expect(one.done).toContain("Finish Module 5 and pass its quiz");
+    expect(one.stillNeeded).toEqual(["Finish Module 6 and pass its quiz"]);
+    expect(one.floor.id).toBe(4);
+    expect(towerStatus({ ...analyst, awardKeys: ["lesson:3", "lesson:7"] }).floor.id).toBe(5);
+  });
   it("reading the Pulse is never required for a floor", () => {
-    const e = base({ ...bankerReady, xp: 650, ordersWithThesis: 1, awardKeys: ["lesson:1", "lesson:2", "lesson:3", "lesson:4"] });
+    const e = base({ ...bankerReady, xp: 650, ordersWithThesis: 1, awardKeys: ["lesson:1", "lesson:2", "lesson:6", "lesson:5"] });
     expect(e.pulseDays).toEqual([]);
     expect(towerStatus(e).floor.name).toBe("Analyst");
   });
   it("Investor needs a comparison; price moves and weekly reviews wait for Wealth Planner", () => {
-    const analyst = base({ xp: 5000, startingFloor: { floor: 4, radarKept: true }, awardKeys: ["lesson:5", "lesson:6"] });
+    const analyst = base({ xp: 5000, startingFloor: { floor: 4, radarKept: true }, awardKeys: ["lesson:3", "lesson:7"] });
     expect(towerStatus(analyst).floor.id).toBe(4);
     expect(towerStatus({ ...analyst, comparisons: 1 }).floor.id).toBe(5);
   });

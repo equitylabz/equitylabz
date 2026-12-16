@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, CheckCircle2, ArrowRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, ArrowRight, Sparkles, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LESSON_DECKS, DECK_ACTS, slideAct } from "@/lib/lesson-decks";
 import { ACARA_V9, MODULE_KITS } from "@/lib/module-kits";
@@ -13,6 +13,8 @@ import {
   validateThesis,
   type ActivityType,
 } from "@/lib/decks/learning-activities";
+import { moduleCompleted, moduleTasks } from "@/lib/module-progress";
+import { toast } from "sonner";
 import { useDemo } from "./DemoProvider";
 import { DemoLink } from "./DemoLink";
 import { DeckVisual } from "./DeckVisual";
@@ -43,7 +45,13 @@ export function LessonDeck({ n }: { n: number }) {
   if (!current) return null;
   const act = slideAct(slide);
   const thesis = current.thesis ? validateThesis(current.thesis, selection) : null;
+  const tasks = moduleTasks(state, n);
+  const completed = moduleCompleted(state, n);
+  const slideTask = tasks.find((t) => t.slide === slide);
+  const again = "It is ticked off in this module — you do not need to do it again.";
   function award(activity: ActivityType) {
+    if (state.reflections[activityKey(n, activity)] !== "earned")
+      toast.success(`${activity === "quick" ? "Quick check" : "Dilemma"} completed · 25 XP`, { description: again });
     setState((old) => recordActivity(old, n, activity));
   }
   function grade() {
@@ -51,6 +59,10 @@ export function LessonDeck({ n }: { n: number }) {
     const correct = deck.mastery.reduce((sum, q, i) => sum + (answers[i] === q.answer ? 1 : 0), 0);
     setResult(correct);
     setState((old) => recordScore(old, n, correct));
+    if (correct >= 2 && !completed && module)
+      toast.success(`Module ${module.position} completed · quiz passed`, {
+        description: "It is now marked completed — you do not need to do it again.",
+      });
     if (correct / 3 >= 0.75 && !reduced) setCelebrate(true);
   }
   const reward = (activity: ActivityType) =>
@@ -79,6 +91,37 @@ export function LessonDeck({ n }: { n: number }) {
         }
       }}
     >
+      {completed ? (
+        <p role="status" className="flex items-start gap-2 rounded-xl border border-tone-emerald/30 bg-tone-emerald-soft px-4 py-3 text-sm font-semibold text-tone-emerald">
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <span>Module {module.position} completed · quiz passed. You do not need to do it again — you can still revisit the slides.</span>
+        </p>
+      ) : null}
+      <section aria-label="Module tasks" className="rounded-xl border bg-card p-3">
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+          Module {module.position} tasks · {tasks.filter((t) => t.done).length} of {tasks.length} completed
+        </p>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {tasks.map((t) => (
+            <li key={t.key}>
+              <button
+                type="button"
+                onClick={() => setSlide(t.slide)}
+                aria-current={t.slide === slide ? "step" : undefined}
+                className={`grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-xl border-2 px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${t.done ? "border-tone-emerald/40 bg-tone-emerald-soft" : "border-border bg-muted/45"} ${t.slide === slide ? "ring-2 ring-ring" : ""}`}
+              >
+                {t.done ? <CheckCircle2 className="size-5 text-tone-emerald" aria-hidden /> : <Circle className="size-5 text-muted-foreground" aria-hidden />}
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold">{t.label}</span>
+                  <span className={`block text-xs font-semibold ${t.done ? "text-tone-emerald" : "text-muted-foreground"}`}>
+                    {t.done ? "Completed" : `To do · ${t.xp} XP · slide ${t.slide + 1}`}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="grid grid-cols-15 gap-1.5" role="group" aria-label="Lesson slide progress">
         {deck.slides.map((s, i) => (
           <Button
@@ -137,6 +180,11 @@ export function LessonDeck({ n }: { n: number }) {
               Act {act + 1} · Module {String(module.position).padStart(2, "0")}
             </span>
           </div>
+          {slideTask?.done ? (
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-tone-emerald-soft px-3 py-1 text-xs font-bold text-tone-emerald">
+              <CheckCircle2 className="size-4" aria-hidden /> {slideTask.label} completed — no need to do it again
+            </p>
+          ) : null}
           <h4 className="text-2xl font-bold leading-snug">{current.title}</h4>
           <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted-foreground">
             {current.points.map((p) => (
@@ -249,6 +297,7 @@ export function LessonDeck({ n }: { n: number }) {
                   state.reflections[activityKey(n, "thesis")] === "earned"
                 }
                 onClick={() => {
+                  if (current.thesis) toast.success("Guided thesis completed · 25 XP", { description: again });
                   if (current.thesis)
                     setState((old) => recordThesisActivity(old, n, current.thesis!, selection));
                 }}

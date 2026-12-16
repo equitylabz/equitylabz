@@ -63,3 +63,4 @@ use the editor.
 - AppShell owns MarketTicker. Why: avoid duplicate logo/menu tickers.
 - AppShell renders IdentityBanner beneath its ticker/Menu row using shared BrandMark and CDN artwork; Crystal Glass tokens stay bright in both themes. Why: preserve the approved unified header across account pages.
 - Watchlist rows/tiles open RadarInformation; icons via watchlist-icons. Why: one inspection flow.
+- Tower module gates are one per module (module-N), keyed by the course position students see and resolved to the permanent lesson identity; in-module task and completion state comes from module-progress. Why: each module ticks off separately and the number on a task matches the number on the module.
