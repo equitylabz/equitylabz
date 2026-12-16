@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
   type Dispatch,
@@ -9,7 +10,9 @@ import {
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { initialDemo, type DemoState } from "@/lib/demo-engine";
+import { toast } from "sonner";
 import { parseWorkspace } from "@/lib/classroom-workspace";
+import { chooseOnLoad, deviceCopy, type DeviceCopy } from "@/lib/workspace-sync";
 import { initialEducation, type EducationState } from "@/lib/education-ecosystem";
 
 export type DemoView = "student" | "teacher" | "parent";
@@ -46,13 +49,87 @@ export function DemoProvider({
   const [tradeCode, setTradeCode] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState(1);
   const key = `equityed-classroom-demo-v1:${userId}`;
-  const [savedAt, setSavedAt] = useState(0);
-  const apply = (raw: unknown) => {
+  // The account version this device last matched, and the workspace it matched it with.
+  const baseRef = useRef<string | null>(null);
+  const syncedRef = useRef("");
+  const latestRef = useRef("");
+  const chainRef = useRef<Promise<void>>(Promise.resolve());
+  latestRef.current = JSON.stringify({ ...state, education });
+  const saveLocal = (json: string) => {
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...JSON.parse(json), base: baseRef.current, dirty: json !== syncedRef.current }),
+      );
+    } catch {
+      /* The current workspace remains usable without device storage. */
+    }
+  };
+  const adopt = (raw: unknown, version: string | null) => {
     const parsed = parseWorkspace(raw);
     if (!parsed) return false;
     setEducation(parsed.education);
     setState(parsed.state);
+    const json = JSON.stringify({ ...parsed.state, education: parsed.education });
+    if (version !== null) {
+      baseRef.current = version;
+      syncedRef.current = json;
+      saveLocal(json);
+    }
     return true;
+  };
+  // Takes the account copy when another device (or the evening close) saved after this one.
+  const pull = async (conflict: boolean) => {
+    const { data: head, error } = await supabase
+      .from("classroom_workspaces")
+      .select("updated_at")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error || !head || head.updated_at === baseRef.current) return;
+    const { data } = await supabase
+      .from("classroom_workspaces")
+      .select("state, updated_at")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!data) return;
+    // A change made here while reading is sent first; it comes back through the conflict path.
+    if (!conflict && latestRef.current !== syncedRef.current) return;
+    if (adopt(data.state, data.updated_at) && conflict)
+      toast.info("Updated from your other device. Your last change here was not saved, so please repeat it.");
+  };
+  // Sends this device's changes, but only on top of the account version it last matched.
+  const push = async () => {
+    const json = latestRef.current;
+    if (json === syncedRef.current) return;
+    const base = baseRef.current;
+    const row = { state: JSON.parse(json) as never, updated_at: new Date().toISOString() };
+    const { data, error } = base
+      ? await supabase
+          .from("classroom_workspaces")
+          .update(row)
+          .eq("user_id", userId)
+          .eq("updated_at", base)
+          .select("updated_at")
+      : await supabase
+          .from("classroom_workspaces")
+          .insert({ user_id: userId, ...row })
+          .select("updated_at");
+    const saved = data?.[0];
+    if (saved) {
+      baseRef.current = saved.updated_at;
+      syncedRef.current = json;
+      saveLocal(latestRef.current);
+      return;
+    }
+    // Offline or a server fault: stay unsent and retry on the next check.
+    if (error && error.code !== "23505") return;
+    await pull(true);
+  };
+  const sync = () => {
+    chainRef.current = chainRef.current
+      .then(() => (latestRef.current === syncedRef.current ? pull(false) : push()))
+      .catch(() => undefined);
+    return chainRef.current;
   };
   useEffect(() => {
     if (guest) {
@@ -60,31 +137,38 @@ export function DemoProvider({
       return;
     }
     let cancelled = false;
-    let localAt = 0;
-    let local: unknown = null;
+    let device: DeviceCopy | null = null;
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
-        local = JSON.parse(raw);
-        if (apply(local)) localAt = Date.parse(String((local as { savedAt?: unknown }).savedAt ?? "")) || 1;
+        const local: unknown = JSON.parse(raw);
+        const parsed = parseWorkspace(local);
+        if (parsed) {
+          device = deviceCopy(local);
+          setEducation(parsed.education);
+          setState(parsed.state);
+          baseRef.current = device.base;
+          syncedRef.current = device.dirty ? "" : JSON.stringify({ ...parsed.state, education: parsed.education });
+        }
       }
     } catch {
-      /* A blocked or corrupt local store starts a fresh demo. */
+      /* A blocked or corrupt device store starts from the account copy. */
     }
-    // The newest copy wins: account copy if newer, otherwise this device's copy is uploaded.
     void (async () => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("classroom_workspaces")
           .select("state, updated_at")
           .eq("user_id", userId)
           .maybeSingle();
-        if (cancelled) return;
-        const remoteAt = data ? Date.parse(data.updated_at) : 0;
-        if (data && remoteAt > localAt && apply(data.state)) setSavedAt(remoteAt);
-        else setSavedAt(localAt || Date.now());
+        if (cancelled || error) return;
+        const choice = chooseOnLoad(device, data?.updated_at ?? null);
+        if (choice === "account" && data && adopt(data.state, data.updated_at)) return;
+        baseRef.current = data?.updated_at ?? null;
+        // "upload" (or an unreadable account copy) leaves this device's copy marked unsent.
+        if (choice !== "keep") syncedRef.current = "";
       } catch {
-        /* Offline: keep this device's copy and upload on the next change. */
+        /* Offline: keep this device's copy and send it on the next check. */
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -96,40 +180,33 @@ export function DemoProvider({
   }, [key, guest, userId]);
   useEffect(() => {
     if (!ready || guest) return;
-    const now = new Date().toISOString();
-    const payload = { ...state, education };
-    try {
-      localStorage.setItem(key, JSON.stringify({ ...payload, savedAt: now }));
-    } catch {
-      /* The current demo remains usable without local persistence. */
-    }
-    const timer = setTimeout(() => {
-      void supabase
-        .from("classroom_workspaces")
-        .upsert({ user_id: userId, state: payload as never, updated_at: now })
-        .then(({ error }) => {
-          if (!error) setSavedAt(Date.parse(now));
-        });
-    }, 1200);
+    const json = JSON.stringify({ ...state, education });
+    if (json === syncedRef.current) return;
+    saveLocal(json);
+    const timer = setTimeout(() => void sync(), 1200);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ready, state, education, guest, userId]);
-  // Returning to the tab picks up work saved on another device.
+  // Both directions stay current: check on return to the app and every few seconds while it is open.
   useEffect(() => {
     if (!ready || guest) return;
-    const check = async () => {
-      if (document.visibilityState !== "visible") return;
-      const { data } = await supabase
-        .from("classroom_workspaces")
-        .select("state, updated_at")
-        .eq("user_id", userId)
-        .maybeSingle();
-      const remoteAt = data ? Date.parse(data.updated_at) : 0;
-      if (data && remoteAt > savedAt + 2000 && apply(data.state)) setSavedAt(remoteAt);
+    const check = () => {
+      if (document.visibilityState === "visible") void sync();
     };
+    const timer = setInterval(check, 10_000);
     document.addEventListener("visibilitychange", check);
-    return () => document.removeEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    window.addEventListener("online", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("online", check);
+      window.removeEventListener("pageshow", check);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, guest, userId, savedAt]);
+  }, [ready, guest, userId]);
   return (
     <DemoContext.Provider
       value={{

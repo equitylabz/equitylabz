@@ -50,3 +50,4 @@
 - [x] Upgraded the Portfolio value chart with professional styling, accurate all-order history from 3 December, fill tooltips and a 1W view; desktop, phone, periods and 301 tests verified.
 - [x] Brought the Portfolio page up to the Watchlist visual benchmark with six custom glossy 3D section icons, vivid badges, clearer hierarchy and spacing; preserved all calculations and verified every section on desktop, phone and dark mode, with 301 tests passing.
 - [x] Approved Crystal Glass header — supplied logo integrated into the full-width lower banner with glossy Tower/finance artwork, aligned ticker above and right-side Menu; desktop, 869px, phone, dark theme and controls checked; 301 tests passed.
+- [x] Two-way device sync — laptop and phone exchange changes within seconds without reloading and never overwrite each other; verified with a temporary student on laptop and phone screens; 305 tests passed.
