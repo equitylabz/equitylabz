@@ -1,4 +1,7 @@
-import { quote } from "@/lib/demo-market";
+import { INSTRUMENTS, quote } from "@/lib/demo-market";
+import { useNavigate } from "@tanstack/react-router";
+import { feedRadarPoints } from "@/lib/feed-radar";
+import { RadarInformation } from "./RadarInformation";
 import { useEffect, useState } from "react";
 import { fillPendingNow } from "@/lib/demo-engine";
 import { useQuery } from "@tanstack/react-query";
@@ -264,10 +267,12 @@ function Holdings({
   state,
   feed,
   source,
+  onOpen,
 }: {
   state: ReturnType<typeof useDemo>["state"];
   feed: ReturnType<typeof samplePortfolioFeed>;
   source: FeedSource;
+  onOpen: (code: string) => void;
 }) {
   const rows = holdingsInDisplayOrder(holdingRows(state, feed));
   if (!rows.length) return null;
@@ -300,7 +305,7 @@ function Holdings({
         id="your-holdings-title"
         eyebrow="Your practice positions"
         title="Your Holdings"
-        description="Values, weights and returns use the displayed close and remaining filled buy lots."
+        description="Tap a ticker to open its card and buy more or sell. Values, weights and returns use the displayed close and remaining filled buy lots."
         aside={<><Badge className="rounded-full bg-tone-violet-soft px-3 py-1 text-tone-violet hover:bg-tone-violet-soft">{rows.length} positions · {etfCount} {etfCount === 1 ? "ETF" : "ETFs"}</Badge><Badge variant="outline" className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary">{valuationLabel}</Badge></>}
       />
       <div className="mt-6 hidden overflow-x-auto rounded-2xl border md:block">
@@ -326,10 +331,10 @@ function Holdings({
             {rows.map((row) => (
               <tr key={row.code} className="border-b align-top transition-colors last:border-0 hover:bg-tone-emerald-soft/35 motion-reduce:transition-none">
                 <td className="p-3">
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet">{row.code}</span>
-                    <div className="min-w-0"><p className="flex flex-wrap items-center gap-1.5 font-mono font-extrabold">{row.code}{kind(row)}</p><p className="max-w-40 truncate text-xs text-muted-foreground">{row.name}</p></div>
-                  </div>
+                  <button type="button" onClick={() => onOpen(row.code)} aria-label={`Open ${row.code} ticker card to buy more or sell`} className="group/ticker flex w-full items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet transition-colors group-hover/ticker:bg-tone-violet group-hover/ticker:text-white motion-reduce:transition-none">{row.code}</span>
+                    <span className="min-w-0"><span className="flex flex-wrap items-center gap-1.5 font-mono font-extrabold text-primary underline decoration-dotted underline-offset-4">{row.code}{kind(row)}</span><span className="block max-w-40 truncate text-xs text-muted-foreground">{row.name}</span></span>
+                  </button>
                   <details className="mt-2 text-xs">
                     <summary className="cursor-pointer font-semibold text-primary">Saved thesis</summary>
                     <p className="mt-2 max-w-64 whitespace-normal leading-relaxed text-muted-foreground">{row.thesis}</p>
@@ -390,10 +395,10 @@ function Holdings({
         {rows.map((row) => (
           <article key={row.code} className="rounded-2xl border bg-linear-to-br from-card to-tone-violet-soft/45 p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
+              <button type="button" onClick={() => onOpen(row.code)} aria-label={`Open ${row.code} ticker card to buy more or sell`} className="flex min-h-11 min-w-0 items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet">{row.code}</span>
-                <div className="min-w-0"><h3 className="flex flex-wrap items-center gap-1.5 font-mono font-extrabold">{row.code}{kind(row)}</h3><p className="truncate text-xs text-muted-foreground">{row.name}</p></div>
-              </div>
+                <span className="min-w-0"><span className="flex flex-wrap items-center gap-1.5 font-mono font-extrabold text-primary underline decoration-dotted underline-offset-4">{row.code}{kind(row)}</span><span className="block truncate text-xs text-muted-foreground">{row.name}</span></span>
+              </button>
               <Badge variant="outline" className="shrink-0 rounded-full px-2 text-[9px]">{sourceLabel(portfolioQuoteSource(feed, row.code, source))}</Badge>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
@@ -455,7 +460,7 @@ function Holdings({
 }
 
 export function PortfolioDemo() {
-  const { state, setState, ready, workspaceId, guest } = useDemo();
+  const { state, setState, ready, workspaceId, guest, setTradeCode } = useDemo();
   const closes = useQuery({
     queryKey: ["portfolio-closes", workspaceId],
     enabled: ready && !guest,
@@ -471,6 +476,9 @@ export function PortfolioDemo() {
   });
   const [mode, setMode] = useState<"mine" | "sample">("mine");
   const [profileCode, setProfileCode] = useState("");
+  const [cardCode, setCardCode] = useState<string | null>(null);
+  const [ticketSide, setTicketSide] = useState<"buy" | "sell">("buy");
+  const navigate = useNavigate();
   const sampleFeed = samplePortfolioFeed(state.day);
   const market = useMarketFeed("portfolio", sampleFeed, isPortfolioFeed);
   const evidence = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
@@ -496,6 +504,20 @@ export function PortfolioDemo() {
       ),
     );
   }, [ready, hasPending, market.loading, market.data, state.day, setState]);
+  // The same ticker card Watchlist opens, fed by the same end-of-day observations.
+  const cardSample = sampleWatchlistFeed(displayState.day);
+  const cardQuotes = { ...cardSample.items, ...evidence.data.items };
+  const cardPoints = cardCode
+    ? feedRadarPoints({ ...cardSample, closeDate: evidence.data.closeDate, index: evidence.data.index, items: cardQuotes }, displayState.day, Object.keys(displayState.holdings).filter((code) => (displayState.holdings[code] ?? 0) > 0))
+    : [];
+  const cardPoint = cardPoints.find((point) => point.code === cardCode);
+  const cardRow = cardCode ? holdingRows(displayState, feed).find((row) => row.code === cardCode) : undefined;
+  const openTicket = (side: "buy" | "sell") => {
+    if (!cardCode) return;
+    setTicketSide(side);
+    setTradeCode(cardCode);
+    setCardCode(null);
+  };
   const currentDate = closeDateKey(feed.closeDate);
   const observedHistory = source !== "sample" && mode === "mine" && currentDate
     ? [...(closes.data ?? []).filter(point => point.close_date < currentDate)
@@ -613,7 +635,7 @@ export function PortfolioDemo() {
         marketHistory={Object.fromEntries(Object.entries(evidence.data.items).map(([code, item]) => [code, item.daily]))}
         {...(observedHistory ? { observedHistory } : {})}
       />
-      <Holdings state={displayState} feed={feed} source={source} />
+      <Holdings state={displayState} feed={feed} source={source} onOpen={setCardCode} />
       {empty && mode === "mine" ? <EmptyGuide /> : null}
       <AllocationAndHealth state={displayState} feed={feed} source={source} news={evidence.data} newsSource={evidence.source} preview={mode === "sample"} loading={market.loading || evidence.loading} />
       <section className="space-y-5 rounded-2xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="holding-profiles-title">
@@ -633,7 +655,7 @@ export function PortfolioDemo() {
         </> : <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">No holdings yet. Your company profiles will appear here after a practice buy fills.</p>}
       </section>
       {mode === "mine" ? (
-        <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} />
+        <PortfolioOrderTicket feed={feed} source={source} onQueued={() => setMode("mine")} requestedSide={ticketSide} />
       ) : (
         <section className="rounded-2xl border border-dashed bg-card p-5 text-center">
           <p className="text-sm text-muted-foreground">
@@ -762,6 +784,33 @@ export function PortfolioDemo() {
         </div>
         </div>
       </section>
+      <RadarInformation
+        key={cardCode ?? "none"}
+        point={cardPoint}
+        open={Boolean(cardPoint)}
+        onOpenChange={(open) => { if (!open) setCardCode(null); }}
+        onRotation={() => { setCardCode(null); if (guest) navigate({ to: "/demo", search: { panel: "radar" } }); else navigate({ to: "/radar" }); }}
+        initialSection="review"
+        held={Boolean(cardRow)}
+        saved={state.watchlist.includes(cardCode ?? "")}
+        tradable={INSTRUMENTS.some((item) => item.code === cardCode)}
+        ready={ready}
+        currentSession={mode === "mine"}
+        source={cardCode && evidence.data.items[cardCode] ? evidence.source : "sample"}
+        closeDate={evidence.data.closeDate}
+        quote={cardCode ? cardQuotes[cardCode] : undefined}
+        cash={displayState.cash}
+        sinceBuy={cardRow?.returnPercent}
+        onWatchlist={() => {
+          const code = cardCode;
+          if (!code || mode !== "mine") return;
+          setState((old) => ({ ...old, watchlist: old.watchlist.includes(code) ? old.watchlist.filter((item) => item !== code) : [...old.watchlist, code] }));
+        }}
+        onTrade={() => openTicket("buy")}
+        onSell={() => openTicket("sell")}
+        comparisonPoints={cardPoints}
+        quoteFor={(code: string) => cardQuotes[code]}
+      />
       {mode === "mine" ? (
         <details className="group rounded-2xl border bg-card p-5 shadow-card">
           <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">

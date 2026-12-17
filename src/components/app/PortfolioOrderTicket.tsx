@@ -35,10 +35,13 @@ export function PortfolioOrderTicket({
   feed,
   source,
   onQueued,
+  requestedSide,
 }: {
   feed: PortfolioFeed;
   source: FeedSource;
   onQueued: () => void;
+  /** Buy or sell chosen on a holding's ticker card; applied when that ticker arrives. */
+  requestedSide?: "buy" | "sell" | undefined;
 }) {
   const { state, setState, ready, tradeCode, setTradeCode } =
     useDemo();
@@ -52,11 +55,12 @@ export function PortfolioOrderTicket({
   useEffect(() => {
     if (!tradeCode) return;
     setCode(tradeCode);
+    if (requestedSide) setSide(requestedSide);
     setQuantity("1");
     setQuadrant("");
     setTradeCode(null);
     document.getElementById("order-ticket")?.scrollIntoView({ block: "start" });
-  }, [tradeCode, setTradeCode]);
+  }, [tradeCode, setTradeCode, requestedSide]);
   const instrument = INSTRUMENTS.find((item) => item.code === code);
   const sampleQuote = quote(code, state.day);
   const currentPrice = feed.quotes[code]?.price ?? sampleQuote?.price ?? 0;

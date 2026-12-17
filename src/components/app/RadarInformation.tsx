@@ -6,8 +6,7 @@ import {
   GitCompareArrows,
   Plus,
   Building2,
-  ScanLine,
-} from "lucide-react";
+  ScanLine, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet as Dialog,
@@ -44,6 +43,8 @@ type Props = {
   sinceBuy: number | undefined;
   onWatchlist: () => void;
   onTrade: () => void;
+  /** Supplied only where the holding can be sold in place, such as the Portfolio page. */
+  onSell?: (() => void) | undefined;
   onRotation: () => void;
   initialSection: "review" | "profile";
   comparisonPoints: RadarPoint[];
@@ -124,7 +125,7 @@ export function RadarInformation(props: Props) {
             · {props.closeDate}
           </p>
         </DialogHeader>
-        <div className="grid grid-cols-3 gap-2 border-y py-4" role="group" aria-label="Ticker actions">
+        <div className={`grid gap-2 border-y py-4 ${props.onSell && props.held ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`} role="group" aria-label="Ticker actions">
           <Button
             variant="outline"
             className="h-auto min-h-12 whitespace-normal px-2 text-xs"
@@ -142,8 +143,19 @@ export function RadarInformation(props: Props) {
             onClick={props.onTrade}
           >
             <Plus className="shrink-0" />
-            Add to Portfolio
+            {props.onSell && props.held ? "Buy more" : "Add to Portfolio"}
           </Button>
+          {props.onSell && props.held ? (
+            <Button
+              variant="outline"
+              className="h-auto min-h-12 whitespace-normal px-2 text-xs"
+              disabled={!props.ready || !props.tradable || !props.currentSession}
+              onClick={props.onSell}
+            >
+              <Minus className="shrink-0" />
+              Sell
+            </Button>
+          ) : null}
           <Button
             variant="outline"
             className="h-auto min-h-12 whitespace-normal px-2 text-xs"
