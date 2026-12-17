@@ -85,3 +85,19 @@ describe('school-safe ticker intelligence',()=>{
     expect(await intelligenceFingerprint('BHP',{...quote,news:{...quote.news!,headline:'Changed update'}})).not.toBe(original);
   });
 });
+describe('hourly summary claims',()=>{
+  const now=Date.parse('2026-12-17T10:00:00Z');
+  const row=(status:string,minutesAgo:number)=>({fingerprint:'a',status,updated_at:new Date(now-minutesAgo*60_000).toISOString()});
+  it('claims new and changed stories',async()=>{
+    const {needsClaim}=await import('@/lib/ticker-intelligence.server');
+    expect(needsClaim(undefined,'a',now)).toBe(true);
+    expect(needsClaim(row('ready',600),'b',now)).toBe(true);
+  });
+  it('leaves finished and in-progress stories alone and retries only an abandoned claim',async()=>{
+    const {needsClaim}=await import('@/lib/ticker-intelligence.server');
+    expect(needsClaim(row('ready',600),'a',now)).toBe(false);
+    expect(needsClaim(row('fallback',600),'a',now)).toBe(false);
+    expect(needsClaim(row('processing',5),'a',now)).toBe(false);
+    expect(needsClaim(row('processing',16),'a',now)).toBe(true);
+  });
+});

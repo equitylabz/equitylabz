@@ -23,16 +23,35 @@ const generatedSchema=z.object({index:z.number().int().min(0).max(4),summary:z.s
 const outputSchema=z.object({items:z.array(z.object({code:z.string(),cards:z.array(generatedSchema).max(5)})).max(8)});
 const cardProperties={index:{type:'integer'},summary:{type:'string'},context:{type:'string'},matters:{type:'string'},connection:{type:'string'},reflection:{type:'string'},sufficient:{type:'boolean'}};
 const outputJsonSchema={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['code','cards'],properties:{code:{type:'string'},cards:{type:'array',items:{type:'object',additionalProperties:false,required:Object.keys(cardProperties),properties:cardProperties}}}}}}};
+/** Stories per run: generation must finish inside the time the host allows after the scheduler is answered. */
+export const SYNC_BATCH = 3;
+/** Longer than any run can last; matches the cutoff in claim_ticker_intelligence. */
+export const STALE_CLAIM_MS = 15 * 60_000;
+/** Whether the hourly sync should ask the database for a claim: a new or changed story, or one left unfinished by an interrupted run. The database caps retries. */
+export function needsClaim(row: {fingerprint:string;status:string;updated_at:string} | undefined, fingerprint: string, now: number) {
+  if (!row || row.fingerprint !== fingerprint) return true;
+  return row.status === 'processing' && now - Date.parse(row.updated_at) > STALE_CLAIM_MS;
+}
 /** Verified scheduled caller only. One durable claim per changed story; never infer on student clicks. */
 export async function syncTickerIntelligence(feed: WatchlistFeed, client: SupabaseClient<Database>) {
   const {data:control,error:controlError} = await client.from('ticker_intelligence_control').select('paused').eq('id',true).single();
   if (controlError) throw new Error('Summary service control unavailable');
   if (control.paused) return {paused:true,claimed:0,generated:0};
   const candidates: {code:string;fingerprint:string;baseline:TickerIntelligence;input:ReturnType<typeof intelligenceInput>}[] = [];
+  // One read of the cache decides which stories need a claim, so an idle hour costs a few reads, not a write attempt per ticker.
+  const cached = new Map<string,{fingerprint:string;status:string;updated_at:string}>();
+  const codes = Object.keys(feed.items);
+  for (let i=0;i<codes.length;i+=100) {
+    const {data,error} = await client.from('ticker_intelligence_cache').select('ticker,fingerprint,status,updated_at').in('ticker',codes.slice(i,i+100));
+    if (error) throw new Error('Summary cache unavailable');
+    for (const row of data ?? []) cached.set(row.ticker,row);
+  }
+  const now = Date.now();
   for (const [code,item] of Object.entries(feed.items)) {
     const sources=suppliedArticles(item).filter(a => a.kind === 'news');
     if (!sources.length) continue;
     const fingerprint = await intelligenceFingerprint(code,item);
+    if (!needsClaim(cached.get(code),fingerprint,now)) continue;
     const baseline = fallbackIntelligence(code,item);
     baseline.articles=sources.map(article => ({kind:'news',card:articleFallback(code,article)}));
     const first=baseline.articles[0];
@@ -40,7 +59,7 @@ export async function syncTickerIntelligence(feed: WatchlistFeed, client: Supaba
     const {data:claimed,error} = await client.rpc('claim_ticker_intelligence',{p_ticker:code,p_fingerprint:fingerprint,p_intelligence:baseline as unknown as Json});
     if (error) throw new Error('Summary cache claim unavailable');
     if (claimed) candidates.push({code,fingerprint,baseline,input:intelligenceInput(code,item)});
-    if (candidates.length === 8) break;
+    if (candidates.length === SYNC_BATCH) break;
   }
   if (!candidates.length) return {paused:false,claimed:0,generated:0};
   let generated = 0;

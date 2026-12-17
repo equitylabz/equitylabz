@@ -155,6 +155,13 @@
       "when": 1797497711963,
       "tag": "0021_module_task_xp_50",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797501657644,
+      "tag": "0022_ticker_summary_stale_retry",
+      "breakpoints": true
     }
   ]
 }

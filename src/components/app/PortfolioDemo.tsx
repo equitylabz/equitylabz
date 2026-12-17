@@ -471,7 +471,8 @@ export function PortfolioDemo() {
       if (error) throw error;
       return (data ?? []).reverse();
     },
-    refetchInterval: 60_000,
+    // Closes are recorded once a night: no background polling, matching the market feed cadence.
+    staleTime: 30 * 60_000,
     refetchOnWindowFocus: "always",
   });
   const [mode, setMode] = useState<"mine" | "sample">("mine");

@@ -187,13 +187,16 @@ export function DemoProvider({
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ready, state, education, guest, userId]);
-  // Both directions stay current: check on return to the app and every few seconds while it is open.
+  // Both directions stay current on return to the app. There is no fixed poll, so an idle open tab
+  // leaves the database alone; the slow timer only retries a save that has not gone through yet.
   useEffect(() => {
     if (!ready || guest) return;
     const check = () => {
       if (document.visibilityState === "visible") void sync();
     };
-    const timer = setInterval(check, 10_000);
+    const timer = setInterval(() => {
+      if (latestRef.current !== syncedRef.current) check();
+    }, 60_000);
     document.addEventListener("visibilitychange", check);
     window.addEventListener("focus", check);
     window.addEventListener("online", check);

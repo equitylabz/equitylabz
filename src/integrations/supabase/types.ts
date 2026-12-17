@@ -458,6 +458,7 @@ export type Database = {
       }
       ticker_intelligence_cache: {
         Row: {
+          attempts: number
           fingerprint: string
           intelligence: NonNullable<Json>
           status: string
@@ -466,6 +467,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
           fingerprint: string
           intelligence?: NonNullable<Json>
           status?: string
@@ -473,6 +475,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attempts?: number
           fingerprint?: string
           intelligence?: NonNullable<Json>
           status?: string
