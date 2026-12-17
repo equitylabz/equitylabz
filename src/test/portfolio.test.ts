@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { initialDemo, orderError, type Order } from "@/lib/demo-engine";
 import {
   allocationGap,
+  allocationSlices,
+  holdingsInDisplayOrder,
   holdingRows,
   observedPortfolioHistory,
   portfolioHistory,
@@ -195,5 +197,33 @@ describe("Portfolio redesign calculations", () => {
     expect(order?.status).toBe("rejected");
     expect(order?.reason).toContain("95%");
     expect(order?.reason).toContain("20% cap");
+  });
+});
+
+describe("ETF holdings on the Portfolio page", () => {
+  const state = {
+    ...initialDemo(),
+    cash: 284.17,
+    holdings: { FMG: 60, ATOM: 60, VAS: 5, ACDC: 9 },
+  };
+  const feed = samplePortfolioFeed(state.day);
+
+  it("puts every ETF in the allocation, so the groups add up to the portfolio value", () => {
+    const split = allocationSlices(state, feed);
+    expect(split.focused).toBeGreaterThan(0);
+    expect(split.core).toBeGreaterThan(0);
+    expect(split.cash + split.core + split.focused + split.companies).toBeCloseTo(
+      portfolioMetrics(state, feed).value,
+      2,
+    );
+  });
+
+  it("lists core ETFs, then focused ETFs, then companies", () => {
+    expect(holdingsInDisplayOrder(holdingRows(state, feed)).map((row) => row.code)).toEqual([
+      "VAS",
+      "ATOM",
+      "ACDC",
+      "FMG",
+    ]);
   });
 });

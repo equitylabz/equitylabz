@@ -1,4 +1,5 @@
 import { isCoreEtf } from "@/lib/watchlist-data";
+import { quote } from "@/lib/demo-market";
 import { useEffect, useState } from "react";
 import { fillPendingNow } from "@/lib/demo-engine";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +31,8 @@ import { useMarketFeed } from "@/hooks/use-market-feed";
 import { diversificationBreakdown } from "@/lib/classroom-learning";
 import {
   allocationGap,
+  allocationSlices,
+  holdingsInDisplayOrder,
   holdingRows,
   positionsMarketValue,
   isPortfolioFeed,
@@ -147,11 +150,12 @@ function AllocationAndHealth({
     Object.entries(feed.quotes).map(([code, item]) => [code, item.price]),
   );
   const health = diversificationBreakdown(state, prices);
-  const companyValue = rows.filter((row) => !row.etf).reduce((sum, row) => sum + row.value, 0);
+  const split = allocationSlices(state, feed);
   const slices = [
-    { name: "Cash", value: state.cash, color: "bg-tone-slate" },
-    { name: "Core ETFs", value: core.core, color: "bg-primary" },
-    { name: "Companies", value: companyValue, color: "bg-tone-violet" },
+    { name: "Cash", value: split.cash, color: "bg-tone-slate" },
+    { name: "Core ETFs", value: split.core, color: "bg-primary" },
+    { name: "Focused ETFs", value: split.focused, color: "bg-tone-sky" },
+    { name: "Companies", value: split.companies, color: "bg-tone-violet" },
   ];
   return (
     <section className="space-y-5" aria-labelledby="allocation-health-title">
@@ -205,6 +209,12 @@ function AllocationAndHealth({
               : `Core is ${core.percent.toFixed(1)}%; the classroom target is met.`}{" "}
             This is a gentle reminder, not an order block.
           </p>
+          {split.focused > 0 ? (
+            <p className="mt-2">
+              Your focused ETFs ({money(split.focused)}) follow one theme or sector, so they are shown
+              separately and do not count toward the core target.
+            </p>
+          ) : null}
         </div>
       </section>
       <PortfolioHealthCheck state={state} feed={feed} source={source} news={news} newsSource={newsSource} preview={preview} loading={loading}>
@@ -267,8 +277,15 @@ function Holdings({
   feed: ReturnType<typeof samplePortfolioFeed>;
   source: FeedSource;
 }) {
-  const rows = holdingRows(state, feed);
+  const rows = holdingsInDisplayOrder(holdingRows(state, feed));
   if (!rows.length) return null;
+  const etfCount = rows.filter((row) => row.etf).length;
+  const kind = (row: (typeof rows)[number]) =>
+    row.etf ? (
+      <span className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-bold ${isCoreEtf(row.code) ? "bg-tone-emerald-soft text-primary" : "bg-tone-sky-soft text-tone-sky"}`}>
+        {isCoreEtf(row.code) ? "Core ETF" : "Focused ETF"}
+      </span>
+    ) : null;
   const marketValue = positionsMarketValue(rows);
   const positionSources = new Set(rows.map((row) => portfolioQuoteSource(feed, row.code, source)));
   const valuationLabel = positionSources.size > 1
@@ -294,7 +311,7 @@ function Holdings({
         eyebrow="Your practice positions"
         title="Your Holdings"
         description="Values, weights and returns use the displayed close and remaining filled buy lots."
-        aside={<><Badge className="rounded-full bg-tone-violet-soft px-3 py-1 text-tone-violet hover:bg-tone-violet-soft">{rows.length} positions</Badge><Badge variant="outline" className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary">{valuationLabel}</Badge></>}
+        aside={<><Badge className="rounded-full bg-tone-violet-soft px-3 py-1 text-tone-violet hover:bg-tone-violet-soft">{rows.length} positions · {etfCount} {etfCount === 1 ? "ETF" : "ETFs"}</Badge><Badge variant="outline" className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary">{valuationLabel}</Badge></>}
       />
       <div className="mt-6 hidden overflow-x-auto rounded-2xl border md:block">
         <table className="w-full min-w-[760px] table-fixed text-left text-sm">
@@ -302,7 +319,7 @@ function Holdings({
           <thead className="border-b bg-muted/60 text-[11px] uppercase tracking-wide text-muted-foreground">
             <tr>
               {[
-                "Company",
+                "Company or ETF",
                 "Shares",
                 "Price / day",
                 "Value / weight",
@@ -321,7 +338,7 @@ function Holdings({
                 <td className="p-3">
                   <div className="flex items-center gap-3">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet">{row.code}</span>
-                    <div className="min-w-0"><p className="font-mono font-extrabold">{row.code}</p><p className="max-w-40 truncate text-xs text-muted-foreground">{row.name}</p></div>
+                    <div className="min-w-0"><p className="flex flex-wrap items-center gap-1.5 font-mono font-extrabold">{row.code}{kind(row)}</p><p className="max-w-40 truncate text-xs text-muted-foreground">{row.name}</p></div>
                   </div>
                   <details className="mt-2 text-xs">
                     <summary className="cursor-pointer font-semibold text-primary">Saved thesis</summary>
@@ -385,7 +402,7 @@ function Holdings({
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-violet-soft font-mono text-xs font-extrabold text-tone-violet">{row.code}</span>
-                <div className="min-w-0"><h3 className="font-mono font-extrabold">{row.code}</h3><p className="truncate text-xs text-muted-foreground">{row.name}</p></div>
+                <div className="min-w-0"><h3 className="flex flex-wrap items-center gap-1.5 font-mono font-extrabold">{row.code}{kind(row)}</h3><p className="truncate text-xs text-muted-foreground">{row.name}</p></div>
               </div>
               <Badge variant="outline" className="shrink-0 rounded-full px-2 text-[9px]">{sourceLabel(portfolioQuoteSource(feed, row.code, source))}</Badge>
             </div>
@@ -660,6 +677,11 @@ export function PortfolioDemo() {
                     <div>
                       <p className="font-bold">
                         {order.side === "buy" ? "Buy" : "Sell"} {order.quantity} {order.code}
+                        {quote(order.code, displayState.day)?.etf ? (
+                          <span className="ml-2 rounded-full bg-tone-sky-soft px-2 py-0.5 text-[10px] font-bold text-tone-sky">
+                            {isCoreEtf(order.code) ? "Core ETF" : "Focused ETF"}
+                          </span>
+                        ) : null}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {portfolioCloseLabel(order.placedDay)} · {order.quadrant}
