@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   COMPANY_SECTORS,
-  CORE_ETF_CODES,
   EMPTY_WATCHLIST_FILTERS,
   ETF_CATEGORIES,
   WATCHLIST_COMPANIES,
@@ -37,11 +36,13 @@ describe("Watchlist discovery universe", () => {
     expect(WATCHLIST_ITEMS.find((item) => item.code === "VBLD")?.fum).toBe("FUM not shown");
     expect(WATCHLIST_ITEMS.find((item) => item.code === "ATEC")?.fee).toBeNull();
   });
-  it("distinguishes eight broad core ETFs from focused satellites", () => {
-    expect(CORE_ETF_CODES).toHaveLength(8);
+  it("counts every ETF equally toward the 40% ETF target, and no company", () => {
     expect(isCoreEtf("VAS")).toBe(true);
-    expect(isCoreEtf("NDQ")).toBe(false);
-    expect(coreValue({ ...initialDemo(), holdings: { NDQ: 100 } })).toBe(0);
+    expect(isCoreEtf("NDQ")).toBe(true);
+    expect(isCoreEtf("ATOM")).toBe(true);
+    expect(isCoreEtf("BHP")).toBe(false);
+    expect(coreValue({ ...initialDemo(), holdings: { NDQ: 100 } })).toBeGreaterThan(0);
+    expect(coreValue({ ...initialDemo(), holdings: { BHP: 100 } })).toBe(0);
   });
 });
 

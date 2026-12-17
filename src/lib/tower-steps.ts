@@ -3,7 +3,7 @@ import { GATES, moduleAt, modulePassed } from "./equity-tower";
 import type { DemoState } from "./demo-engine";
 import { ACTIVITY_XP } from "./decks/learning-activities";
 import { INSTRUMENTS, quote } from "./demo-market";
-import { CORE_ETF_CODES, isCoreEtf } from "./watchlist-data";
+import { isCoreEtf } from "./watchlist-data";
 
 export type StepLink = "/watchlist" | "/equityed" | "/portfolio" | "/dashboard";
 export type TowerTarget = "stage0" | "compare" | "explain" | "review";
@@ -29,7 +29,7 @@ export const GATE_STEPS: Record<string, TowerStep> = {
   "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
   compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/dashboard", target: "compare" },
   "hold-4": { title: "Hold 4 or more investments", minutes: 10, xp: 0, to: "/portfolio" },
-  "core-40": { title: "Build your core ETF to 40%", minutes: 10, xp: 0, to: "/portfolio" },
+  "core-40": { title: "Build your ETFs to 40%", minutes: 10, xp: 0, to: "/portfolio" },
   "cap-20": { title: "Keep every company at 20% or less", minutes: 5, xp: 0, to: "/portfolio" },
   "weekly-reviews": { title: "Do 2 weekly reviews with a thesis update", minutes: 10, xp: 50, to: "/dashboard", target: "review" },
   "explain-move": { title: "Explain one price move in your own words", minutes: 5, xp: 25, to: "/dashboard", target: "explain" },
@@ -39,7 +39,7 @@ export const GATE_STEPS: Record<string, TowerStep> = {
 
 export type GateRow = { key: string; label: string; done: boolean; progress: string; step: TowerStep };
 
-const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.core).reduce((sum, h) => sum + h.percent, 0);
+const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.etf).reduce((sum, h) => sum + h.percent, 0);
 const largestCompany = (e: TowerEvidence) => Math.max(0, ...e.holdings.filter((h) => !h.etf).map((h) => h.percent));
 
 /** Real saved progress for a gate, always shown as now versus the evidence needed. */
@@ -62,15 +62,11 @@ export function gateProgress(key: string, e: TowerEvidence): string {
     case "first-order": return `${Math.min(1, e.ordersWithThesis)} of 1 order with a thesis`;
     case "compare": return `${Math.min(1, e.comparisons)} of 1 comparison saved`;
     case "hold-4": return `${e.holdings.length} of 4 investments`;
-    case "core-40": {
-      const focused = e.holdings.filter((h) => h.etf && !h.core).map((h) => h.code);
-      const note = focused.length ? ` ${focused.join(", ")} ${focused.length === 1 ? "is a focused ETF and does" : "are focused ETFs and do"} not count.` : "";
-      return `${core.toFixed(1)}% core ETF · 40% needed. Core ETFs are ${CORE_ETF_CODES.join(", ")}.${note}`;
-    }
+    case "core-40": return `${core.toFixed(1)}% in ETFs · 40% needed. Every ETF you hold counts.`;
     case "cap-20": return e.holdings.length ? `Largest company ${largest.toFixed(1)}% · limit 20%` : "No holdings yet · limit 20%";
     case "weekly-reviews": return `${Math.min(2, e.weeklyReviews)} of 2 weekly reviews`;
     case "explain-move": return `${Math.min(1, e.priceMoveExplanations)} of 1 explanation saved`;
-    case "sustained": return `${Math.min(10, e.balancedCloses)} of 10 balanced closes · ${core.toFixed(1)}% core ETF`;
+    case "sustained": return `${Math.min(10, e.balancedCloses)} of 10 balanced closes · ${core.toFixed(1)}% in ETFs`;
     case "balanced-mastery": return e.defenseSubmitted ? "Portfolio defense submitted" : "No portfolio defense submitted yet";
     default: return "Saved evidence required";
   }
@@ -169,7 +165,7 @@ export const HOLDING_CAP_PERCENT = 20;
 
 /** Guardrail meter: core ETF share, largest single company, holdings and sectors, each with its target. */
 export function guardrailCheck(holdings: HoldingEvidence[]) {
-  const core = holdings.filter((h) => h.core).reduce((s, h) => s + h.percent, 0);
+  const core = holdings.filter((h) => h.etf).reduce((s, h) => s + h.percent, 0);
   const companies = holdings.filter((h) => !h.etf);
   const largest = companies.reduce<HoldingEvidence | null>((m, h) => (!m || h.percent > m.percent ? h : m), null);
   const sectors = new Set(holdings.map((h) => h.sector)).size;

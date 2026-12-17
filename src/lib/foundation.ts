@@ -1,6 +1,5 @@
 import { coreValue, fillDay, totalValue, type DemoState, type Order } from "./demo-engine";
 import { quote } from "./demo-market";
-import { isCoreEtf } from "./watchlist-data";
 
 export const THESIS_STARTERS = [
   { label: "Quadrant evidence", key: "quadrant" },
@@ -37,18 +36,12 @@ export function capStatus(state: DemoState, code: string, quantity: number, side
 export function allocation(state: DemoState) {
   const equity = totalValue(state);
   const core = coreValue(state);
-  // Every ETF outside the broad core list is a focused ETF, never a company.
-  const focused = Object.entries(state.holdings).reduce((sum, [code, qty]) => {
-    const i = quote(code, state.day);
-    return sum + (i?.etf && !isCoreEtf(code) ? qty * i.price : 0);
-  }, 0);
-  const companies = Math.max(0, equity - core - focused - state.cash);
+  const companies = Math.max(0, equity - core - state.cash);
   const percent = (value: number) => (equity > 0 ? (value / equity) * 100 : 0);
   return [
-    { name: "Core ETFs", value: core, percent: percent(core) },
+    { name: "ETFs", value: core, percent: percent(core) },
     { name: "Companies", value: companies, percent: percent(companies) },
     { name: "Virtual cash", value: state.cash, percent: percent(state.cash) },
-    { name: "Focused ETFs", value: focused, percent: percent(focused) },
   ];
 }
 /** Replay only executed fills. Pending/rejected orders never alter historic equity. */

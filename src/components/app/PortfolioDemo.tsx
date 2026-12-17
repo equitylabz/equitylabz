@@ -1,4 +1,3 @@
-import { isCoreEtf } from "@/lib/watchlist-data";
 import { quote } from "@/lib/demo-market";
 import { useEffect, useState } from "react";
 import { fillPendingNow } from "@/lib/demo-engine";
@@ -53,7 +52,7 @@ const RULES = [
   "No crypto, no leverage, no betting",
   "Orders fill at the latest closing price",
   "20% single-company cap",
-  "40%+ core ETF target (a gentle learning reminder)",
+  "40%+ ETF target (a gentle learning reminder)",
   "Thesis before trading—no thesis, no trade",
   "Balanced Mastery scoring: return + diversification + learning mastery",
 ];
@@ -153,8 +152,7 @@ function AllocationAndHealth({
   const split = allocationSlices(state, feed);
   const slices = [
     { name: "Cash", value: split.cash, color: "bg-tone-slate" },
-    { name: "Core ETFs", value: split.core, color: "bg-primary" },
-    { name: "Focused ETFs", value: split.focused, color: "bg-tone-sky" },
+    { name: "ETFs", value: split.etfs, color: "bg-primary" },
     { name: "Companies", value: split.companies, color: "bg-tone-violet" },
   ];
   return (
@@ -165,7 +163,7 @@ function AllocationAndHealth({
         eyebrow="Balance · protect · reflect"
         title="Allocation & portfolio health"
         description="See how cash, companies and ETFs work together, then complete one evidence-based health check."
-        aside={<><Badge className="rounded-full bg-tone-sky-soft px-3 py-1 text-tone-sky hover:bg-tone-sky-soft">Core {core.percent.toFixed(1)}%</Badge><Badge className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary hover:bg-tone-emerald-soft">Score {health.score}/100</Badge></>}
+        aside={<><Badge className="rounded-full bg-tone-sky-soft px-3 py-1 text-tone-sky hover:bg-tone-sky-soft">ETFs {core.percent.toFixed(1)}%</Badge><Badge className="rounded-full bg-tone-emerald-soft px-3 py-1 text-primary hover:bg-tone-emerald-soft">Score {health.score}/100</Badge></>}
       />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.7fr)]">
       <section className="rounded-2xl border border-tone-violet/20 bg-linear-to-br from-card to-tone-violet-soft/50 p-5 shadow-card">
@@ -189,11 +187,11 @@ function AllocationAndHealth({
                     className={`h-3 rounded-full ${slice.color}`}
                     style={{ width: `${Math.min(100, percent)}%` }}
                   />
-                  {slice.name === "Core ETFs" ? (
+                  {slice.name === "ETFs" ? (
                     <span
                       className="absolute -top-1 bottom-[-4px] left-[40%] w-0.5 bg-home-navy"
-                      title="40% core ETF target"
-                      aria-label="40% core ETF target"
+                      title="40% ETF target"
+                      aria-label="40% ETF target"
                     />
                   ) : null}
                 </div>
@@ -202,19 +200,13 @@ function AllocationAndHealth({
           })}
         </div>
         <div className="mt-5 rounded-lg bg-tone-violet-soft p-3 text-sm leading-relaxed">
-          <p className="font-bold text-tone-violet">Core target: 40%</p>
+          <p className="font-bold text-tone-violet">ETF target: 40%</p>
           <p className="mt-1">
             {core.gap > 0
-              ? `Core is ${core.percent.toFixed(1)}%. About ${money(core.gap)} more in core ETFs would reach 40% at current values.`
-              : `Core is ${core.percent.toFixed(1)}%; the classroom target is met.`}{" "}
+              ? `ETFs are ${core.percent.toFixed(1)}%. About ${money(core.gap)} more in ETFs would reach 40% at current values.`
+              : `ETFs are ${core.percent.toFixed(1)}%; the classroom target is met.`}{" "}
             This is a gentle reminder, not an order block.
           </p>
-          {split.focused > 0 ? (
-            <p className="mt-2">
-              Your focused ETFs ({money(split.focused)}) follow one theme or sector, so they are shown
-              separately and do not count toward the core target.
-            </p>
-          ) : null}
         </div>
       </section>
       <PortfolioHealthCheck state={state} feed={feed} source={source} news={news} newsSource={newsSource} preview={preview} loading={loading}>
@@ -238,7 +230,7 @@ function AllocationAndHealth({
             {health.capBreach
               ? `A company is above the 20% cap, so all spread-and-balance points are withheld.`
               : core.gap > 0
-                ? "Compare your ETF core with the gentle 40% classroom target."
+                ? "Compare your ETF share with the gentle 40% classroom target."
                 : "Check fund overlap and whether your thesis still fits."}
           </p>
           <p>
@@ -253,12 +245,12 @@ function AllocationAndHealth({
         <div className="mt-4 rounded-lg bg-muted p-3 text-xs leading-relaxed">
           <p className="font-bold">Score formula</p>
           <p className="mt-1">
-            Core ETF share (up to 40 points) + spread & balance of holdings (up to 30 points) +
+            ETF share (up to 40 points) + spread & balance of holdings (up to 30 points) +
             invested share of cash (up to 30 points).
           </p>
           <p className="mt-1">
             Current: {health.corePoints.toFixed(1)} + {health.spreadPoints.toFixed(1)} +{" "}
-            {health.investedPoints.toFixed(1)}. A broad ETF core counts as internally diversified. A
+            {health.investedPoints.toFixed(1)}. ETFs count as internally diversified. A
             company-cap breach sets spread & balance to zero. Diversification does not remove risk.
           </p>
         </div>
@@ -282,8 +274,8 @@ function Holdings({
   const etfCount = rows.filter((row) => row.etf).length;
   const kind = (row: (typeof rows)[number]) =>
     row.etf ? (
-      <span className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-bold ${isCoreEtf(row.code) ? "bg-tone-emerald-soft text-primary" : "bg-tone-sky-soft text-tone-sky"}`}>
-        {isCoreEtf(row.code) ? "Core ETF" : "Focused ETF"}
+      <span className="rounded-full bg-tone-emerald-soft px-2 py-0.5 font-sans text-[10px] font-bold text-primary">
+        ETF
       </span>
     ) : null;
   const marketValue = positionsMarketValue(rows);
@@ -297,9 +289,7 @@ function Holdings({
   const returnTone = marketValue.gain !== undefined && marketValue.gain < 0 ? "text-destructive" : "text-primary";
   const guardrail = (row: (typeof rows)[number]) =>
     row.etf
-      ? isCoreEtf(row.code)
-        ? "Core ETF · counts toward 40%"
-        : "Focused ETF · not core"
+      ? "ETF · counts toward 40%"
       : row.overCap
         ? `OVER CAP · ${row.weight.toFixed(1)}% > 20%`
         : `Within cap · ${row.weight.toFixed(1)}%`;
@@ -524,7 +514,7 @@ export function PortfolioDemo() {
   const thesisCount = displayState.orders.filter((order) => order.thesis.trim().length > 0).length;
   const kpis: { label: string; value: string; note: string; kind: BentoKind }[] = [
     { label: "Virtual Equity", value: money(metrics.value), note: "Practice AUD", kind: "equity" },
-    { label: "Core ETFs", value: `${core.percent.toFixed(1)}%`, note: "40% gentle target", kind: "core" },
+    { label: "ETFs", value: `${core.percent.toFixed(1)}%`, note: "40% gentle target", kind: "core" },
     { label: "Diversification score", value: `${health.score}/100`, note: "Learning indicator", kind: "balance" },
     { label: "Radar Theses", value: String(thesisCount), note: "Reasons recorded", kind: "thesis" },
   ];
@@ -679,7 +669,7 @@ export function PortfolioDemo() {
                         {order.side === "buy" ? "Buy" : "Sell"} {order.quantity} {order.code}
                         {quote(order.code, displayState.day)?.etf ? (
                           <span className="ml-2 rounded-full bg-tone-sky-soft px-2 py-0.5 text-[10px] font-bold text-tone-sky">
-                            {isCoreEtf(order.code) ? "Core ETF" : "Focused ETF"}
+                            ETF
                           </span>
                         ) : null}
                       </p>
@@ -737,7 +727,7 @@ export function PortfolioDemo() {
             <h2 className="mt-3 text-xl font-bold">What to do next</h2>
             <p className="mt-2 text-sm leading-relaxed">
               {empty && mode === "mine"
-                ? "Make your first practice decision, starting by investigating a core ETF. Waiting is valid too."
+                ? "Make your first practice decision, starting by investigating an ETF. Waiting is valid too."
                 : displayState.holdings["CSL"]
                   ? "Review the CSL thesis: what evidence would change your consolidation explanation?"
                   : "Review one saved thesis against the next close and name one uncertainty."}

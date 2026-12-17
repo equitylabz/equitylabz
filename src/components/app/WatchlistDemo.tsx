@@ -99,7 +99,7 @@ export function WatchlistDemo() {
     const isSaved = state.watchlist.includes(item.code);
     return <article key={item.code} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-3 shadow-card transition-colors hover:border-primary/50 motion-reduce:transition-none">
       <button type="button" onClick={() => openCard(item.code)} className="min-w-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label={`Open ${item.code} ticker card`}>
-        <span className="flex items-center gap-2"><span className="font-mono text-base font-extrabold">{item.code}</span>{item.etf ? <Badge variant={item.core ? "default" : "outline"} className="text-[10px]">{item.core ? "Core" : "Satellite"}</Badge> : null}</span>
+        <span className="flex items-center gap-2"><span className="font-mono text-base font-extrabold">{item.code}</span>{item.etf ? <Badge variant="default" className="text-[10px]">ETF</Badge> : null}</span>
         <span className="block truncate text-xs text-muted-foreground">{item.name}</span>
         <span className="mt-1 flex items-baseline gap-2 font-mono text-sm tabular-nums"><span className="font-bold">{money(quote.price)}</span><span className={quote.change >= 0 ? "font-bold text-primary" : "font-bold text-destructive"}>{signed(quote.change)}%</span></span>
       </button>

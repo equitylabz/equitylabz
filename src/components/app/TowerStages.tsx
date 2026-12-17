@@ -182,7 +182,7 @@ export function WeeklyReview({ evidence, onClose }: { evidence: TowerEvidence | 
   const g = guardrailCheck(evidence?.holdings ?? []);
   const thesis = held.map((c) => `${c}: ${(updates[c] ?? "").trim()}`).join(" | ");
   const ok = review.trim().length >= 40 && held.length > 0 && held.every((c) => (updates[c] ?? "").trim().length >= 10);
-  const guardLine = `Core ${g.core.percent.toFixed(0)}% (${g.core.ok ? "on track" : "below 40%"}); biggest company ${g.largest.code ?? "none"} ${g.largest.percent.toFixed(0)}% (${g.largest.ok ? "within 20%" : "over 20%"}).`;
+  const guardLine = `ETFs ${g.core.percent.toFixed(0)}% (${g.core.ok ? "on track" : "below 40%"}); biggest company ${g.largest.code ?? "none"} ${g.largest.percent.toFixed(0)}% (${g.largest.ok ? "within 20%" : "over 20%"}).`;
   return (
     <TaskShell id="task-review" icon={FLOOR_ICONS[6]} title="Weekly review" line="Once a week: check your guardrails and update the thesis for each holding." onClose={onClose}>
       {held.length === 0 ? (

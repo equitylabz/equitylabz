@@ -76,7 +76,7 @@ export const FLOOR_BRIEFINGS: Record<FloorId, FloorBriefing> = {
     pathway: "Often a finance, commerce or economics course, plus years of practice.",
     practise: [
       { icon: "spread", text: "Hold four or more investments" },
-      { icon: "balance", text: "Build your core ETF to 40% and keep every company at 20% or less" },
+      { icon: "balance", text: "Build your ETFs to 40% and keep every company at 20% or less" },
       { icon: "module", text: "Finish Module 7, then Module 8" },
     ],
     revisit: { to: "/portfolio" },

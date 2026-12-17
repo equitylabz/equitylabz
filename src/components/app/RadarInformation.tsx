@@ -97,11 +97,7 @@ export function RadarInformation(props: Props) {
           <div className="flex flex-wrap items-center gap-3">
             <DialogTitle className="text-3xl font-bold">{p.code}</DialogTitle>
             <span className="rounded border px-2 py-1 text-xs font-semibold">
-              {instrument?.core
-                ? "CORE ETF"
-                : instrument?.etf
-                  ? "SATELLITE ETF"
-                  : "CLASSROOM COMPANY"}
+              {instrument?.etf ? "ETF" : "CLASSROOM COMPANY"}
             </span>
             {props.held ? (
               <span className="flex items-center gap-1 text-xs text-primary">
@@ -295,7 +291,7 @@ export function RadarInformation(props: Props) {
                   : `${p.code}: ${preview.companyWeight.toFixed(1)}% after adding · ${preview.capMet ? "within" : "above"} 20% company cap`}
               </p>
               <p className="text-sm">
-                Broad Core ETFs: {preview.coreWeight.toFixed(1)}% ·{" "}
+                ETFs: {preview.coreWeight.toFixed(1)}% ·{" "}
                 {preview.coreMet ? "40% target met" : "below gentle 40% target"}
               </p>
               <p

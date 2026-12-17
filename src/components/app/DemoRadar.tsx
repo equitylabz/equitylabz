@@ -395,8 +395,8 @@ export function RadarDemo() {
             {connected
               ? `${basePoints.length} of ${categoryEtfs.length} category ETFs have supplied price and volume · ${points.length} shown for ${window}. Missing quotes are omitted, never replaced with sample data.`
               : `${points.length} category ETFs · fictional prices, volume and history.`}{" "}
-            Categories describe exposure, not recommendations. Broad core ETFs and focused
-            satellites keep their existing simulation rules.
+            Categories describe exposure, not recommendations. Every ETF counts toward
+            the 40% ETF target.
           </p>
         </div>
       ) : null}

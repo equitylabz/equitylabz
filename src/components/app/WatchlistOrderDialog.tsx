@@ -143,11 +143,10 @@ function OrderForm({
           className={`rounded-xl border p-3 text-xs leading-relaxed ${item.etf ? "bg-tone-sky-soft" : "bg-tone-amber-soft"}`}
         >
           {item.etf
-            ? `${item.core ? "Broad core ETF: counts toward the 40% target." : "Focused sector/theme ETF: a satellite; it does not count toward the core target."} The single-company cap does not apply, but diversification and cash still matter.`
+            ? "ETF: counts toward the 40% ETF target. The single-company cap does not apply, but diversification and cash still matter."
             : "Company cap: this new order cannot exceed $2,000, and total company exposure must remain within 20% of portfolio value."}
           <br />
-          Gentle target: at least 40% of the $10,000 starting portfolio ($4,000+) in broad core
-          ETFs. This is a reminder, not an order block.
+          Gentle target: at least 40% of the $10,000 starting portfolio ($4,000+) in ETFs. This is a reminder, not an order block.
         </div>
         <div className="space-y-2">
           <Label htmlFor="watchlist-quadrant">Observed Radar quadrant</Label>

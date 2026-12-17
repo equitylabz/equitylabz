@@ -36,7 +36,7 @@ export type EligibilityInput = { parentConsentVerified: boolean; corePercent: nu
 export function championshipGates(input: EligibilityInput) {
   const gates = [
     { key: "consent", label: "Verified guardian consent", met: input.parentConsentVerified === true },
-    { key: "core", label: "At least 40% core ETFs", met: Number.isFinite(input.corePercent) && input.corePercent >= 40 },
+    { key: "core", label: "At least 40% in ETFs", met: Number.isFinite(input.corePercent) && input.corePercent >= 40 },
     { key: "theses", label: "At least three Radar theses", met: Number.isInteger(input.theses) && input.theses >= 3 },
     { key: "mastery", label: "At least 75% course mastery", met: Number.isFinite(input.mastery) && input.mastery >= 75 },
     { key: "cap", label: "Within the 20% company cap", met: input.capBreach === false },

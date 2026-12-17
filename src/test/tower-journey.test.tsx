@@ -124,14 +124,13 @@ describe("Get Started three parts", () => {
     render(<NextStepCard status={status} evidence={evidence} onTarget={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Today in your portfolio" })).toBeInTheDocument();
   });
-  it("names the core ETFs and says focused ETFs do not count toward the 40% task", () => {
+  it("counts every ETF held toward the 40% task", () => {
     const e = base({ holdings: [
       { code: "ATOM", sector: "Infrastructure", etf: true, core: false, percent: 9 },
       { code: "VAS", sector: "Australian Shares", etf: true, core: true, percent: 12 },
     ] });
     const text = gateProgress("core-40", e);
-    expect(text).toContain("12.0% core ETF · 40% needed");
-    expect(text).toContain("VAS, A200, IOZ, STW, VGS, IVV, QUAL, VGAD");
-    expect(text).toContain("ATOM is a focused ETF and does not count");
+    expect(text).toContain("21.0% in ETFs · 40% needed");
+    expect(text).toContain("Every ETF you hold counts");
   });
 });

@@ -69,10 +69,10 @@ describe("Conviction Radar observations and safety preview", () => {
     expect(boundary.capMet).toBe(true);
     expect(guardrailPreview("BHP", false, { BHP: 1100, VAS: 4000 }, 4900).capMet).toBe(false);
   });
-  it("keeps broad Core ETF allocation at a gentle 40% target and excludes satellites", () => {
-    expect(guardrailPreview("VAS", true, { VAS: 3000, NDQ: 2000 }, 5000).coreWeight).toBe(40);
+  it("counts every ETF toward the gentle 40% ETF target", () => {
+    expect(guardrailPreview("VAS", true, { VAS: 3000, BHP: 2000 }, 5000).coreWeight).toBe(40);
     expect(guardrailPreview("VAS", true, { VAS: 3000, NDQ: 2000 }, 5000).coreMet).toBe(true);
-    expect(guardrailPreview("NDQ", true, { VAS: 3000, NDQ: 2000 }, 5000).coreWeight).toBe(30);
+    expect(guardrailPreview("NDQ", true, { VAS: 3000, NDQ: 2000 }, 5000).coreWeight).toBe(60);
     expect(guardrailPreview("NDQ", true, { VAS: 3000, NDQ: 2000 }, 5000).capMet).toBe(true);
   });
   it("does not pretend a $1,000 hypothetical buy is affordable with $999 cash", () => {

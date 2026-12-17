@@ -18,7 +18,7 @@ import { diversificationHealth } from "@/lib/classroom-learning";
 import { money } from "@/lib/demo-market";
 import { totalValue } from "@/lib/demo-engine";
 import { ChartNoAxesCombined, PieChart as PieIcon } from "lucide-react";
-const FILLS = ["var(--tone-teal)", "var(--tone-sky)", "var(--tone-amber)", "var(--tone-violet)"];
+const FILLS = ["var(--tone-teal)", "var(--tone-sky)", "var(--tone-amber)"];
 export function PortfolioInsights() {
   const { state } = useDemo();
   const [range, setRange] = useState("ALL");
@@ -145,7 +145,7 @@ export function PortfolioInsights() {
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-bold">
             <PieIcon className="size-5 text-tone-sky" />
-            Core–satellite allocation
+            ETF and company allocation
           </h2>
           <div className="relative h-48">
             <ResponsiveContainer width="100%" height="100%">
@@ -183,7 +183,7 @@ export function PortfolioInsights() {
               <div key={s.name} className="flex items-center justify-between gap-3 text-xs">
                 <dt
                   className={
-                    i === 0 ? "text-tone-teal" : i === 1 ? "text-tone-sky" : i === 2 ? "text-tone-amber" : "text-tone-violet"
+                    i === 0 ? "text-tone-teal" : i === 1 ? "text-tone-sky" : "text-tone-amber"
                   }
                 >
                   {s.name}

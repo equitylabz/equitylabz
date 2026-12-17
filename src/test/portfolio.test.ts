@@ -210,18 +210,20 @@ describe("ETF holdings on the Portfolio page", () => {
 
   it("puts every ETF in the allocation, so the groups add up to the portfolio value", () => {
     const split = allocationSlices(state, feed);
-    expect(split.focused).toBeGreaterThan(0);
-    expect(split.core).toBeGreaterThan(0);
-    expect(split.cash + split.core + split.focused + split.companies).toBeCloseTo(
+    const etfRows = holdingRows(state, feed).filter((row) => row.etf);
+    expect(etfRows.map((row) => row.code).sort()).toEqual(["ACDC", "ATOM", "VAS"]);
+    expect(split.etfs).toBeCloseTo(etfRows.reduce((sum, row) => sum + row.value, 0), 2);
+    expect(allocationGap(state, feed).core).toBeCloseTo(split.etfs, 2);
+    expect(split.cash + split.etfs + split.companies).toBeCloseTo(
       portfolioMetrics(state, feed).value,
       2,
     );
   });
 
-  it("lists core ETFs, then focused ETFs, then companies", () => {
+  it("lists ETFs first, then companies", () => {
     expect(holdingsInDisplayOrder(holdingRows(state, feed)).map((row) => row.code)).toEqual([
-      "VAS",
       "ATOM",
+      "VAS",
       "ACDC",
       "FMG",
     ]);

@@ -202,7 +202,7 @@ export const module01: LessonDeck = {
         to: "/radar",
         steps: [
           "Select 1M in ASX Radar; inspect VAS or A200 if supplied.",
-          "Open Portfolio and plan at least $4,000 of an eligible core ETF.",
+          "Open Portfolio and plan at least $4,000 in ETFs.",
           "Write a thesis, place a practice order, then review after the next simulated close.",
         ],
       },

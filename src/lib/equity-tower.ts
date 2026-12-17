@@ -64,7 +64,7 @@ const moduleGate = (position: number): Gate => ({
 });
 const guidedThesis = (e: TowerEvidence) => e.awardKeys.some((k) => /^activity:v2:\d+:thesis$/.test(k));
 const maxCompany = (e: TowerEvidence) => Math.max(0, ...e.holdings.filter((h) => !h.etf).map((h) => h.percent));
-const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.core).reduce((s, h) => s + h.percent, 0);
+const corePercent = (e: TowerEvidence) => e.holdings.filter((h) => h.etf).reduce((s, h) => s + h.percent, 0);
 const sectors = (e: TowerEvidence) => new Set(e.holdings.map((h) => h.sector)).size;
 const capOk = (e: TowerEvidence) => e.holdings.length > 0 && maxCompany(e) <= 20 + 1e-6;
 
@@ -90,7 +90,7 @@ export const GATES: Record<FloorId, Gate[]> = {
   ],
   6: [
     { key: "hold-4", label: "Hold 4 or more investments", met: (e) => e.holdings.length >= 4 },
-    { key: "core-40", label: "Build your core ETF to 40% or more", met: (e) => corePercent(e) >= 40 },
+    { key: "core-40", label: "Build your ETFs to 40% or more", met: (e) => corePercent(e) >= 40 },
     { key: "cap-20", label: "Keep every company at 20% or less", met: capOk },
     moduleGate(7),
     moduleGate(8),
@@ -158,7 +158,7 @@ export function towerBadges(e: TowerEvidence): Badge[] {
     ["reasoned-watcher", "Reasoned Watcher", e.watchlistReasons >= 3],
     ["first-trade", "First Trade", e.ordersWithThesis >= 1],
     ["diversified", "Diversified", sectors(e) >= 3],
-    ["core-etf", "Core ETF Established", corePercent(e) >= 40],
+    ["core-etf", "ETF Base Established", corePercent(e) >= 40],
     ["cap-keeper", "Cap Keeper", capOk(e) && e.recordedCloses >= 10],
     ["explained-move", "Explained a Move", e.priceMoveExplanations >= 1],
     ["pulse-regular", "Pulse Regular", new Set(e.pulseDays).size >= 5],

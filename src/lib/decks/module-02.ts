@@ -168,7 +168,7 @@ export const module02: LessonDeck = {
       ],
       layout: "guide",
       tiles: [
-        { label: "Portfolio", value: "Core ETFs percentage" },
+        { label: "Portfolio", value: "ETFs percentage" },
         { label: "Watchlist", value: "ETF categories" },
         { label: "Order ticket", value: "Thesis and cash checks" },
         { label: "ASX Radar", value: "Observe price and volume" },
@@ -221,7 +221,7 @@ export const module02: LessonDeck = {
       mission: {
         to: "/portfolio",
         steps: [
-          "Read Core ETFs and the allocation chart in Portfolio.",
+          "Read ETFs and the allocation chart in Portfolio.",
           "Plan towards ≥45% broad core; check company caps and available cash.",
           "Place a thesis-backed virtual adjustment and review the mix after its simulated fill.",
         ],

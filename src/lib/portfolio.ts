@@ -380,22 +380,21 @@ export function allocationGap(state: DemoState, feed: PortfolioFeed) {
   return { core, percent, target: value * 0.4, gap: Math.max(0, value * 0.4 - core) };
 }
 
-/** Every dollar of the portfolio in exactly one group, so the four always add up to its value. */
+/** Every dollar of the portfolio in exactly one group, so the three always add up to its value. */
 export function allocationSlices(state: DemoState, feed: PortfolioFeed) {
   const rows = holdingRows(state, feed);
   const sum = (keep: (row: HoldingRow) => boolean) =>
     rows.filter(keep).reduce((total, row) => total + row.value, 0);
   return {
     cash: state.cash,
-    core: sum((row) => row.etf && isCoreEtf(row.code)),
-    focused: sum((row) => row.etf && !isCoreEtf(row.code)),
+    etfs: sum((row) => row.etf),
     companies: sum((row) => !row.etf),
   };
 }
 
-/** Holdings as the table lists them: core ETFs, then focused ETFs, then companies. */
+/** Holdings as the table lists them: ETFs first, then companies. */
 export function holdingsInDisplayOrder(rows: HoldingRow[]) {
-  const rank = (row: HoldingRow) => (row.etf ? (isCoreEtf(row.code) ? 0 : 1) : 2);
+  const rank = (row: HoldingRow) => (row.etf ? 0 : 1);
   return [...rows].sort((a, b) => rank(a) - rank(b));
 }
 

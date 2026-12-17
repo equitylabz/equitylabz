@@ -1,4 +1,3 @@
-import { isCoreEtf } from "@/lib/watchlist-data";
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertTriangle, ArrowRight, CheckCircle2, FastForward, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -223,7 +222,7 @@ export function PortfolioOrderTicket({
           <ul className="mt-2 space-y-1 text-xs leading-relaxed">
             <li>
               {instrument?.etf
-                ? `${code} is ${isCoreEtf(code) ? "a broad core ETF: it counts toward the 40% core target" : "a focused ETF: it does not count toward the 40% core target"}. The single-company cap does not apply.`
+                ? `${code} is an ETF: it counts toward the 40% ETF target. The single-company cap does not apply.`
                 : `Projected ${code} weight: ${Number.isFinite(projectedWeight) ? projectedWeight.toFixed(1) : "0.0"}% · cap 20%.`}
             </li>
             <li>

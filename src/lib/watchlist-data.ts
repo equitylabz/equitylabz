@@ -17,14 +17,14 @@ export const ETF_CATEGORIES = [
   ["Fixed Income, Bonds & Cash", "Cash and bond funds with different interest-rate and credit risks."],
   ["Property ETF", "Listed property exposures in Australia and overseas."],
   ["Infrastructure", "Companies and assets such as transport, utilities and communications networks."],
-  ["Technology & Innovation", "Focused technology themes; these are satellites, not broad core funds."],
+  ["Technology & Innovation", "Focused technology themes; narrower than a whole-market fund."],
   ["Resources & Commodities", "Focused resource-company and commodity exposures."],
   ["Healthcare & Financials (Specialty)", "Focused health-care and financial-sector exposures."],
 ] as const;
 
-export const CORE_ETF_CODES = ["VAS", "A200", "IOZ", "STW", "VGS", "IVV", "QUAL", "VGAD"] as const;
+/** Every ETF counts equally toward the 40% ETF target; there is no core or focused split. */
 export function isCoreEtf(code: string) {
-  return (CORE_ETF_CODES as readonly string[]).includes(code);
+  return WATCHLIST_ITEMS.some((item) => item.code === code && item.etf);
 }
 
 type CompanySeed = [
@@ -222,7 +222,7 @@ export const WATCHLIST_ITEMS: WatchlistItem[] = [
       volumeShares: Math.round((95000 + index * 28711) * relativeVolume),
       dividendYield: null, pe: null,
       low52: Number((price * 0.78).toFixed(2)), high52: Number((price * 1.16).toFixed(2)),
-      fum, fee: null, topHoldings, goodFor, core: isCoreEtf(code),
+      fum, fee: null, topHoldings, goodFor, core: true,
     };
   }),
 ];
@@ -288,7 +288,7 @@ export function watchlistLearningTip(item: WatchlistItem, quote: WatchlistQuote)
   const position = rangePosition(quote.price, item.low52, item.high52);
   const activity = quote.relativeVolume >= 1.2 ? "above its sample activity baseline" : "not unusually active against its sample baseline";
   const specifics = item.etf
-    ? `${item.core ? "It counts as a broad core ETF" : "It is a focused satellite and does not count toward the core target"}; FUM ${item.fum ?? "not shown"}, ${item.fee ?? "fee not shown"}.`
+    ? `It counts toward the 40% ETF target; FUM ${item.fum ?? "not shown"}, ${item.fee ?? "fee not shown"}.`
     : `Market cap is a sample $${item.marketCapBn?.toFixed(1)}B; dividend yield ${item.dividendYield === null ? "is not shown" : `${item.dividendYield.toFixed(1)}%`} and P/E ${item.pe === null ? "is not applicable or not shown" : item.pe.toFixed(1)}. The $2,000 order cap applies.`;
   return `${item.code} moved ${quote.change >= 0 ? "+" : ""}${quote.change.toFixed(2)}% and is ${activity}. Its price sits ${position.toFixed(0)}% of the way from its 52-week low to high. ${specifics} What evidence would support your thesis—and what would make you change it?`;
 }

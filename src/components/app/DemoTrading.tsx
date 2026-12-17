@@ -93,7 +93,7 @@ export function PortfolioDemo() {
           aria-label="Diversification health"
         />
         <p className="mt-2 text-xs text-muted-foreground">
-          Classroom indicator: up to 60 points for the 40% ETF core target and 40 for invested
+          Classroom indicator: up to 60 points for the 40% ETF target and 40 for invested
           share. All-cash portfolios score zero; a company above 20% scores zero. ETF overlap and
           market risk remain.
         </p>
