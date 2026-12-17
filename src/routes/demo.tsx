@@ -63,7 +63,7 @@ const GUEST_TOWER_EVIDENCE: TowerEvidence = {
 const GUEST_TOWER_STATUS = towerStatus(GUEST_TOWER_EVIDENCE);
 
 function GuestTowerPreview() {
-  const [openFloor, setOpenFloor] = useState<FloorId | null>(null);
+  const [openFloor, setOpenFloor] = useState<FloorId | null | undefined>(undefined);
   return (
     <div className="space-y-8">
       <TowerGraphic name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={setOpenFloor} />

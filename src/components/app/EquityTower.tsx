@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Award, Check, Clock, Lock, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Award, CalendarCheck, Check, ChevronDown, Circle, Clock, Eye, GraduationCap, LayoutGrid, Lock, MessageSquareText, Newspaper, PenLine, PieChart, Radar, Scale, ShieldCheck, ShoppingCart, Sparkles, Star, Trophy, type LucideIcon } from "lucide-react";
 import f1 from "@/assets/tower-icons/floor-1.webp.asset.json";
 import f2 from "@/assets/tower-icons/floor-2.webp.asset.json";
 import f3 from "@/assets/tower-icons/floor-3.webp.asset.json";
@@ -13,7 +13,7 @@ import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
 import { FLOORS, towerBadges, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
 import { gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
-import { floorSentence, FLOOR_GUIDE } from "@/lib/tower-journey";
+import { briefingAction, briefingRows, lockedFloorNote, CADET_WELCOME, FLOOR_BRIEFINGS, type BriefingRowState, type PractiseIcon } from "@/lib/tower-journey";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useDemo } from "./DemoProvider";
@@ -61,7 +61,7 @@ type FloorState = "earned" | "current" | "locked";
 
 const PILL: Record<FloorState, string> = {
   earned: "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-  current: "border-home-amber bg-home-amber text-home-navy shadow-home-glow",
+  current: "border-home-amber bg-home-amber text-home-navy",
   locked: "border-transparent bg-tower-locked text-tower-locked-foreground hover:bg-tower-locked/85",
 };
 
@@ -75,6 +75,22 @@ const STATE_LABEL: Record<FloorState, string> = {
   earned: "Reached",
   current: "You are here",
   locked: "Locked",
+};
+
+const PRACTISE_ICONS: Record<PractiseIcon, LucideIcon> = {
+  watch: Eye,
+  reason: MessageSquareText,
+  module: GraduationCap,
+  thesis: PenLine,
+  order: ShoppingCart,
+  radar: Radar,
+  compare: Scale,
+  spread: LayoutGrid,
+  balance: PieChart,
+  review: CalendarCheck,
+  defend: ShieldCheck,
+  pulse: Newspaper,
+  class: Trophy,
 };
 
 function FloorPill({
@@ -91,11 +107,12 @@ function FloorPill({
   return (
     <button
       type="button"
+      id={`floor-pill-${floor.id}`}
       aria-expanded={isOpen}
-      aria-controls="floor-detail"
+      aria-controls={`floor-brief-${floor.id}`}
       onClick={onToggle}
-      className={`flex min-h-14 w-full items-center gap-3 rounded-full border-2 px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:px-4 ${PILL[state]} ${
-        isOpen ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : ""
+      className={`flex min-h-14 w-full scroll-mt-6 items-center gap-3 rounded-full border-2 px-3 py-2 text-left transition-[box-shadow,background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none sm:px-4 ${PILL[state]} ${
+        isOpen && state !== "locked" ? "ring-3 ring-primary ring-offset-2 ring-offset-card shadow-home-glow" : ""
       }`}
     >
       <span className="relative shrink-0">
@@ -114,35 +131,188 @@ function FloorPill({
       <span className="shrink-0 text-right text-xs font-bold uppercase tracking-wide opacity-90">
         {state === "locked" ? `${floor.minXp.toLocaleString("en-AU")} XP` : STATE_LABEL[state]}
       </span>
+      {state === "locked" ? <Lock className="size-5 shrink-0 opacity-80" aria-hidden /> : <ChevronDown className={`size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`} aria-hidden />}
     </button>
   );
 }
 
-/** Part 1 — where you are: floor, one "You proved… Now you…" sentence, XP bar and the Tower with the lift on your floor. */
+function BriefingPart({ title, children, mint = false }: { title: string; children: ReactNode; mint?: boolean }) {
+  return (
+    <section className={mint ? "rounded-2xl bg-secondary p-4 text-secondary-foreground" : ""}>
+      <h4 className={`text-xs font-bold uppercase tracking-[0.14em] ${mint ? "" : "text-primary"}`}>{title}</h4>
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+const ROW_ICON: Record<BriefingRowState, ReactNode> = {
+  done: <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-4" aria-hidden /></span>,
+  needed: <Clock className="size-6 text-gold-foreground" aria-hidden />,
+  past: <Circle className="size-6 text-muted-foreground" aria-hidden />,
+  ahead: <Circle className="size-6 text-muted-foreground" aria-hidden />,
+  sample: <Circle className="size-6 text-muted-foreground" aria-hidden />,
+};
+
+function useStepGo(onTarget?: TowerTargetHandler) {
+  const navigate = useNavigate();
+  const { setActiveModule } = useDemo();
+  return (step: Pick<TowerStep, "to" | "module" | "target"> | null) => {
+    if (!step) return void navigate({ to: "/portfolio" });
+    if (step.target && onTarget) return onTarget(step.target);
+    if (step.module) setActiveModule(step.module);
+    void navigate(step.to === "/equityed" ? { to: "/equityed", search: { open: step.module ?? 1 } } : { to: step.to });
+  };
+}
+
+/** The reading that opens under a tapped floor: who works here, where it leads, what you practise, what you prove, one button. */
+function FloorBriefing({ floor, status, evidence, onTarget }: { floor: (typeof FLOORS)[number]; status: TowerStatus; evidence: TowerEvidence | null; onTarget?: TowerTargetHandler }) {
+  const go = useStepGo(onTarget);
+  const current = status.floor.id;
+  const brief = FLOOR_BRIEFINGS[floor.id];
+  const next = FLOORS[floor.id] ?? null;
+  const rows = evidence ? briefingRows(floor.id, status, evidence) : [];
+  const action = briefingAction(floor.id, status, evidence);
+  const sample = evidence?.source !== "account";
+  const kept = !sample && floor.id < (evidence?.startingFloor?.floor ?? 0);
+  const chip = floor.id < current
+    ? <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground"><Check className="size-3.5" aria-hidden /> Floor complete</span>
+    : floor.id === current
+      ? <span className="rounded-full bg-home-amber px-3 py-1 text-xs font-bold text-home-navy">You are here</span>
+      : null;
+  const buttonClass = "min-h-12 w-full text-base font-bold";
+  return (
+    <div className="rounded-3xl border-2 border-primary/35 bg-card p-4 shadow-card sm:p-6">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+        <img src={FLOOR_ICONS[floor.id]} alt="" width={64} height={64} className="size-16 shrink-0 rounded-2xl bg-secondary object-contain p-1" />
+        <div className="min-w-0">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Floor {floor.id} of 7{floor.nickname ? ` · ${floor.nickname}` : ""}</p>
+          <h3 className="font-display text-2xl font-extrabold tracking-tight">{floor.name}</h3>
+          <p className="mt-1.5">{chip}</p>
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-5">
+        {floor.id === 1 && current === 1 ? (
+          <p className="rounded-2xl bg-secondary p-4 text-sm font-medium leading-relaxed text-secondary-foreground">{CADET_WELCOME}</p>
+        ) : null}
+        {sample ? <p className="rounded-xl bg-gold-soft px-4 py-3 text-sm font-semibold">Sample preview — sign in to track your progress.</p> : null}
+        {kept ? <p className="rounded-xl bg-muted/60 px-4 py-3 text-sm">You kept this floor from before the Tower opened, so some of its tasks may show as not done.</p> : null}
+
+        <BriefingPart title="Who works here">
+          <p className="text-base leading-relaxed">{brief.who}</p>
+        </BriefingPart>
+
+        <BriefingPart title="Real jobs and study" mint>
+          <dl className="space-y-2 text-sm leading-relaxed">
+            <div><dt className="inline font-bold">Where they work: </dt><dd className="inline font-sans">{brief.work}</dd></div>
+            <div><dt className="inline font-bold">School subjects that help: </dt><dd className="inline font-sans">{brief.subjects}</dd></div>
+            <div><dt className="inline font-bold">Study pathway: </dt><dd className="inline font-sans">{brief.pathway}</dd></div>
+          </dl>
+          <p className="mt-2 text-xs opacity-80">General career information only. Equitylabz does not promise a job, a course place or school credit.</p>
+        </BriefingPart>
+
+        <BriefingPart title="On this floor you practise">
+          <ul className="space-y-2">
+            {brief.practise.map((p) => {
+              const Icon = PRACTISE_ICONS[p.icon];
+              return (
+                <li key={p.text} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-sm font-medium">
+                  <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary"><Icon className="size-5" aria-hidden /></span>
+                  <span className="min-w-0">{p.text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </BriefingPart>
+
+        <BriefingPart title={next ? `To move up to ${next.name} you prove` : "Top floor"}>
+          {next ? (
+            <ul className="space-y-2">
+              {rows.map((r) => (
+                <li key={r.key} data-state={r.state} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl bg-muted/45 px-3 py-2.5">
+                  {ROW_ICON[r.state]}
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">{r.label}</span>
+                    <span className={`block text-xs font-semibold ${r.state === "done" ? "text-primary" : r.state === "needed" ? "text-gold-foreground" : "text-muted-foreground"}`}>{r.note}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm leading-relaxed">This is the top floor, so there is no further promotion. Students arrive here after finishing every Wealth Planner task, including the portfolio defense.</p>
+          )}
+        </BriefingPart>
+
+        {action.kind === "locked" ? null : action.kind === "signin" ? (
+          <Button asChild className={`${buttonClass} bg-primary text-primary-foreground hover:bg-primary/90`}><Link to="/auth">{action.label} <ArrowRight className="size-5" aria-hidden /></Link></Button>
+        ) : action.kind === "revisit" ? (
+          <Button variant="outline" onClick={() => go({ to: action.to, ...(action.module === undefined ? {} : { module: action.module }) })} className={`${buttonClass} border-2 border-primary text-primary`}>{action.label} <ArrowRight className="size-5" aria-hidden /></Button>
+        ) : (
+          <Button onClick={() => go(action.step)} className={`${buttonClass} h-auto whitespace-normal bg-primary py-3 text-primary-foreground hover:bg-primary/90`}>{action.label} <ArrowRight className="size-5 shrink-0" aria-hidden /></Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FloorRow({ floor, state, isOpen, onToggle, banded, children }: { floor: (typeof FLOORS)[number]; state: FloorState; isOpen: boolean; onToggle: () => void; banded: boolean; children: ReactNode }) {
+  // Keep the reading mounted while it folds away, then drop it.
+  const [mounted, setMounted] = useState(isOpen);
+  if (isOpen && !mounted) setMounted(true);
+  return (
+    <li className={banded ? "lg:absolute lg:inset-x-0 lg:top-(--band) lg:-translate-y-1/2" : ""} style={{ "--band": `${FLOOR_BAND_PCT[floor.id]}%` } as CSSProperties}>
+      <FloorPill floor={floor} state={state} isOpen={isOpen} onToggle={onToggle} />
+      <div
+        id={`floor-brief-${floor.id}`}
+        role="region"
+        aria-label={`Floor ${floor.id} · ${floor.name}`}
+        aria-hidden={!isOpen}
+        className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        onTransitionEnd={(event) => { if (!isOpen && event.target === event.currentTarget) setMounted(false); }}
+      >
+        <div className="min-h-0 overflow-hidden" inert={!isOpen}>
+          {mounted ? <div className="px-0.5 pb-3 pt-3">{children}</div> : null}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** Part 1 — where you are: floor, XP bar and the Tower. Tapping a floor opens its briefing right under it, one at a time. */
 export function TowerGraphic({
   name,
   status,
   evidence,
   openFloor,
   onOpenFloor,
+  onTarget,
 }: {
   name: string;
   status: TowerStatus;
   evidence: TowerEvidence | null;
-  openFloor: FloorId | null;
+  /** undefined = nothing chosen yet, so the student's own floor is open. */
+  openFloor: FloorId | null | undefined;
   onOpenFloor: (floor: FloorId | null) => void;
+  onTarget?: TowerTargetHandler;
 }) {
-  const [towerOpen, setTowerOpen] = useState(false);
-  const towerVisible = towerOpen || openFloor !== null;
+  const [buildingOpen, setBuildingOpen] = useState(false);
   const current = status.floor.id;
+  const open = openFloor === undefined ? current : openFloor;
+  const banded = open === null;
   const sample = evidence?.source !== "account";
-  const shown = openFloor ?? current;
-  const shownFloor = FLOORS[shown - 1]!;
-  const guide = FLOOR_GUIDE[shown];
-  const words = floorSentence(shown, current);
-  const kept = shown === current && current > 1 && evidence?.startingFloor?.floor === current;
   const pct = status.next ? Math.min(100, Math.max(0, Math.round((status.xp / Math.max(1, status.next.minXp)) * 100))) : 100;
   const badges = evidence ? towerBadges(evidence).filter((b) => b.earned) : [];
+  const toggle = (id: FloorId) => {
+    const opening = open !== id;
+    onOpenFloor(opening ? id : null);
+    if (!opening) return;
+    // The floor above may fold away, so bring the tapped floor back into view once it settles.
+    window.setTimeout(() => {
+      const pill = document.getElementById(`floor-pill-${id}`);
+      const top = pill?.getBoundingClientRect().top ?? 0;
+      if (top < 0 || top > window.innerHeight - 140) pill?.scrollIntoView?.({ block: "start" });
+    }, 280);
+  };
   return (
     <JourneyCard step={1} label="Where you are" icon={FLOOR_ICONS[current]} title={`${status.floor.name} · Floor ${current} of 7`} instruction={sample ? "Mia's sample Tower · nothing is saved" : `${name}, this is your floor in the Equity Tower.`}>
       <div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={status.next ? `XP toward ${status.next.name}` : "Top floor"}>
@@ -150,28 +320,17 @@ export function TowerGraphic({
       </div>
       <p className="mt-2 text-sm font-semibold tabular-nums">★ {status.xp.toLocaleString("en-AU")} XP<span className="font-normal text-muted-foreground"> · {status.next ? `${status.next.minXp.toLocaleString("en-AU")} XP needed for ${status.next.name}` : "Top floor reached"}</span></p>
 
-      <div id="floor-detail" aria-live="polite" className="mt-4 rounded-2xl bg-secondary p-4">
-        {shown !== current ? (
-          <p className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-display text-lg font-extrabold tracking-tight">Floor {shown} · {shownFloor.name}<span className="ml-2 text-sm font-semibold text-muted-foreground">{shown < current ? "Reached" : `Locked · ${shownFloor.minXp.toLocaleString("en-AU")} XP`}</span></span>
-            <button type="button" onClick={() => onOpenFloor(null)} className="min-h-11 rounded-lg px-2 text-sm font-semibold text-primary hover:underline">Back to my floor</button>
-          </p>
-        ) : null}
-        <p className="text-base">{kept ? "You kept this floor from before the Tower opened." : <><strong>{words.proved}</strong> {guide.proved}</>}</p>
-        <p className="mt-1 text-base"><strong>{words.now}</strong> {guide.now}</p>
-      </div>
-
       {badges.length ? (
         <ul aria-label="Badges earned" className="mt-3 flex flex-wrap gap-2">
           {badges.map((b) => <li key={b.key} className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-3 py-1.5 text-xs font-bold"><Award className="size-4 text-gold-foreground" aria-hidden />{b.name}</li>)}
         </ul>
       ) : null}
 
-      <button type="button" aria-expanded={towerVisible} aria-controls="tower-building" onClick={() => setTowerOpen((open) => !open)} className="mt-4 min-h-11 w-full rounded-xl bg-muted/60 px-4 py-3 text-left text-sm font-bold text-primary lg:hidden">{towerVisible ? "Hide the Tower" : "See the whole Tower"}</button>
-      <div id="tower-building" className={`${towerVisible ? "" : "hidden"} lg:block`}>
-        <p className="mt-3 text-sm text-muted-foreground">Tap a floor to see what it asks for.</p>
-      <div className="relative mt-6 grid gap-6 lg:block">
-        <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:mx-0 lg:max-w-[290px]">
+      <p className="mt-4 text-sm text-muted-foreground">Tap your floor, or one you have finished, to see who works there, what you practise and what you prove. Higher floors open as you climb.</p>
+      <button type="button" aria-expanded={buildingOpen} aria-controls="tower-building" onClick={() => setBuildingOpen((v) => !v)} className="mt-3 min-h-11 w-full rounded-xl bg-muted/60 px-4 py-3 text-left text-sm font-bold text-primary lg:hidden">{buildingOpen ? "Hide the building" : "Show the building"}</button>
+
+      <div className={`relative mt-5 grid gap-6 ${banded ? "lg:block" : "lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start lg:gap-8"}`}>
+        <div id="tower-building" className={`relative mx-auto w-full max-w-[230px] sm:max-w-[280px] lg:mx-0 lg:block lg:max-w-[290px] ${buildingOpen ? "" : "hidden"} ${banded ? "" : "lg:sticky lg:top-6"}`}>
           <img
             src={towerArt.url}
             alt="The Equity Tower, a seven-storey building with an external lift shaft"
@@ -201,17 +360,23 @@ export function TowerGraphic({
           </span>
         </div>
 
-        <ol className="grid gap-2.5 lg:absolute lg:inset-y-0 lg:left-[322px] lg:right-0 lg:block">
+        <ol className={`grid min-w-0 gap-2.5 ${banded ? "lg:absolute lg:inset-y-0 lg:left-[322px] lg:right-0 lg:block" : ""}`}>
           {[...FLOORS].reverse().map((f) => {
             const state: FloorState = f.id < current ? "earned" : f.id === current ? "current" : "locked";
             return (
-              <li key={f.id} className="flex items-center lg:absolute lg:inset-x-0 lg:top-(--band) lg:-translate-y-1/2" style={{ "--band": `${FLOOR_BAND_PCT[f.id]}%` } as CSSProperties}>
-                <FloorPill floor={f} state={state} isOpen={openFloor === f.id} onToggle={() => onOpenFloor(openFloor === f.id ? null : f.id)} />
-              </li>
+              <FloorRow key={f.id} floor={f} state={state} isOpen={open === f.id} onToggle={() => toggle(f.id)} banded={banded}>
+                {state === "locked" ? (
+                  <p role="status" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border-2 border-dashed border-home-violet/40 bg-home-violet-soft px-4 py-3 text-sm font-semibold text-home-violet">
+                    <Lock className="size-5" aria-hidden />
+                    <span className="min-w-0">{lockedFloorNote(f.id, status)}</span>
+                  </p>
+                ) : (
+                  <FloorBriefing floor={f} status={status} evidence={evidence} {...(onTarget ? { onTarget } : {})} />
+                )}
+              </FloorRow>
             );
           })}
         </ol>
-      </div>
       </div>
     </JourneyCard>
   );
@@ -253,15 +418,9 @@ export function NextFloorChecklist({ status, evidence }: { status: TowerStatus; 
 
 /** Part 2 — one next step: a single continue card with one button. */
 export function NextStepCard({ status, evidence, onTarget, guest = false }: { status: TowerStatus; evidence: TowerEvidence | null; onTarget: TowerTargetHandler; guest?: boolean }) {
-  const navigate = useNavigate();
-  const { setActiveModule } = useDemo();
+  const goStep = useStepGo(onTarget);
   const step: TowerStep | null = evidence ? nextStep(status.next?.id ?? null, evidence, status.xpToNext) : null;
-  const go = () => {
-    if (!step) return void navigate({ to: "/portfolio" });
-    if (step.target) return onTarget(step.target);
-    if (step.module) setActiveModule(step.module);
-    void navigate(step.to === "/equityed" ? { to: "/equityed", search: { open: step.module ?? 1 } } : { to: step.to });
-  };
+  const go = () => goStep(step);
   const badge = step?.target === "stage0" ? "First Watch" : step?.target === "explain" ? "Explained a Move" : step?.to === "/portfolio" && step.title.includes("first") ? "First Trade" : null;
   const buttonClass = "mt-5 min-h-12 bg-card px-6 text-base font-bold text-primary hover:bg-card/90";
   return (

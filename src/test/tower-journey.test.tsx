@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextFloorChecklist, NextStepCard, TowerGraphic } from "@/components/app/EquityTower";
 import { towerStatus, type FloorId, type TowerEvidence } from "@/lib/equity-tower";
-import { FLOOR_GUIDE } from "@/lib/tower-journey";
+import { briefingAction, briefingRows, FLOOR_BRIEFINGS, lockedFloorNote } from "@/lib/tower-journey";
 import { gateRows, nextStep } from "@/lib/tower-steps";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -53,30 +53,68 @@ describe("Get Started three parts", () => {
     const status = towerStatus(evidence);
     expect(status.floor.id).toBe(floor);
     expect(nextStep(status.next?.id ?? null, evidence, status.xpToNext)?.title).toBe(action);
-    const guide = FLOOR_GUIDE[floor];
-
     const { container } = render(<>
-      <TowerGraphic name="Student" status={status} evidence={evidence} openFloor={null} onOpenFloor={vi.fn()} />
+      <TowerGraphic name="Student" status={status} evidence={evidence} openFloor={undefined} onOpenFloor={vi.fn()} />
       <NextStepCard status={status} evidence={evidence} onTarget={vi.fn()} />
       <NextFloorChecklist status={status} evidence={evidence} />
     </>);
     const part = (n: number) => container.querySelector(`[data-part="${n}"]`);
 
     expect(container.querySelectorAll("[data-part]")).toHaveLength(3);
-    expect(part(1)?.textContent).toContain(`You proved: ${guide.proved}`);
-    expect(part(1)?.textContent).toContain(`Now you: ${guide.now}`);
+    // The student's own floor is open by default, right under its pill, and is the only one open.
+    expect(container.querySelectorAll('[data-part="1"] button[aria-expanded="true"][aria-controls^="floor-brief-"]')).toHaveLength(1);
+    const brief = within(container.querySelector<HTMLElement>(`#floor-brief-${floor}`)!);
+    expect(brief.getByText(FLOOR_BRIEFINGS[floor].who)).toBeInTheDocument();
+    expect(brief.getByRole("button", { name: `Start: ${action}` })).toBeEnabled();
     expect(screen.getByRole("heading", { name: action })).toBeInTheDocument();
     expect(part(2)?.querySelectorAll("button, a")).toHaveLength(1);
     for (const row of gateRows(status.next!.id, evidence)) expect(part(3)?.textContent).toContain(row.label);
     expect(part(3)?.querySelectorAll("button, a")).toHaveLength(0);
   });
 
-  it("a tapped locked floor describes what will be proved without claiming it", () => {
+  it("floors above the student's own stay closed: a tap only says what opens them", () => {
     const status = towerStatus(tellerEvidence);
-    const { container } = render(<TowerGraphic name="Student" status={status} evidence={tellerEvidence} openFloor={5} onOpenFloor={vi.fn()} />);
-    const detail = container.querySelector("#floor-detail")?.textContent ?? "";
-    expect(detail).toContain("To get here you will prove:");
-    expect(detail).toContain(FLOOR_GUIDE[5].proved);
+    const { container } = render(<TowerGraphic name="Student" status={status} evidence={tellerEvidence} openFloor={3} onOpenFloor={vi.fn()} />);
+    const next = container.querySelector("#floor-brief-3")?.textContent ?? "";
+    expect(next).toBe("Banker is closed for now. Finish every Teller task and reach 350 XP to open it.");
+    expect(container.querySelectorAll("#floor-brief-3 button, #floor-brief-3 a")).toHaveLength(0);
+    expect(lockedFloorNote(5, status)).toBe("Investor is closed for now. Floors open one at a time, so finish your Teller tasks first.");
+    expect(container.querySelector("#floor-brief-2")?.textContent).toBe("");
+  });
+
+  it("the Junior Cadet briefing lists exactly the task that opens Teller, and welcomes only a Cadet", () => {
+    const cadet = base();
+    const status = towerStatus(cadet);
+    expect(briefingRows(1, status, cadet).map((r) => [r.label, r.state])).toEqual([
+      ["Earn 30 XP in total", "needed"],
+      ["Add 3 companies you know to your Watchlist", "needed"],
+    ]);
+    const { container, unmount } = render(<TowerGraphic name="Student" status={status} evidence={cadet} openFloor={1} onOpenFloor={vi.fn()} />);
+    expect(container.querySelector("#floor-brief-1")?.textContent).toContain("Welcome to the Equity Tower!");
+    unmount();
+    const teller = render(<TowerGraphic name="Student" status={towerStatus(tellerEvidence)} evidence={tellerEvidence} openFloor={1} onOpenFloor={vi.fn()} />);
+    const brief = teller.container.querySelector<HTMLElement>("#floor-brief-1")!;
+    expect(brief.textContent).not.toContain("Welcome to the Equity Tower!");
+    expect(within(brief).getByText("Floor complete")).toBeInTheDocument();
+    expect(within(brief).getByRole("button", { name: "Revisit this floor's tasks" })).toBeEnabled();
+  });
+
+  it("each module is its own row and a kept floor never claims tasks that were not done", () => {
+    const kept = base({ xp: 700, startingFloor: { floor: 4, radarKept: true } });
+    const status = towerStatus(kept);
+    expect(status.floor.id).toBe(4);
+    const teller = briefingRows(2, status, kept);
+    expect(teller.map((r) => r.label)).toEqual(["Earn 350 XP in total", "Finish Module 1 and pass its quiz", "Finish Module 2 and pass its quiz", "Give a reason for each of your 3 picks"]);
+    expect(teller.map((r) => r.state)).toEqual(["done", "past", "past", "past"]);
+    expect(briefingRows(7, status, kept)).toEqual([]);
+  });
+
+  it("sample evidence never ticks a briefing row and its button asks for sign-in", () => {
+    const sample = base({ source: "sample", watchlist: ["CBA", "WOW", "BHP"], watchlistReasons: 3, xp: 500 });
+    const status = towerStatus(sample);
+    expect(briefingRows(1, status, sample).every((r) => r.state === "sample")).toBe(true);
+    expect(briefingAction(1, status, sample)).toEqual({ kind: "signin", label: "Sign in to start this floor" });
+    expect(briefingAction(2, status, sample).kind).toBe("locked");
   });
 
   it("the Penthouse turns the next step into today in your portfolio", () => {

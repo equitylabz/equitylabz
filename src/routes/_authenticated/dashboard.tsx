@@ -101,7 +101,7 @@ function Home() {
   const firstName = account.handle.split(/[\s_.]/)[0] || account.handle;
 
   const tower = useTower();
-  const [openFloor, setOpenFloor] = useState<FloorId | null>(null);
+  const [openFloor, setOpenFloor] = useState<FloorId | null | undefined>(undefined);
   const [marketOpen, setMarketOpen] = useState(false);
   const [task, setTask] = useState<TowerTarget | null>(null);
   const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
@@ -118,7 +118,7 @@ function Home() {
       <h1 className="sr-only">Get Started</h1>
       {journeyReady ? <>
         <PromotionBanner userId={account.userId} floor={tower.status.floor.id} />
-        <TowerGraphic name={firstName} status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} />
+        <TowerGraphic name={firstName} status={tower.status} evidence={tower.evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} onTarget={onTarget} />
 
         {task === "stage0" ? <StarterPicker onDone={closeTask} /> : task === "compare" ? <CompareCompanies onClose={closeTask} /> : task === "explain" ? <ExplainMove onClose={closeTask} /> : task === "review" ? <WeeklyReview evidence={tower.evidence} onClose={closeTask} /> : (
           <NextStepCard status={tower.status} evidence={tower.evidence} onTarget={onTarget} />
