@@ -1,3 +1,4 @@
+import { isCoreEtf } from "@/lib/watchlist-data";
 import { useEffect, useState } from "react";
 import { fillPendingNow } from "@/lib/demo-engine";
 import { useQuery } from "@tanstack/react-query";
@@ -279,7 +280,9 @@ function Holdings({
   const returnTone = marketValue.gain !== undefined && marketValue.gain < 0 ? "text-destructive" : "text-primary";
   const guardrail = (row: (typeof rows)[number]) =>
     row.etf
-      ? "Core ETF · company cap exempt"
+      ? isCoreEtf(row.code)
+        ? "Core ETF · counts toward 40%"
+        : "Focused ETF · not core"
       : row.overCap
         ? `OVER CAP · ${row.weight.toFixed(1)}% > 20%`
         : `Within cap · ${row.weight.toFixed(1)}%`;
