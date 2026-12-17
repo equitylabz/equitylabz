@@ -1,3 +1,4 @@
+import { gateProgress } from "@/lib/tower-steps";
 import type { ReactNode } from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -122,5 +123,15 @@ describe("Get Started three parts", () => {
     const status = towerStatus(evidence);
     render(<NextStepCard status={status} evidence={evidence} onTarget={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Today in your portfolio" })).toBeInTheDocument();
+  });
+  it("names the core ETFs and says focused ETFs do not count toward the 40% task", () => {
+    const e = base({ holdings: [
+      { code: "ATOM", sector: "Infrastructure", etf: true, core: false, percent: 9 },
+      { code: "VAS", sector: "Australian Shares", etf: true, core: true, percent: 12 },
+    ] });
+    const text = gateProgress("core-40", e);
+    expect(text).toContain("12.0% core ETF · 40% needed");
+    expect(text).toContain("VAS, A200, IOZ, STW, VGS, IVV, QUAL, VGAD");
+    expect(text).toContain("ATOM is a focused ETF and does not count");
   });
 });

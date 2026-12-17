@@ -3,7 +3,7 @@ import { GATES, moduleAt, modulePassed } from "./equity-tower";
 import type { DemoState } from "./demo-engine";
 import { ACTIVITY_XP } from "./decks/learning-activities";
 import { INSTRUMENTS, quote } from "./demo-market";
-import { isCoreEtf } from "./watchlist-data";
+import { CORE_ETF_CODES, isCoreEtf } from "./watchlist-data";
 
 export type StepLink = "/watchlist" | "/equityed" | "/portfolio" | "/dashboard";
 export type TowerTarget = "stage0" | "compare" | "explain" | "review";
@@ -62,7 +62,11 @@ export function gateProgress(key: string, e: TowerEvidence): string {
     case "first-order": return `${Math.min(1, e.ordersWithThesis)} of 1 order with a thesis`;
     case "compare": return `${Math.min(1, e.comparisons)} of 1 comparison saved`;
     case "hold-4": return `${e.holdings.length} of 4 investments`;
-    case "core-40": return `${core.toFixed(1)}% core ETF · 40% needed`;
+    case "core-40": {
+      const focused = e.holdings.filter((h) => h.etf && !h.core).map((h) => h.code);
+      const note = focused.length ? ` ${focused.join(", ")} ${focused.length === 1 ? "is a focused ETF and does" : "are focused ETFs and do"} not count.` : "";
+      return `${core.toFixed(1)}% core ETF · 40% needed. Core ETFs are ${CORE_ETF_CODES.join(", ")}.${note}`;
+    }
     case "cap-20": return e.holdings.length ? `Largest company ${largest.toFixed(1)}% · limit 20%` : "No holdings yet · limit 20%";
     case "weekly-reviews": return `${Math.min(2, e.weeklyReviews)} of 2 weekly reviews`;
     case "explain-move": return `${Math.min(1, e.priceMoveExplanations)} of 1 explanation saved`;
