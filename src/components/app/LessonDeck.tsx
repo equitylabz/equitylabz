@@ -7,6 +7,7 @@ import { ACARA_V9, MODULE_KITS } from "@/lib/module-kits";
 import { MODULES } from "@/lib/modules";
 import { recordScore } from "@/lib/demo-engine";
 import {
+  ACTIVITY_XP,
   activityKey,
   recordActivity,
   recordThesisActivity,
@@ -51,7 +52,7 @@ export function LessonDeck({ n }: { n: number }) {
   const again = "It is ticked off in this module — you do not need to do it again.";
   function award(activity: ActivityType) {
     if (state.reflections[activityKey(n, activity)] !== "earned")
-      toast.success(`${activity === "quick" ? "Quick check" : "Dilemma"} completed · 25 XP`, { description: again });
+      toast.success(`${activity === "quick" ? "Quick check" : "Dilemma"} completed · ${ACTIVITY_XP} XP`, { description: again });
     setState((old) => recordActivity(old, n, activity));
   }
   function grade() {
@@ -67,8 +68,8 @@ export function LessonDeck({ n }: { n: number }) {
   }
   const reward = (activity: ActivityType) =>
     state.reflections[activityKey(n, activity)] === "earned"
-      ? "25 XP earned · once only"
-      : "25 XP for a correct, reasoned response";
+      ? `${ACTIVITY_XP} XP earned · once only`
+      : `${ACTIVITY_XP} XP for a correct, reasoned response`;
   return (
     <div
       className="space-y-4"
@@ -297,15 +298,15 @@ export function LessonDeck({ n }: { n: number }) {
                   state.reflections[activityKey(n, "thesis")] === "earned"
                 }
                 onClick={() => {
-                  if (current.thesis) toast.success("Guided thesis completed · 25 XP", { description: again });
+                  if (current.thesis) toast.success(`Guided thesis completed · ${ACTIVITY_XP} XP`, { description: again });
                   if (current.thesis)
                     setState((old) => recordThesisActivity(old, n, current.thesis!, selection));
                 }}
               >
                 <CheckCircle2 />
                 {state.reflections[activityKey(n, "thesis")] === "earned"
-                  ? "Thesis activity complete · 25 XP earned"
-                  : "Save validated thesis · 25 XP"}
+                  ? `Thesis activity complete · ${ACTIVITY_XP} XP earned`
+                  : `Save validated thesis · ${ACTIVITY_XP} XP`}
               </Button>
               {state.reflections[`guided-thesis:v2:${n}`] ? (
                 <p className="rounded-xl border bg-card p-3 text-xs text-muted-foreground">

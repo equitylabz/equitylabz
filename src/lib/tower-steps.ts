@@ -1,6 +1,7 @@
 import type { FloorId, TowerEvidence, HoldingEvidence } from "./equity-tower";
 import { GATES, moduleAt, modulePassed } from "./equity-tower";
 import type { DemoState } from "./demo-engine";
+import { ACTIVITY_XP } from "./decks/learning-activities";
 import { INSTRUMENTS, quote } from "./demo-market";
 import { isCoreEtf } from "./watchlist-data";
 
@@ -19,12 +20,12 @@ export const GATE_STEPS: Record<string, TowerStep> = {
   ...Object.fromEntries(
     Array.from({ length: 10 }, (_, i) => i + 1).map((position): [string, TowerStep] => [
       `module-${position}`,
-      { title: `Finish Module ${position} and pass its quiz`, minutes: 20, xp: 175, to: "/equityed", module: moduleAt(position)?.n ?? position },
+      { title: `Finish Module ${position} and pass its quiz`, minutes: 20, xp: 100 + 3 * ACTIVITY_XP, to: "/equityed", module: moduleAt(position)?.n ?? position },
     ]),
   ),
   "watch-3": { title: "Add 3 companies you know to your Watchlist", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
   "watch-reasons": { title: "Give a reason for each of your 3 picks", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
-  "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: 25, to: "/equityed", module: 3 },
+  "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: ACTIVITY_XP, to: "/equityed", module: 3 },
   "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
   compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/dashboard", target: "compare" },
   "hold-4": { title: "Hold 4 or more investments", minutes: 10, xp: 0, to: "/portfolio" },

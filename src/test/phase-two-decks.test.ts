@@ -36,12 +36,12 @@ describe("Phase 2 learning contract", () => {
       }
     }
   });
-  it("pays the twelve new activity identities 25 XP each, once only", () => {
+  it("pays the twelve new activity identities 50 XP each, once only", () => {
     let state = initialDemo();
     for (const id of [5, 3, 7, 4])
       for (const act of ["quick", "dilemma", "thesis"] as const)
         state = recordActivity(state, id, act);
-    expect(demoXp(state)).toBe(300);
+    expect(demoXp(state)).toBe(600);
     expect(earnedXpKeys(state, 0)).toHaveLength(12);
     expect(recordActivity(state, 5, "quick")).toBe(state);
     expect(recordActivity(state, 11, "quick")).toBe(state);
@@ -54,9 +54,9 @@ describe("Phase 2 learning contract", () => {
     state = recordActivity(state, 5, "dilemma");
     expect(earnedXpKeys(state, 0)).toContain("lesson:5");
     expect(earnedXpKeys(state, 0)).toContain("activity:v2:1:quick");
-    expect(demoXp(state)).toBe(150);
+    expect(demoXp(state)).toBe(200);
     expect(pathwayProgress(state).mastery).toBe(before);
-    expect(demoXp(recordScore(state, 5, 2))).toBe(150);
+    expect(demoXp(recordScore(state, 5, 2))).toBe(200);
   });
   it.each([5, 3, 7, 4])("requires a valid risk-aware thesis role for legacy module %i", (id) => {
     const spec = LESSON_DECKS[id]!.slides[11]!.thesis!;
@@ -68,12 +68,12 @@ describe("Phase 2 learning contract", () => {
     const empty = initialDemo();
     expect(recordThesisActivity(empty, id, spec, [valid[0], valid[1], spec.roles[1]!])).toBe(empty);
     const recorded = recordThesisActivity(empty, id, spec, valid);
-    expect(demoXp(recorded)).toBe(25);
+    expect(demoXp(recorded)).toBe(50);
     expect(earnedXpKeys(recorded, 0)).toEqual([activityKey(id, "thesis")]);
     expect(recorded.reflections[`guided-thesis:v2:${id}`]).toContain(
       "review the risks after three closes",
     );
-    expect(demoXp(recordThesisActivity(recorded, id, spec, valid))).toBe(25);
+    expect(demoXp(recordThesisActivity(recorded, id, spec, valid))).toBe(50);
   });
   it("preserves activity completion and the saved thesis using the existing workspace shape", () => {
     const spec = LESSON_DECKS[7]!.slides[11]!.thesis!;
@@ -90,7 +90,7 @@ describe("Phase 2 learning contract", () => {
     ]);
     const restored = JSON.parse(JSON.stringify(newState));
     expect(restored).toMatchObject(old);
-    expect(demoXp(restored)).toBe(125);
+    expect(demoXp(restored)).toBe(150);
     expect(earnedXpKeys(restored, 0)).toContain("activity:v2:7:thesis");
   });
   it("calculates P/E 15×, handles non-positive earnings and separates price from market cap", () => {

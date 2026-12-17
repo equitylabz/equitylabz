@@ -23,11 +23,11 @@ describe("Phase 3 learning contract", () => {
       }
     }
   });
-  it("pays nine Phase 3 activities 25 XP each, once only", () => {
+  it("pays nine Phase 3 activities 50 XP each, once only", () => {
     let state = initialDemo();
     for (const id of [8, 9, 10])
       for (const act of ["quick", "dilemma", "thesis"] as const) state = recordActivity(state, id, act);
-    expect(demoXp(state)).toBe(225);
+    expect(demoXp(state)).toBe(450);
     expect(earnedXpKeys(state, 0)).toContain("activity:v2:10:thesis");
     expect(recordActivity(state, 10, "quick")).toBe(state);
   });
@@ -35,7 +35,7 @@ describe("Phase 3 learning contract", () => {
     const spec = LESSON_DECKS[id]!.slides[11]!.thesis!;
     const empty = initialDemo();
     expect(recordThesisActivity(empty, id, spec, [spec.validAssets[0]!, spec.postures[0]!, spec.roles[1]!])).toBe(empty);
-    expect(demoXp(recordThesisActivity(empty, id, spec, [spec.validAssets[0]!, spec.postures[0]!, spec.validRoles[0]!]))).toBe(25);
+    expect(demoXp(recordThesisActivity(empty, id, spec, [spec.validAssets[0]!, spec.postures[0]!, spec.validRoles[0]!]))).toBe(50);
   });
   it("matches the Module 8 fee example: $10k over 47 years", () => {
     expect(Math.round(feeGrowth(10000, 7, 0.18, 47) / 1000)).toBe(221);

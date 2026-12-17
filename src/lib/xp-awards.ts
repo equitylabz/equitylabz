@@ -1,9 +1,10 @@
 import type { DemoState } from "./demo-engine";
-import { isActivityKey } from "./decks/learning-activities";
+import { ACTIVITY_XP, isActivityKey } from "./decks/learning-activities";
 
 /** Fixed XP amounts; the database claim_xp function enforces the same values and caps. */
 export const XP_RULES = {
   lesson: 100,
+  activity: ACTIVITY_XP,
   thesis: 10,
   thesisCap: 10,
   balanced: 25,

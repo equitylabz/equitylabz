@@ -46,16 +46,16 @@ describe("Progressive curriculum rules", () => {
       }
     }
   });
-  it("awards 25 XP only once per valid Phase 1 activity, separately from mastery", () => {
+  it("awards 50 XP only once per valid Phase 1 activity, separately from mastery", () => {
     let state = initialDemo();
     for (const n of [1, 2, 6])
       for (const act of ["quick", "dilemma", "thesis"] as const)
         state = recordActivity(state, n, act);
-    expect(demoXp(state)).toBe(225);
-    expect(demoXp(recordActivity(state, 1, "quick"))).toBe(225);
+    expect(demoXp(state)).toBe(450);
+    expect(demoXp(recordActivity(state, 1, "quick"))).toBe(450);
     expect(earnedXpKeys(state, 0)).toHaveLength(9);
     expect(recordActivity(state, 11, "quick")).toBe(state);
-    expect(demoXp(recordScore(state, 1, 2))).toBe(325);
+    expect(demoXp(recordScore(state, 1, 2))).toBe(550);
   });
   it("round-trips activity completion inside existing reflection storage without losing old fields", () => {
     const old = {
@@ -89,7 +89,7 @@ describe("Progressive curriculum rules", () => {
       empty,
     );
     const earned = recordThesisActivity(empty, 1, spec, ["VAS", spec.postures[0]!, spec.roles[0]!]);
-    expect(demoXp(earned)).toBe(25);
+    expect(demoXp(earned)).toBe(50);
     expect(earned.reflections["guided-thesis:v2:1"]).toContain("I am investigating VAS");
   });
   it("keeps illustrative fee and stress-test arithmetic transparent", () => {

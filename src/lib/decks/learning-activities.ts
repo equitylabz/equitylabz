@@ -2,6 +2,8 @@ import type { DemoState } from "../demo-engine";
 import type { ThesisSpec } from "./types";
 export const ACTIVITY_MODULES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const ACTIVITY_TYPES = ["quick", "dilemma", "thesis"] as const;
+/** XP for each in-module task (quick check, dilemma, guided thesis); claim_xp pays the same amount. */
+export const ACTIVITY_XP = 50;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 export function activityKey(n: number, activity: ActivityType) {
   return `activity:v2:${n}:${activity}`;

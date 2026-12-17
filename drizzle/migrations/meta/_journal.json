@@ -148,6 +148,13 @@
       "when": 1797313723423,
       "tag": "0020_shorter_watchlist_reasons",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797497711963,
+      "tag": "0021_module_task_xp_50",
+      "breakpoints": true
     }
   ]
 }

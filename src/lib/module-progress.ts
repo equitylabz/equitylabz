@@ -1,5 +1,5 @@
 import type { DemoState } from "./demo-engine";
-import { activityKey } from "./decks/learning-activities";
+import { ACTIVITY_XP, activityKey } from "./decks/learning-activities";
 import { LESSON_DECKS } from "./lesson-decks";
 import { MODULES } from "./modules";
 
@@ -14,9 +14,9 @@ export function moduleTasks(state: Pick<DemoState, "scores" | "reflections">, n:
   const at = (i: number) => (i < 0 ? 0 : i);
   const tasks: ModuleTask[] = deck.full
     ? [
-        { key: "quick", label: "Quick check", xp: 25, slide: 6, done: earned("quick") },
-        { key: "dilemma", label: "Dilemma", xp: 25, slide: at(deck.slides.findIndex((s, i) => !!s.question && i !== 6)), done: earned("dilemma") },
-        { key: "thesis", label: "Guided thesis", xp: 25, slide: at(deck.slides.findIndex((s) => !!s.thesis)), done: earned("thesis") },
+        { key: "quick", label: "Quick check", xp: ACTIVITY_XP, slide: 6, done: earned("quick") },
+        { key: "dilemma", label: "Dilemma", xp: ACTIVITY_XP, slide: at(deck.slides.findIndex((s, i) => !!s.question && i !== 6)), done: earned("dilemma") },
+        { key: "thesis", label: "Guided thesis", xp: ACTIVITY_XP, slide: at(deck.slides.findIndex((s) => !!s.thesis)), done: earned("thesis") },
       ]
     : [];
   tasks.push({ key: "quiz", label: "Module quiz", xp: 100, slide: at(deck.slides.findIndex((s) => s.kind === "mastery")), done: moduleCompleted(state, n) });
