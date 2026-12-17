@@ -18,7 +18,7 @@ import { diversificationHealth } from "@/lib/classroom-learning";
 import { money } from "@/lib/demo-market";
 import { totalValue } from "@/lib/demo-engine";
 import { ChartNoAxesCombined, PieChart as PieIcon } from "lucide-react";
-const FILLS = ["var(--tone-teal)", "var(--tone-sky)", "var(--tone-amber)"];
+const FILLS = ["var(--tone-teal)", "var(--tone-sky)", "var(--tone-amber)", "var(--tone-violet)"];
 export function PortfolioInsights() {
   const { state } = useDemo();
   const [range, setRange] = useState("ALL");
@@ -183,7 +183,7 @@ export function PortfolioInsights() {
               <div key={s.name} className="flex items-center justify-between gap-3 text-xs">
                 <dt
                   className={
-                    i === 0 ? "text-tone-teal" : i === 1 ? "text-tone-sky" : "text-tone-amber"
+                    i === 0 ? "text-tone-teal" : i === 1 ? "text-tone-sky" : i === 2 ? "text-tone-amber" : "text-tone-violet"
                   }
                 >
                   {s.name}

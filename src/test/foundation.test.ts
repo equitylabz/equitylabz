@@ -61,6 +61,14 @@ describe("Foundation simulation calculations", () => {
     expect(slices[0]?.percent).toBeGreaterThan(40);
     expect(slices[1]?.percent).toBe(0);
   });
+  it("shows a focused ETF as its own group, never as a company", () => {
+    const slices = allocation({ ...initialDemo(), cash: 5000, holdings: { ATOM: 10, BHP: 5 } });
+    const focused = slices.find((s) => s.name === "Focused ETFs");
+    const companies = slices.find((s) => s.name === "Companies");
+    expect(focused?.value).toBeGreaterThan(0);
+    expect(companies?.value).toBeGreaterThan(0);
+    expect(slices.reduce((sum, s) => sum + s.percent, 0)).toBeCloseTo(100);
+  });
   it("uses a 20% company cap and exempts ETFs in the 128-item universe", () => {
     expect(capStatus(initialDemo(), "BHP", 34, "buy").warning).toBe(false);
     expect(capStatus(initialDemo(), "BHP", 35, "buy").warning).toBe(true);
