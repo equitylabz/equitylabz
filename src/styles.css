@@ -568,3 +568,29 @@
   --tower-locked-foreground: oklch(0.90 0.015 280);
   --tower-shaft: oklch(0.36 0.06 165);
 }
+
+/* Radar uses the Watchlist illustration language without changing chart colours. */
+.radar-page-welcome {
+  background: linear-gradient(115deg, var(--tone-violet-soft), var(--card) 54%, var(--tone-emerald-soft));
+}
+.radar-summary-tile {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+.radar-summary-tile dt { font-weight: 600; line-height: 1.5; }
+.radar-summary-tile dd { overflow-wrap: anywhere; }
+.radar-view-controls button {
+  min-height: 4rem;
+  height: auto;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 1rem;
+  white-space: normal;
+  text-align: left;
+}
+.radar-view-controls button > span { min-width: 0; }
+.radar-pattern-card { background: var(--quadrant-soft); }

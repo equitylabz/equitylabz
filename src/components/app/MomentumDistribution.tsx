@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { ArrowRight, ScanLine, Building2 } from 'lucide-react';
+import { ArrowRight, Building2 } from 'lucide-react';
+import { RadarIllustration, RadarSectionHeader } from './RadarVisuals';
 import { Button } from '@/components/ui/button';
 import { rotationCandidates, rotationDisplaySteps, ROTATION_FILTERS, ROTATION_STAGES, LENS_WINDOWS, type LensWindow, type RotationFilter } from '@/lib/conviction-lens';
 import { QUADRANT_STYLE, quadrantIndex } from '@/lib/radar-view-data';
@@ -35,14 +36,9 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
   const sessions = window === '1D' ? 1 : window === '1W' ? 5 : 21;
   const dateTicks = steps.length <= 5 ? steps.map((_, i) => i) : [...new Set([0, ...steps.flatMap((_, i) => i % 5 === 0 ? [i] : []), steps.length - 1])]
     .filter(i => i >= 0 && (i === steps.length - 1 || steps.length - 1 - i >= 3 || i === 0));
-  return <section id="rotation-lens" tabIndex={-1} aria-labelledby="rotation-title" className="scroll-mt-6 space-y-5 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6 focus-visible:outline-2 focus-visible:outline-ring">
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Conviction Lens · ticker × sector × time</p>
-        <h2 id="rotation-title" className="mt-1 flex items-center gap-2 text-2xl font-bold"><ScanLine className="size-6 text-primary" />Rotation Lens</h2>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">Find a pattern worth investigating—not a signal to buy. Test one ticker against its peers and its own history.</p></div>
-      <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold">{loading ? 'Loading closing evidence…' : connected ? 'Yahoo closing evidence' : 'Fictional classroom evidence'}</span>
-    </header>
-    <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
+  return <section id="rotation-lens" tabIndex={-1} aria-labelledby="rotation-title" className="scroll-mt-6 space-y-7 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6 focus-visible:outline-2 focus-visible:outline-ring">
+    <RadarSectionHeader icon="rotation" id="rotation-title" title="Rotation Lens" description="Find a pattern worth investigating—not a signal to buy. Test one ticker against its peers and its own history." aside={<span className="inline-flex rounded-full border border-tone-violet/20 bg-tone-violet-soft px-3 py-2 text-xs font-bold text-tone-violet">{loading ? 'Loading closing evidence…' : connected ? 'Yahoo closing evidence' : 'Fictional classroom evidence'}</span>} />
+    <div className="space-y-4 rounded-2xl border border-tone-violet/20 bg-tone-violet-soft/40 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold">Filter your research candidates</h3><span className="text-xs text-muted-foreground" role={loading ? 'status' : undefined}>{loading ? 'Loading the latest close — filter counts appear in a few seconds' : `${visible.length} of ${candidates.length} tickers · alphabetical, not ranked`}</span></div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Rotation research filters">{ROTATION_FILTERS.map(([value,label]) => <Button key={value} size="sm" variant="outline" className="rotation-research-tab" aria-pressed={filter === value} onClick={() => onFilterChange(value)}>{label}<span className="font-mono text-xs opacity-75">{loading ? '…' : candidates.filter(c => c.signals[value]).length}</span></Button>)}</div>
       <p className="flex items-center gap-2 text-xs font-semibold text-tone-violet"><span className="size-3 shrink-0 rounded-full border-2 border-tone-violet" aria-hidden="true" />Purple circles on Radar mark tickers matching the selected research filter.</p>
@@ -58,7 +54,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
     {chosen && ticker ? <>
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-xl font-bold">{ticker.code} <span className="text-sm font-normal text-muted-foreground">{ticker.name}</span></h3><p className="mt-1 text-xs text-muted-foreground">{context}: {ticker.sector} · {connected ? quotes[ticker.code]?.closeDate ?? 'Close date unavailable' : 'Sample close'}</p></div>
         <div role="group" aria-label="Rotation window" className="flex flex-wrap gap-1 rounded-xl border border-border p-1">{LENS_WINDOWS.map(w => <Button key={w} size="sm" variant={window === w ? 'default' : 'ghost'} aria-pressed={window === w} aria-label={`Focus ${w} evidence`} onClick={() => {onWindowChange(w);setInspected(null);}}>{w}<span className="text-[10px] opacity-75">{w === '1D' ? '1 session' : w === '1W' ? '5 sessions' : '21 sessions'}</span></Button>)}</div></div>
-      <div className="rounded-xl border border-border bg-background/70 p-3 sm:p-4">
+      <div className="rounded-2xl border border-border bg-background/70 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">{ticker.code} · Dated rotation journey · {window}</h4><span className="text-xs text-muted-foreground">{steps.length} observed {steps.length === 1 ? 'close' : 'closes'} · {window === '1D' ? 'latest close' : `last ${sessions} trading closes`}</span></div>
         <p className="mt-1 text-xs text-muted-foreground">The date axis shows {window === '1D' ? 'the latest trading close (end-of-day, not intraday)' : `the last ${sessions} trading closes`}. Each dot compares the previous {sessions === 1 ? 'session' : `${sessions} trading sessions`} at that date. {window === '1D' ? 'Choose 1W or 1M to see a dated journey.' : 'Read left to right. The band shows the pattern; the height inside a band shows how strong the price move was.'}</p>
         {steps.length ? <>
@@ -90,7 +86,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
           </div>
         </article>;
       })}</div>
-      <div className="rounded-xl border border-primary/25 bg-secondary p-4"><h4 className="font-bold">Build a reasoned thesis</h4><div className="mt-3 grid gap-3 sm:grid-cols-2">{[
+      <div className="rounded-2xl border border-tone-emerald/20 bg-tone-emerald-soft p-5"><div className="flex items-center gap-4"><RadarIllustration name="thesis" className="size-16" /><h4 className="text-xl font-extrabold">Build a reasoned thesis</h4></div><div className="mt-5 grid gap-5 sm:grid-cols-2">{[
         ['Observe', 'Which dated transition improved or weakened the pattern?'],['Support', 'Does weekly/monthly evidence and the sector support the daily move?'],['Challenge', 'Could news, a distribution or a company-specific event contradict it?'],['Reconsider', 'What change would make you review your decision?'],
       ].map(([title,question]) => <div key={title}><p className="text-xs font-bold uppercase tracking-wide text-primary">{title}</p><p className="mt-1 text-sm">{question}</p></div>)}</div><p className="mt-4 text-xs text-muted-foreground">Steady Uptrend is a research candidate, not a purchase recommendation. Keeping your portfolio unchanged is equally valid. No conviction score or order is generated.</p><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" onClick={() => onSelect(ticker.code)}>Open pre-purchase review<ArrowRight className="size-4" /></Button><Button variant="outline" size="sm" onClick={onProfile}><Building2 className="size-4" />Check company profile</Button></div></div>
     </> : <p className="text-sm text-muted-foreground">Select a view with covered individual tickers to investigate their rotation.</p>}

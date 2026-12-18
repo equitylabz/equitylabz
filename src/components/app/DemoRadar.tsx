@@ -5,17 +5,14 @@ import {
   ArrowRight,
   BriefcaseBusiness,
   Eye,
-  Layers,
-  ChartNoAxesCombined,
   ChevronDown,
   Pause,
   Play,
-  GitCompareArrows,
   RotateCcw,
   Search,
 } from "lucide-react";
 import { useDemo } from "./DemoProvider";
-import { PageHeader } from "./Page";
+import { RadarIllustration, RadarSectionHeader } from "./RadarVisuals";
 import { RadarChart } from "./RadarChart";
 import { MomentumDistribution } from "./MomentumDistribution";
 import { RadarInformation } from "./RadarInformation";
@@ -229,12 +226,16 @@ export function RadarDemo() {
     }));
   }
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="ASX Conviction Radar"
-        intro="Notice → investigate → decide → review · Describes behaviour, never predicts it"
-      />
-      <div className="border-y py-3">
+    <div className="space-y-8 sm:space-y-10">
+      <header className="radar-page-welcome grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl border p-5 shadow-card sm:gap-6 sm:p-7">
+        <div className="min-w-0">
+          <span className="inline-flex rounded-full border border-tone-violet/20 bg-card/80 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-tone-violet">Your market research space</span>
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl">ASX Conviction Radar</h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">Notice → investigate → decide → review. Explore price and participation, then ask better questions—not predict the market.</p>
+        </div>
+        <RadarIllustration name="radar" priority className="size-24 sm:size-40" />
+      </header>
+      <div className="rounded-2xl border bg-card/80 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold">
             {connected
@@ -255,22 +256,24 @@ export function RadarDemo() {
           index classifications.
         </p>
       </div>
-      <dl className="grid grid-cols-2 gap-4 border-b pb-4 sm:grid-cols-4">
-        <div>
+      <dl aria-label="Market overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="radar-summary-tile bg-tone-emerald-soft">
+          <RadarIllustration name="radar" className="mb-3 size-12" />
           <dt className="text-xs text-muted-foreground">
             {connected ? "Covered-ticker breadth" : "Sample breadth"}
           </dt>
-          <dd className="mt-1 text-sm font-semibold">
+          <dd className="mt-2 text-base font-bold">
             <span className="text-primary">{rising} up</span> /{" "}
             <span className="text-destructive">{falling} down</span> /{" "}
             {breadth.length - rising - falling} flat
           </dd>
         </div>
-        <div>
+        <div className="radar-summary-tile bg-tone-violet-soft">
+          <RadarIllustration name="rotation" className="mb-3 size-12" />
           <dt className="text-xs text-muted-foreground">
             {connected ? "Covered basket · equal weight" : "Sample basket"}
           </dt>
-          <dd className="mt-1 text-sm font-semibold">
+          <dd className="mt-2 text-base font-bold">
             {percent(
               connected
                 ? aggregateFeedRadar(liveUniverse, "MARKET", "Covered basket", day).change
@@ -278,28 +281,32 @@ export function RadarDemo() {
             )}
           </dd>
         </div>
-        <div>
+        <div className="radar-summary-tile bg-tone-sky-soft">
+          <RadarIllustration name="expansion" className="mb-3 size-12" />
           <dt className="text-xs text-muted-foreground">Leading sector</dt>
-          <dd className="mt-1 text-sm font-semibold">
+          <dd className="mt-2 text-base font-bold">
             {leading?.name} <span className="text-primary">{percent(leading?.change ?? 0)}</span>
           </dd>
         </div>
-        <div>
+        <div className="radar-summary-tile bg-tone-amber-soft">
+          <RadarIllustration name="pressure" className="mb-3 size-12" />
           <dt className="text-xs text-muted-foreground">Lagging sector</dt>
-          <dd className="mt-1 text-sm font-semibold">
+          <dd className="mt-2 text-base font-bold">
             {lagging?.name}{" "}
             <span className="text-destructive">{percent(lagging?.change ?? 0)}</span>
           </dd>
         </div>
       </dl>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Radar view">
+      <section className="space-y-5 rounded-3xl border bg-card p-4 shadow-card sm:p-6">
+      <p className="text-xs font-extrabold uppercase tracking-widest text-tone-violet">Choose your view</p>
+      <div className="radar-view-controls grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label="Radar view">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant={["top40", "holdings", "active"].includes(mode) ? "default" : "outline"}
               className="min-h-11 whitespace-normal px-2"
             >
-              <ChartNoAxesCombined />
+              <RadarIllustration name="radar" className="size-9" />
               <span>
                 {mode === "holdings"
                   ? "My stocks"
@@ -324,7 +331,7 @@ export function RadarDemo() {
           aria-pressed={mode === "search"}
           onClick={() => switchMode("search")}
         >
-          <Search />
+          <RadarIllustration name="search" className="size-9" />
           Search
         </Button>
         <DropdownMenu>
@@ -333,7 +340,7 @@ export function RadarDemo() {
               variant={mode === "sectors" ? "default" : "outline"}
               className="min-h-11 whitespace-normal px-2"
             >
-              <Layers />
+              <RadarIllustration name={mode === "sectors" ? sector : "sectors"} className="size-9" />
               <span>{mode === "sectors" ? sectorLabel(sector) : "Sectors"}</span>
               <ChevronDown className="size-3 shrink-0" />
             </Button>
@@ -357,22 +364,22 @@ export function RadarDemo() {
           aria-pressed={mode === "compare"}
           onClick={() => switchMode("compare")}
         >
-          <GitCompareArrows />
+          <RadarIllustration name="rotation" className="size-9" />
           Compare
         </Button>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Classroom universe">
+      <div className="radar-view-controls grid grid-cols-1 gap-3 sm:grid-cols-2" role="group" aria-label="Classroom universe">
         <Button
           variant={mode === "holdings" ? "default" : "outline"}
           onClick={() => switchMode("holdings")}
         >
-          <BriefcaseBusiness />
+          <RadarIllustration name="portfolio" className="size-9" />
           My Portfolio & Watchlist
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant={mode === "etfs" ? "default" : "outline"} className="min-h-11 max-w-full">
-              <Layers />
+              <RadarIllustration name={mode === "etfs" ? etfCategory : "etfs"} className="size-9" />
               <span className="min-w-0 whitespace-normal text-left">{mode === "etfs" ? etfCategory : "ASX ETFs"}</span>
               <ChevronDown className="size-3 shrink-0" />
             </Button>
@@ -473,13 +480,8 @@ export function RadarDemo() {
           volumes are excluded.
         </p>
       ) : null}
-      <section className="space-y-4 border-t pt-5">
-        <div>
-          <h2 className="text-2xl font-bold">ASX Conviction Radar</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Mapping price direction against market participation · ASX Top 40, company groups and ETFs
-          </p>
-        </div>
+      <section className="space-y-5 border-t pt-6">
+        <RadarSectionHeader icon="radar" title="Explore the market" description="Map price direction against participation. Tap a ticker to inspect its evidence." />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-wrap gap-1" role="group" aria-label="Radar timeframe">
             {RADAR_WINDOWS.map((value) => (
@@ -562,6 +564,7 @@ export function RadarDemo() {
           </div>
         </section>
       )}
+      </section>
       <MomentumDistribution candidates={researchCandidates} loading={market.loading && !connected} selected={selected || chosen?.code || ""} onFocus={setSelected} onSelect={inspect} onProfile={openProfile} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
@@ -595,7 +598,7 @@ export function RadarDemo() {
       {points.length ? (
         <details className="group rounded-xl border bg-card">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span>Covered observations <span className="font-normal text-muted-foreground">({points.length})</span></span>
+            <span className="flex items-center gap-3"><RadarIllustration name="observations" className="size-12" /><span>Covered observations <span className="font-normal text-muted-foreground">({points.length})</span></span></span>
             <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="overflow-x-auto border-t p-4">
@@ -687,7 +690,8 @@ export function RadarDemo() {
           </div>
         </details>
       ) : null}
-      <section className="space-y-3 border-t pt-4">
+      <section className="space-y-5 rounded-3xl border bg-card p-5 shadow-card sm:p-6">
+        <RadarSectionHeader icon="replay" title="Illustrative replay" description="Explore a classroom example of changing market behaviour. This is not recorded market history." />
         <Label htmlFor="radar-replay">Replay · {sessionLabel(day)}</Label>
         <Slider
           id="radar-replay"
@@ -714,13 +718,14 @@ export function RadarDemo() {
           Return to portfolio session
         </Button>
       </section>
-      <section className="border-t pt-4">
-        <h2 className="font-semibold">Reading the quadrants</h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+      <section className="space-y-6 rounded-3xl border bg-card p-5 shadow-card sm:p-6">
+        <RadarSectionHeader icon="search" title="Reading the quadrants" description="Four patterns, four questions. Price and volume describe behaviour—not what happens next." />
+        <div className="grid gap-4 sm:grid-cols-2">
           {QUADRANTS.map((q, i) => (
-            <div key={q} className="text-sm">
-              <h3 className="font-semibold text-primary">{q}</h3>
-              <p className="mt-1 text-muted-foreground">
+            <div key={q} className={`radar-pattern-card radar-${["expansion", "drift", "consolidation", "pressure"][i]} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border p-4 text-sm`}>
+              <RadarIllustration name={["expansion", "drift", "consolidation", "pressure"][i] ?? "radar"} className="size-16 sm:size-20" />
+              <div><h3 className="quadrant-ink text-base font-extrabold">{q}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">
                 {
                   [
                     "Rising price · above-average volume. Participation is higher, not proof of future gains.",
@@ -729,7 +734,7 @@ export function RadarDemo() {
                     "Falling price · above-average volume. What disclosures or risks merit investigation?",
                   ][i]
                 }
-              </p>
+              </p></div>
             </div>
           ))}
         </div>
