@@ -87,8 +87,7 @@ export function RadarDemo() {
   const sector = routeSearch.sector ?? tickerContext?.sector ?? "Financials";
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
-  const [chosenEtfCategory, setEtfCategory] = useState<string>(ETF_CATEGORIES[0][0]);
-  const etfCategory = mode === "etfs" && ETF_CATEGORIES.some(([name]) => name === sector) ? sector : chosenEtfCategory;
+  const etfCategory = ETF_CATEGORIES.some(([name]) => name === sector) ? sector : ETF_CATEGORIES[0][0];
   const day = replay ?? state.day;
   const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const connected = replay === null && market.source !== "sample";
@@ -197,8 +196,9 @@ export function RadarDemo() {
     setInformationOpen(true);
   }
   function setSelected(ticker: string) {
-    if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", ticker, radarMode: mode, sector }) });
-    else navigate({ to: "/radar", search: prev => ({ ...prev, ticker, radarMode: mode, sector }) });
+    const group = mode === "etfs" ? etfCategory : sector;
+    if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", ticker, radarMode: mode, sector: group }) });
+    else navigate({ to: "/radar", search: prev => ({ ...prev, ticker, radarMode: mode, sector: group }) });
   }
   function focusRotation(ticker: string) {
     const context = tickerRadarContext(ticker, day);
@@ -371,9 +371,9 @@ export function RadarDemo() {
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant={mode === "etfs" ? "default" : "outline"} className="min-h-11">
+            <Button variant={mode === "etfs" ? "default" : "outline"} className="min-h-11 max-w-full">
               <Layers />
-              ASX ETFs
+              <span className="min-w-0 whitespace-normal text-left">{mode === "etfs" ? etfCategory : "ASX ETFs"}</span>
               <ChevronDown className="size-3 shrink-0" />
             </Button>
           </DropdownMenuTrigger>
@@ -384,7 +384,6 @@ export function RadarDemo() {
                 key={name}
                 className="whitespace-normal"
                 onSelect={() => {
-                  setEtfCategory(name);
                   switchMode("etfs", name);
                 }}
               >

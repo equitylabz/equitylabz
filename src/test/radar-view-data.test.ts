@@ -7,8 +7,10 @@ import {
   quadrantIndex,
   viewUniverse,
   tickerRadarContext,
+  viewEtfs,
 } from "@/lib/radar-view-data";
 import { radarQuote } from "@/lib/demo-radar";
+import { ETF_CATEGORIES, WATCHLIST_ETFS } from "@/lib/watchlist-data";
 describe("Radar presentation rules", () => {
   it("opens MIN in Materials and keeps only Materials stocks in its sector basket", () => {
     expect(tickerRadarContext("min", 0)).toEqual({ ticker: "MIN", sector: "Materials", radarMode: "sectors" });
@@ -17,8 +19,19 @@ describe("Radar presentation rules", () => {
     expect(points.every(p => p.sector === "Materials")).toBe(true);
   });
   it("opens ETFs in their category rather than a company sector and rejects unknown tickers", () => {
-    expect(tickerRadarContext("NDQ", 0)).toMatchObject({ ticker: "NDQ", radarMode: "etfs" });
+    expect(tickerRadarContext("NDQ", 0)).toEqual({ ticker: "NDQ", sector: "Technology & Innovation", radarMode: "etfs" });
     expect(tickerRadarContext("NOT-A-TICKER", 0)).toBeUndefined();
+  });
+  it("keeps every ETF in its own category basket for review-to-lens navigation", () => {
+    for (const [category] of ETF_CATEGORIES) {
+      const points = viewEtfs(category, 0);
+      expect(points.length).toBeGreaterThan(0);
+      expect(points.every(point => point.sector === category)).toBe(true);
+      for (const item of WATCHLIST_ETFS.filter(item => item.sector === category)) {
+        expect(tickerRadarContext(item.code, 0)).toEqual({ ticker: item.code, sector: category, radarMode: "etfs" });
+        expect(points.some(point => point.code === item.code)).toBe(true);
+      }
+    }
   });
   it("offers eight sectors with twenty distinct sample companies ranked by fictional cap", () => {
     expect(RADAR_SECTORS).toHaveLength(8);
