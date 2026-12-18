@@ -16,7 +16,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
   const id = useId();
   const [inspected, setInspected] = useState<number | null>(null);
   const visible = candidates.filter(c => c.signals[filter]);
-  const chosen = candidates.find(c => c.point.code === selected) ?? candidates[0];
+  const chosen = selected ? candidates.find(c => c.point.code === selected) : candidates[0];
   const ticker = chosen?.point;
   const steps = rotationDisplaySteps(chosen?.steps ?? [], window);
   const inspectionIndex = Math.min(inspected ?? steps.length-1,steps.length-1);
@@ -43,8 +43,8 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
       <p className="text-xs text-muted-foreground">{filter === 'emerging' ? 'In Steady Uptrend now, after entering from a weaker quadrant within the last five observed closes.' : filter === 'holding' ? 'Steady Uptrend at each of the last three observed closes; lower volume does not prove sustainability.' : filter === 'sector' ? 'Ticker price is rising and more than half of at least three covered peers are rising, with a positive peer median.' : filter === 'pressure' ? 'Falling price with at least usual volume in the selected window. Investigate news, sector context and your thesis; this is not a signal to sell.' : 'Rising price with at least usual volume. Investigate the move; expansion is not necessarily a better entry.'} Dated filters use the selected {window} rolling window.</p>
       <label htmlFor={`${id}-ticker`} className="block text-xs font-semibold">Lens ticker</label>
       <select id={`${id}-ticker`} className="h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm" value={ticker?.code ?? ''} onChange={e => {onFocus(e.target.value);setInspected(null);}}>
-        {ticker && !visible.some(c => c.point.code === ticker.code) ? <option value={ticker.code}>{ticker.code} · selected ticker (outside this filter)</option> : null}
-        {visible.map(c => <option key={c.point.code} value={c.point.code}>{c.point.code} · {c.point.name}</option>)}
+        {ticker ? <option value={ticker.code}>{ticker.code} - selected ticker{!visible.some(c => c.point.code === ticker.code) ? ' (outside this filter)' : ''}</option> : null}
+        {visible.filter(c => c.point.code !== ticker?.code).map(c => <option key={c.point.code} value={c.point.code}>{c.point.code} · {c.point.name}</option>)}
         {!ticker ? <option value="">No covered tickers</option> : null}
       </select>
       {visible.length === 0 ? <p role="status" className="text-sm text-muted-foreground">No tickers meet this filter with the available evidence. Your selected ticker stays visible for investigation.</p> : null}
@@ -53,7 +53,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-xl font-bold">{ticker.code} <span className="text-sm font-normal text-muted-foreground">{ticker.name}</span></h3><p className="mt-1 text-xs text-muted-foreground">{context}: {ticker.sector} · {connected ? quotes[ticker.code]?.closeDate ?? 'Close date unavailable' : 'Sample close'}</p></div>
         <div role="group" aria-label="Rotation window" className="flex flex-wrap gap-1 rounded-xl border border-border p-1">{LENS_WINDOWS.map(w => <Button key={w} size="sm" variant={window === w ? 'default' : 'ghost'} aria-pressed={window === w} aria-label={`Focus ${w} evidence`} onClick={() => {onWindowChange(w);setInspected(null);}}>{w}<span className="text-[10px] opacity-75">{w === '1D' ? '1 session' : w === '1W' ? '5 sessions' : '21 sessions'}</span></Button>)}</div></div>
       <div className="rounded-xl border border-border bg-background/70 p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">Dated rotation journey · {window}</h4><span className="text-xs text-muted-foreground">{steps.length} observed {steps.length === 1 ? 'close' : 'closes'} · {window === '1D' ? 'latest close' : `last ${sessions} trading closes`}</span></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold">{ticker.code} · Dated rotation journey · {window}</h4><span className="text-xs text-muted-foreground">{steps.length} observed {steps.length === 1 ? 'close' : 'closes'} · {window === '1D' ? 'latest close' : `last ${sessions} trading closes`}</span></div>
         <p className="mt-1 text-xs text-muted-foreground">The date axis shows {window === '1D' ? 'the latest trading close (end-of-day, not intraday)' : `the last ${sessions} trading closes`}. Each dot compares the previous {sessions === 1 ? 'session' : `${sessions} trading sessions`} at that date. {window === '1D' ? 'Choose 1W or 1M to see a dated journey.' : 'Read left to right; reversals and skipped stages are retained.'}</p>
         {steps.length ? <>
           <label htmlFor={`${id}-date`} className="mt-3 block text-xs font-semibold">Inspect rotation close</label>

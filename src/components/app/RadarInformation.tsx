@@ -45,7 +45,7 @@ type Props = {
   onTrade: () => void;
   /** Supplied only where the holding can be sold in place, such as the Portfolio page. */
   onSell?: (() => void) | undefined;
-  onRotation: () => void;
+  onRotation: (code: string) => void;
   initialSection: "review" | "profile";
   comparisonPoints: RadarPoint[];
   quoteFor?: ((code: string) => WatchlistFeedItem | undefined) | undefined;
@@ -87,7 +87,7 @@ export function RadarInformation(props: Props) {
           if (props.initialSection === "profile") { event.preventDefault(); focusProfile(); }
         }}
         onCloseAutoFocus={(event) => {
-          if (rotationRequested.current) { event.preventDefault(); rotationRequested.current = false; props.onRotation(); }
+          if (rotationRequested.current) { event.preventDefault(); rotationRequested.current = false; props.onRotation(p.code); }
         }}
         className={`radar-${q.key} radar-information flex h-dvh w-full flex-col gap-5 overflow-y-auto p-5 sm:w-[540px] sm:max-w-[540px] sm:p-6`}
       >

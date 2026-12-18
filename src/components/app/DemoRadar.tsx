@@ -26,6 +26,7 @@ import {
   viewEtfs,
   viewUniverse,
   viewQuote,
+  tickerRadarContext,
 } from "@/lib/radar-view-data";
 import {
   DropdownMenu,
@@ -73,17 +74,21 @@ export function RadarDemo() {
   const navigate = useNavigate();
   const routeSearch = useSearch({ strict: false });
   const rotationFilter: RotationFilter = ROTATION_FILTERS.find(([value]) => value === routeSearch.rotation)?.[0] ?? "emerging";
-  const [mode, setMode] = useState<Mode>("top40");
+  const tickerContext = tickerRadarContext(routeSearch.ticker ?? "", state.day);
+  const requestedMode = routeSearch.radarMode;
+  const mode: Mode = ["top40", "holdings", "active", "search", "sectors", "compare", "etfs"].includes(requestedMode ?? "")
+    ? requestedMode as Mode : tickerContext?.radarMode === "etfs" ? "etfs" : tickerContext ? "sectors" : "top40";
   const [replay, setReplay] = useState<number | null>(null);
-  const [selected, setSelected] = useState("");
+  const selected = routeSearch.ticker?.trim().toUpperCase() ?? "";
   const [compare, setCompare] = useState("BHP");
   const [search, setSearch] = useState("");
   const [informationOpen, setInformationOpen] = useState(false);
   const [informationSection, setInformationSection] = useState<"review" | "profile">("review");
-  const [sector, setSector] = useState<string>("Financials");
+  const sector = routeSearch.sector ?? tickerContext?.sector ?? "Financials";
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
-  const [etfCategory, setEtfCategory] = useState<string>(ETF_CATEGORIES[0][0]);
+  const [chosenEtfCategory, setEtfCategory] = useState<string>(ETF_CATEGORIES[0][0]);
+  const etfCategory = mode === "etfs" && ETF_CATEGORIES.some(([name]) => name === sector) ? sector : chosenEtfCategory;
   const day = replay ?? state.day;
   const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
   const connected = replay === null && market.source !== "sample";
@@ -127,11 +132,7 @@ export function RadarDemo() {
         : viewEtfs(etfCategory, day)
       : mode === "sectors"
           ? connected
-            ? feedRadarPoints(
-                market.data,
-                day,
-                viewSector(sector, day).map((p) => p.code),
-              )
+            ? liveUniverse.filter((p) => p.sector === sector)
             : viewSector(sector, day)
           : mode === "compare"
             ? connected
@@ -159,7 +160,7 @@ export function RadarDemo() {
   const researchCandidates = rotationCandidates(basePoints,rotationPeers,connected,market.data.items,window === "1Y" ? "1M" : window);
   const researchMatches = researchCandidates
     .filter(c => c.signals[rotationFilter]).map(c => c.point.code);
-  const chosen = basePoints.find((p) => p.code === selected) ?? basePoints[0];
+  const chosen = selected ? basePoints.find((p) => p.code === selected) : basePoints[0];
   const isInstrument = chosen ? INSTRUMENTS.some((p) => p.code === chosen.code) : false;
   const holdingPrices = Object.fromEntries(
     held.flatMap((code) => {
@@ -195,7 +196,16 @@ export function RadarDemo() {
     setInformationSection("profile");
     setInformationOpen(true);
   }
-  function focusRotation() {
+  function setSelected(ticker: string) {
+    if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", ticker, radarMode: mode, sector }) });
+    else navigate({ to: "/radar", search: prev => ({ ...prev, ticker, radarMode: mode, sector }) });
+  }
+  function focusRotation(ticker: string) {
+    const context = tickerRadarContext(ticker, day);
+    if (context) {
+      if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", ...context }), hash: "rotation-lens" });
+      else navigate({ to: "/radar", search: prev => ({ ...prev, ...context }), hash: "rotation-lens" });
+    }
     const lens = document.getElementById("rotation-lens");
     lens?.focus({ preventScroll: true });
     lens?.scrollIntoView({ block: "start", behavior: "auto" });
@@ -204,10 +214,10 @@ export function RadarDemo() {
     if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", rotation: value }) });
     else navigate({ to: "/radar", search: prev => ({ ...prev, rotation: value }) });
   }
-  function switchMode(next: Mode) {
+  function switchMode(next: Mode, nextSector?: string) {
     setInformationOpen(false);
-    setMode(next);
-    setSelected("");
+    if (guest) navigate({ to: "/demo", search: prev => ({ ...prev, panel: "radar", radarMode: next, ticker: undefined, sector: nextSector ?? sector }) });
+    else navigate({ to: "/radar", search: prev => ({ ...prev, radarMode: next, ticker: undefined, sector: nextSector ?? sector }) });
   }
   function toggleWatchlist() {
     if (!chosen) return;
@@ -324,7 +334,7 @@ export function RadarDemo() {
               className="min-h-11 whitespace-normal px-2"
             >
               <Layers />
-              <span>Sectors</span>
+              <span>{mode === "sectors" ? sectorLabel(sector) : "Sectors"}</span>
               <ChevronDown className="size-3 shrink-0" />
             </Button>
           </DropdownMenuTrigger>
@@ -334,8 +344,7 @@ export function RadarDemo() {
               <DropdownMenuItem
                 key={name}
                 onSelect={() => {
-                  setSector(name);
-                  switchMode("sectors");
+                  switchMode("sectors", name);
                 }}
               >
                 {sectorLabel(name)}
@@ -376,7 +385,7 @@ export function RadarDemo() {
                 className="whitespace-normal"
                 onSelect={() => {
                   setEtfCategory(name);
-                  switchMode("etfs");
+                  switchMode("etfs", name);
                 }}
               >
                 {name}
@@ -507,7 +516,7 @@ export function RadarDemo() {
       {quadrantPoints.length ? (
         <RadarChart
           points={quadrantPoints}
-          selected={informationOpen ? selected : ""}
+          selected={selected}
           window={window}
           onSelect={inspect}
           held={held}
@@ -554,7 +563,7 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution candidates={researchCandidates} selected={chosen?.code ?? ""} onFocus={setSelected} onSelect={inspect} onProfile={openProfile} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
+      <MomentumDistribution candidates={researchCandidates} selected={selected || chosen?.code || ""} onFocus={setSelected} onSelect={inspect} onProfile={openProfile} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
         point={chosen}

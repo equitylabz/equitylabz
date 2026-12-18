@@ -18,6 +18,9 @@ import { towerStatus, type FloorId, type TowerEvidence } from "@/lib/equity-towe
 
 const searchSchema = z.object({
   rotation: z.string().optional(),
+  ticker: z.string().optional(),
+  sector: z.string().optional(),
+  radarMode: z.string().optional(),
   cohort: z
     .string()
     .regex(/^\d{6}$/)

@@ -790,7 +790,7 @@ export function PortfolioDemo() {
         point={cardPoint}
         open={Boolean(cardPoint)}
         onOpenChange={(open) => { if (!open) setCardCode(null); }}
-        onRotation={() => { setCardCode(null); if (guest) navigate({ to: "/demo", search: { panel: "radar" } }); else navigate({ to: "/radar" }); }}
+        onRotation={(ticker) => { setCardCode(null); if (guest) navigate({ to: "/demo", search: { panel: "radar", ticker }, hash: "rotation-lens" }); else navigate({ to: "/radar", search: { ticker }, hash: "rotation-lens" }); }}
         initialSection="review"
         held={Boolean(cardRow)}
         saved={state.watchlist.includes(cardCode ?? "")}

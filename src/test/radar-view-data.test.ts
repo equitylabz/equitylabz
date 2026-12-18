@@ -6,9 +6,20 @@ import {
   momentumGroups,
   quadrantIndex,
   viewUniverse,
+  tickerRadarContext,
 } from "@/lib/radar-view-data";
 import { radarQuote } from "@/lib/demo-radar";
 describe("Radar presentation rules", () => {
+  it("opens MIN in Materials and keeps only Materials stocks in its sector basket", () => {
+    expect(tickerRadarContext("min", 0)).toEqual({ ticker: "MIN", sector: "Materials", radarMode: "sectors" });
+    const points = viewSector("Materials", 0);
+    expect(points.some(p => p.code === "MIN")).toBe(true);
+    expect(points.every(p => p.sector === "Materials")).toBe(true);
+  });
+  it("opens ETFs in their category rather than a company sector and rejects unknown tickers", () => {
+    expect(tickerRadarContext("NDQ", 0)).toMatchObject({ ticker: "NDQ", radarMode: "etfs" });
+    expect(tickerRadarContext("NOT-A-TICKER", 0)).toBeUndefined();
+  });
   it("offers eight sectors with twenty distinct sample companies ranked by fictional cap", () => {
     expect(RADAR_SECTORS).toHaveLength(8);
     for (const sector of RADAR_SECTORS) {

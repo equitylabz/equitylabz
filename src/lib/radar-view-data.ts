@@ -1,6 +1,14 @@
 import { RADAR_INSTRUMENTS, quote, sampleVolume } from "./demo-market";
 import { radarQuote, pointHistory, type RadarPoint } from "./demo-radar";
-import { WATCHLIST_ETFS } from "./watchlist-data";
+import { WATCHLIST_ETFS, WATCHLIST_ITEMS } from "./watchlist-data";
+
+/** Resolve review-card navigation without tying it to feed arrival or device state. */
+export function tickerRadarContext(code: string, day: number) {
+  const ticker = code.trim().toUpperCase();
+  const item = WATCHLIST_ITEMS.find((item) => item.code === ticker);
+  const sector = item?.sector ?? viewQuote(ticker, day)?.sector;
+  return sector ? { ticker, sector, radarMode: item?.etf ? "etfs" : "sectors" } : undefined;
+}
 
 // Presentation-only universe: these figures are fictional, not market-cap research.
 // Additional company examples never expand the simulator's tradable universe.
