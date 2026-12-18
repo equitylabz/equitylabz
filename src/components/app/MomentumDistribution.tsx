@@ -10,9 +10,11 @@ const percent = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
 const shortDate = (date: string) => `${Number(date.slice(8,10))} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(date.slice(5,7))-1] ?? ''}`;
 type Props = { candidates: ReturnType<typeof rotationCandidates>; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onProfile: () => void;
   connected: boolean; quotes: Record<string, WatchlistFeedItem>; window: LensWindow; onWindowChange: (window: LensWindow) => void;
-  filter: RotationFilter; onFilterChange: (filter: RotationFilter) => void };
+  filter: RotationFilter; onFilterChange: (filter: RotationFilter) => void;
+  /** True while the connected close is still arriving and only sample figures are on screen. */
+  loading?: boolean };
 
-export function MomentumDistribution({ candidates, selected, onFocus, onSelect, onProfile, connected, quotes, window, onWindowChange, filter, onFilterChange }: Props) {
+export function MomentumDistribution({ candidates, selected, onFocus, onSelect, onProfile, connected, quotes, window, onWindowChange, filter, onFilterChange, loading = false }: Props) {
   const id = useId();
   const [inspected, setInspected] = useState<number | null>(null);
   const visible = candidates.filter(c => c.signals[filter]);
@@ -34,11 +36,11 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
       <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Conviction Lens · ticker × sector × time</p>
         <h2 id="rotation-title" className="mt-1 flex items-center gap-2 text-2xl font-bold"><ScanLine className="size-6 text-primary" />Rotation Lens</h2>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">Find a pattern worth investigating—not a signal to buy. Test one ticker against its peers and its own history.</p></div>
-      <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold">{connected ? 'Yahoo closing evidence' : 'Fictional classroom evidence'}</span>
+      <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold">{loading ? 'Loading closing evidence…' : connected ? 'Yahoo closing evidence' : 'Fictional classroom evidence'}</span>
     </header>
     <div className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold">Filter your research candidates</h3><span className="text-xs text-muted-foreground">{visible.length} of {candidates.length} tickers · alphabetical, not ranked</span></div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Rotation research filters">{ROTATION_FILTERS.map(([value,label]) => <Button key={value} size="sm" variant="outline" className="rotation-research-tab" aria-pressed={filter === value} onClick={() => onFilterChange(value)}>{label}<span className="font-mono text-xs opacity-75">{candidates.filter(c => c.signals[value]).length}</span></Button>)}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold">Filter your research candidates</h3><span className="text-xs text-muted-foreground" role={loading ? 'status' : undefined}>{loading ? 'Loading the latest close — filter counts appear in a few seconds' : `${visible.length} of ${candidates.length} tickers · alphabetical, not ranked`}</span></div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Rotation research filters">{ROTATION_FILTERS.map(([value,label]) => <Button key={value} size="sm" variant="outline" className="rotation-research-tab" aria-pressed={filter === value} onClick={() => onFilterChange(value)}>{label}<span className="font-mono text-xs opacity-75">{loading ? '…' : candidates.filter(c => c.signals[value]).length}</span></Button>)}</div>
       <p className="flex items-center gap-2 text-xs font-semibold text-tone-violet"><span className="size-3 shrink-0 rounded-full border-2 border-tone-violet" aria-hidden="true" />Purple circles on Radar mark tickers matching the selected research filter.</p>
       <p className="text-xs text-muted-foreground">{filter === 'emerging' ? 'In Steady Uptrend now, after entering from a weaker quadrant within the last five observed closes.' : filter === 'holding' ? 'Steady Uptrend at each of the last three observed closes; lower volume does not prove sustainability.' : filter === 'sector' ? 'Ticker price is rising and more than half of at least three covered peers are rising, with a positive peer median.' : filter === 'pressure' ? 'Falling price with at least usual volume in the selected window. Investigate news, sector context and your thesis; this is not a signal to sell.' : 'Rising price with at least usual volume. Investigate the move; expansion is not necessarily a better entry.'} Dated filters use the selected {window} rolling window.</p>
       <label htmlFor={`${id}-ticker`} className="block text-xs font-semibold">Lens ticker</label>
@@ -47,7 +49,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
         {visible.filter(c => c.point.code !== ticker?.code).map(c => <option key={c.point.code} value={c.point.code}>{c.point.code} · {c.point.name}</option>)}
         {!ticker ? <option value="">No covered tickers</option> : null}
       </select>
-      {visible.length === 0 ? <p role="status" className="text-sm text-muted-foreground">No tickers meet this filter with the available evidence. Your selected ticker stays visible for investigation.</p> : null}
+      {visible.length === 0 && !loading ? <p role="status" className="text-sm text-muted-foreground">No tickers meet this filter with the available evidence. Your selected ticker stays visible for investigation.</p> : null}
     </div>
     {chosen && ticker ? <>
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-xl font-bold">{ticker.code} <span className="text-sm font-normal text-muted-foreground">{ticker.name}</span></h3><p className="mt-1 text-xs text-muted-foreground">{context}: {ticker.sector} · {connected ? quotes[ticker.code]?.closeDate ?? 'Close date unavailable' : 'Sample close'}</p></div>

@@ -562,7 +562,7 @@ export function RadarDemo() {
           </div>
         </section>
       )}
-      <MomentumDistribution candidates={researchCandidates} selected={selected || chosen?.code || ""} onFocus={setSelected} onSelect={inspect} onProfile={openProfile} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
+      <MomentumDistribution candidates={researchCandidates} loading={market.loading && !connected} selected={selected || chosen?.code || ""} onFocus={setSelected} onSelect={inspect} onProfile={openProfile} connected={connected} quotes={market.data.items} window={window === "1Y" ? "1M" : window} onWindowChange={setWindow} filter={rotationFilter} onFilterChange={filterRotation} />
       <RadarInformation
         key={chosen?.code ?? "empty"}
         point={chosen}

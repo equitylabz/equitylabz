@@ -18,7 +18,7 @@ function cached(endpoint: string): unknown {
   }
 }
 
-/** Returns live data when the feed answers with a valid payload, else the last good payload, else the sample. */
+/** Returns live data when the feed answers with a valid payload, else the last good payload (also while loading), else the sample. */
 export function useMarketFeed<T>(endpoint: "index" | "sectors" | "pulse" | "watchlist" | "portfolio", sample: T, valid: (v: unknown) => v is T) {
   const read = useServerFn(readMarketFeed);
   const { guest } = useDemo();
@@ -38,7 +38,8 @@ export function useMarketFeed<T>(endpoint: "index" | "sectors" | "pulse" | "watc
   });
   if (guest) return { data: sample, source: "sample" as const, loading: false };
   if (q.data !== undefined && valid(q.data)) return { data: q.data, source: "live" as const, loading: false };
-  if (valid(last) && (!FEED_BASE_URL || q.isError || q.data !== undefined))
-    return { data: last, source: "cached" as const, loading: false };
+  // While the fresh close is still arriving, the last good close beats fictional sample figures.
+  if (valid(last))
+    return { data: last, source: "cached" as const, loading: Boolean(FEED_BASE_URL && q.isPending) };
   return { data: sample, source: "sample" as const, loading: Boolean(FEED_BASE_URL && q.isPending) };
 }

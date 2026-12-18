@@ -64,3 +64,4 @@ use the editor.
 - AppShell renders IdentityBanner beneath its ticker/Menu row using shared BrandMark and CDN artwork; Crystal Glass tokens stay bright in both themes. Why: preserve the approved unified header across account pages.
 - Watchlist rows/tiles open RadarInformation; icons via watchlist-icons. Why: one inspection flow.
 - Tower module gates are one per module (module-N), keyed by the course position students see and resolved to the permanent lesson identity; in-module task and completion state comes from module-progress. Why: each module ticks off separately and the number on a task matches the number on the module.
+- useMarketFeed shows the last saved close while a fresh one loads (source "cached", loading true) and falls back to samples only when no close was ever saved; Radar marks its lens as loading instead of counting sample figures. Why: practice ETFs move in lockstep, so sample counts read as missing ETF data.
