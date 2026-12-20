@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useAccount } from "@/hooks/use-account";
@@ -25,7 +25,14 @@ import { useDemo } from "@/components/app/DemoProvider";
 import { Button } from "@/components/ui/button";
 import { isPortfolioFeed, samplePortfolioFeed, sourceLabel } from "@/lib/portfolio";
 
+const TASKS: readonly TowerTarget[] = ["stage0", "compare", "explain", "review"];
+
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  // Home's next-task button opens a task here directly.
+  validateSearch: (search: Record<string, unknown>): { task?: TowerTarget } => {
+    const task = TASKS.find((t) => t === search["task"]);
+    return task ? { task } : {};
+  },
   head: () =>
     pageHead(
       "Get Started",
@@ -103,10 +110,20 @@ function Home() {
   const tower = useTower();
   const [openFloor, setOpenFloor] = useState<FloorId | null | undefined>(undefined);
   const [marketOpen, setMarketOpen] = useState(false);
-  const [task, setTask] = useState<TowerTarget | null>(null);
+  const requested = Route.useSearch().task;
+  const navigate = useNavigate();
+  const [task, setTask] = useState<TowerTarget | null>(requested ?? null);
   const streak = today ? pulseStreak(state.pulseDays ?? [], today) : 0;
   const journeyReady = ready && !tower.loading;
-  const closeTask = () => setTask(null);
+  const closeTask = () => {
+    setTask(null);
+    if (requested) void navigate({ to: "/dashboard", search: {}, replace: true });
+  };
+  useEffect(() => {
+    if (!requested || !journeyReady) return;
+    setTask(requested);
+    scrollToPanel(requested === "stage0" ? "starter-picker" : `task-${requested}`);
+  }, [requested, journeyReady]);
   const onTarget = (t: TowerTarget) => {
     setTask(t);
     setOpenFloor(null);

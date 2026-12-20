@@ -19,6 +19,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedCompetitionRouteImport } from './routes/_authenticated/competition'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEquityedRouteImport } from './routes/_authenticated/equityed'
+import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
 import { Route as AuthenticatedRadarRouteImport } from './routes/_authenticated/radar'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -77,6 +78,11 @@ const AuthenticatedEquityedRoute = AuthenticatedEquityedRouteImport.update({
   path: '/equityed',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPortfolioRoute = AuthenticatedPortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/competition': typeof AuthenticatedCompetitionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/equityed': typeof AuthenticatedEquityedRoute
+  '/home': typeof AuthenticatedHomeRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/radar': typeof AuthenticatedRadarRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/competition': typeof AuthenticatedCompetitionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/equityed': typeof AuthenticatedEquityedRoute
+  '/home': typeof AuthenticatedHomeRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/radar': typeof AuthenticatedRadarRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/_authenticated/competition': typeof AuthenticatedCompetitionRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/equityed': typeof AuthenticatedEquityedRoute
+  '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/portfolio': typeof AuthenticatedPortfolioRoute
   '/_authenticated/radar': typeof AuthenticatedRadarRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/competition'
     | '/dashboard'
     | '/equityed'
+    | '/home'
     | '/portfolio'
     | '/radar'
     | '/settings'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/competition'
     | '/dashboard'
     | '/equityed'
+    | '/home'
     | '/portfolio'
     | '/radar'
     | '/settings'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/_authenticated/competition'
     | '/_authenticated/dashboard'
     | '/_authenticated/equityed'
+    | '/_authenticated/home'
     | '/_authenticated/portfolio'
     | '/_authenticated/radar'
     | '/_authenticated/settings'
@@ -315,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEquityedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/home': {
+      id: '/_authenticated/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AuthenticatedHomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/portfolio': {
       id: '/_authenticated/portfolio'
       path: '/portfolio'
@@ -371,6 +390,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCompetitionRoute: typeof AuthenticatedCompetitionRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEquityedRoute: typeof AuthenticatedEquityedRoute
+  AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
   AuthenticatedRadarRoute: typeof AuthenticatedRadarRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -381,6 +401,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCompetitionRoute: AuthenticatedCompetitionRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEquityedRoute: AuthenticatedEquityedRoute,
+  AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
   AuthenticatedRadarRoute: AuthenticatedRadarRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,

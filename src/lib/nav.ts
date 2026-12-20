@@ -1,11 +1,11 @@
-import { Compass, GraduationCap, Eye, PieChart, Trophy, SlidersHorizontal, School, type LucideIcon } from "lucide-react";
+import { Home, Compass, GraduationCap, Eye, PieChart, Trophy, SlidersHorizontal, School, type LucideIcon } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { RadarQuadrantIcon } from "@/components/app/BrandIcons";
 
 export type NavTone = "emerald" | "teal" | "sky" | "navy" | "amber" | "slate";
 
 export type NavItem = {
-  to: "/dashboard" | "/equityed" | "/watchlist" | "/portfolio" | "/radar" | "/competition" | "/settings";
+  to: "/home" | "/dashboard" | "/equityed" | "/watchlist" | "/portfolio" | "/radar" | "/competition" | "/settings";
   label: string;
   hint: string;
   icon: LucideIcon | ComponentType<SVGProps<SVGSVGElement>>;
@@ -13,6 +13,7 @@ export type NavItem = {
 };
 
 export const NAV: NavItem[] = [
+  { to: "/home", label: "Home", hint: "Your floor, next task and the latest close", icon: Home, tone: "emerald" },
   { to: "/dashboard", label: "Get Started", hint: "How to play, sandbox rules, market pulse", icon: Compass, tone: "emerald" },
   { to: "/competition", label: "Teacherboard", hint: "Your classes, codes & defenses", icon: School, tone: "amber" },
   { to: "/equityed", label: "Equity Literacy", hint: "The 10-module micro-course", icon: GraduationCap, tone: "teal" },

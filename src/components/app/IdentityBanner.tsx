@@ -6,7 +6,7 @@ import { BrandMark } from "./BrandMark";
 export function IdentityBanner() {
   return (
     <section aria-label="Equitylabz financial literacy simulation" className="identity-banner">
-      <Link to="/dashboard" aria-label="Equitylabz home" className="identity-banner-logo">
+      <Link to="/home" aria-label="Equitylabz home" className="identity-banner-logo">
         <BrandMark size={154} />
       </Link>
       <div className="identity-banner-copy">

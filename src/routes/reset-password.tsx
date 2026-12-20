@@ -37,7 +37,7 @@ function ResetPassword() {
       return;
     }
     toast.success("Password updated");
-    navigate({ to: "/dashboard" });
+    navigate({ to: "/home" });
   }
   return (
     <AuthCard title="Choose a new password">

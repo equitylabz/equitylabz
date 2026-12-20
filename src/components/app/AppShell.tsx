@@ -10,6 +10,7 @@ import { useTower } from "@/hooks/use-tower";
 import { FLOOR_ICONS } from "./EquityTower";
 
 const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
+  "/home": "home",
   "/dashboard": "dashboard",
   "/equityed": "learn",
   "/watchlist": "watchlist",
@@ -35,7 +36,7 @@ function ProfileHub() {
   const { status } = useTower();
   const current = status.floor;
   const next = status.next;
-  const progress = next ? Math.min(1, (xp - current.minXp) / Math.max(1, next.minXp - current.minXp)) : 1;
+  const progress = next ? Math.min(1, Math.max(0, (xp - current.minXp) / Math.max(1, next.minXp - current.minXp))) : 1;
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">
@@ -104,7 +105,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="space-y-1.5" aria-label="Main menu">
       {NAV.filter((item) => item.label !== "Teacherboard" || account.roles.includes("teacher")).map((item) => (
         <Link
-          key={item.to}
+          key={item.label}
           to={item.to}
           onClick={() => {
             setView("student");
@@ -178,7 +179,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
           </aside>
         ) : (
         <aside className="hidden h-fit w-72 shrink-0 space-y-4 rounded-3xl border bg-card p-4 shadow-card lg:block">
-          <Link to="/dashboard" className="flex items-center gap-2 px-1">
+          <Link to="/home" className="flex items-center gap-2 px-1">
             <BrandMark size={72} />
             <span className="font-display text-lg font-bold text-foreground">
               Equity<span className="text-brand-labz">labz</span>

@@ -2,6 +2,7 @@ import type { ReactNode, SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 export type BentoKind =
+  | "home"
   | "dashboard"
   | "learn"
   | "watchlist"
@@ -17,6 +18,7 @@ export type BentoKind =
   | "parent";
 
 const BENTO_TONE: Record<BentoKind, string> = {
+  home: "bg-tone-violet-soft",
   dashboard: "bg-tone-emerald-soft",
   learn: "bg-tone-violet-soft",
   watchlist: "bg-tone-sky-soft",
@@ -35,6 +37,9 @@ const BENTO_TONE: Record<BentoKind, string> = {
 function BentoDrawing({ kind }: { kind: BentoKind }): ReactNode {
   const ink = "var(--icon-ink)";
   const common = { stroke: ink, strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (kind === "home") {
+    return <><path d="M4 15 16 5l12 10" fill="none" {...common} /><path d="M7 14v12h18V14L16 6.5 7 14Z" fill="var(--tone-emerald)" {...common} /><rect x="13.5" y="18" width="5" height="8" rx="1" fill="var(--tone-violet)" {...common} /></>;
+  }
   if (kind === "portfolio" || kind === "equity" || kind === "dashboard") {
     return <><path d="M5 26V6" {...common} /><path d="M5 26h22" {...common} /><rect x="8" y="17" width="4" height="6" rx="1" fill="var(--tone-emerald)" {...common} /><rect x="14" y="12" width="4" height="11" rx="1" fill="var(--tone-sky)" {...common} /><rect x="20" y="7" width="4" height="16" rx="1" fill="var(--gold)" {...common} /><path d="m8 13 6-5 5 2 6-6" fill="none" {...common} /></>;
   }

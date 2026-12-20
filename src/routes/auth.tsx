@@ -14,7 +14,7 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
-    if (data.user) throw redirect({ to: "/dashboard" });
+    if (data.user) throw redirect({ to: "/home" });
   },
   head: () => ({
     meta: [
@@ -137,7 +137,7 @@ function EmailForm({ role }: { role: "student" | "teacher" }) {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/dashboard" });
+        navigate({ to: "/home" });
       } else {
         const handle = String(form.get("handle") ?? "").trim();
         const classCode = String(form.get("classCode") ?? "").trim();
