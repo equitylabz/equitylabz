@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   BarChart3,
   Building2,
@@ -8,7 +9,7 @@ import {
   ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { readCompanyProfile } from "@/lib/company-profile.functions";
 import {
   formatProfileSync,
   isReferenceProfile,
@@ -108,21 +109,14 @@ function LoadingProfile({ ticker }: { ticker: string }) {
 
 export function CompanyProfileAccordion({ ticker }: { ticker: string }) {
   const code = normaliseTicker(ticker);
+  const readProfile = useServerFn(readCompanyProfile);
   const profile = useQuery({
     queryKey: ["company-profile", code],
     enabled: Boolean(code),
     staleTime: 30 * 60_000,
     gcTime: 60 * 60_000,
     retry: 1,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("company_profiles")
-        .select("*")
-        .eq("ticker", code)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => readProfile({ data: { ticker: code } }),
   });
 
   if (!code) return null;

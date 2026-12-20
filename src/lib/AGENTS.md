@@ -23,7 +23,7 @@
 - Health submission verifies the current protected feed in portfolio-health.functions before the service-only save RPC; cached historical reviews retain the owner-recorded-close RPC path. Why: a delayed chart record must not block a genuine morning review or let clients invent reward dates.
 
 ## Company profiles
-- company-profile owns ticker normalization, stock/ETF metadata labels, financial-stat ordering and reference/sync status; CompanyProfileAccordion reads public company_profiles by uppercase ticker. Why: every ticker entry point shares the same labels and unavailable-data honesty.
+- company-profile owns ticker normalization, stock/ETF metadata labels, financial-stat ordering and reference/sync status; CompanyProfileAccordion reads one profile by uppercase ticker through readCompanyProfile (guest-open); company_profiles has no browser access rule. Why: every ticker entry point shares the same labels and unavailable-data honesty.
 
 ## In-app ticker intelligence
 - TickerIntelligenceCards shares headline-led company intelligence reading across Radar, Watchlist, Morning Pulse and Portfolio; disclosures are hidden while subscription access is absent. Why: students stay in-app without implying announcement coverage.

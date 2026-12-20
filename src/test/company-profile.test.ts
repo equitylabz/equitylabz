@@ -93,3 +93,16 @@ describe("company profile research", () => {
     expect(isReferenceProfile(profile({ market_cap: "$200B", announcement_date: "2026-12-12" }))).toBe(false);
   });
 });
+
+import { profileTickerSchema } from "@/lib/company-profile";
+
+describe("profile ticker input", () => {
+  it("accepts one ticker code and tidies its case", () => {
+    expect(profileTickerSchema.parse(" min ")).toBe("MIN");
+    expect(profileTickerSchema.parse("VAS.AX")).toBe("VAS.AX");
+  });
+  it("refuses patterns, lists and empty input", () => {
+    for (const bad of ["", "%", "MIN,BHP", "MIN OR 1=1", "*", "TOOLONGCODE"])
+      expect(profileTickerSchema.safeParse(bad).success).toBe(false);
+  });
+});

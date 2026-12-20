@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 
 export type CompanyProfile = Database["public"]["Tables"]["company_profiles"]["Row"];
@@ -6,6 +7,12 @@ export type ProfileField = { label: string; value: string };
 export function normaliseTicker(ticker: string) {
   return ticker.trim().toUpperCase();
 }
+
+/** One ticker code only: the profile read never accepts a pattern or a list. */
+export const profileTickerSchema = z
+  .string()
+  .transform(normaliseTicker)
+  .pipe(z.string().regex(/^[A-Z0-9]{1,6}(\.[A-Z]{1,3})?$/));
 
 export function profileMetadata(profile: CompanyProfile): ProfileField[] {
   if (profile.is_etf) {

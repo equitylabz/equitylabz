@@ -183,6 +183,13 @@
       "when": 1797738600191,
       "tag": "0025_teacher_request_retry_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797751899012,
+      "tag": "0026_company_profiles_server_only",
+      "breakpoints": true
     }
   ]
 }
