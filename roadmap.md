@@ -67,3 +67,5 @@
 - [ ] Publish the view tabs and student score card — the live site keeps the old tabs and student panel until published.
 - [x] Compliance wording — ST4S/ASIC "coming soon" lines removed, each status stated once on the Trust page; stale "on this device" copy corrected; draft Privacy policy, Collection notice, Terms and Trust pages linked from sign-in and Settings.
 - [ ] Legal pages — business name, ABN and privacy contact added; awaiting professional review and publishing.
+
+- [x] Interactive Tower redesign — career stories on all floors, locked higher-floor practice, evidence-based lighting and rooftop progress, optional learner retrospective and manager’s desk; signed-in laptop/869px/phone/dark checked, lift and promotion rules unchanged. Top-floor controls covered by tests; no real account promoted during checks.

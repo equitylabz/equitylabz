@@ -1,4 +1,4 @@
-import { FLOORS, moduleAt, type FloorId, type TowerEvidence, type TowerStatus } from "./equity-tower";
+import { FLOORS, GATES, moduleAt, type FloorId, type TowerEvidence, type TowerStatus } from "./equity-tower";
 import { gateRows, nextStep, type StepLink, type TowerStep } from "./tower-steps";
 
 export type PractiseIcon = "watch" | "reason" | "module" | "thesis" | "order" | "radar" | "compare" | "spread" | "balance" | "review" | "defend" | "pulse" | "class";
@@ -164,4 +164,33 @@ export function lockedFloorNote(floor: FloorId, status: TowerStatus): string {
   return floor === status.floor.id + 1
     ? `${target.name} is closed for now. Finish every ${here} task and reach ${target.minXp.toLocaleString("en-AU")} XP to open it.`
     : `${target.name} is closed for now. Floors open one at a time, so finish your ${here} tasks first.`;
+}
+
+/** Presentation only: completing floor N means satisfying the existing entry rules for N+1. */
+export function floorCompleted(floor: FloorId, status: TowerStatus, e: TowerEvidence | null): boolean {
+  if (!e || e.source !== "account") return false;
+  const next = FLOORS[floor];
+  if (!next) return status.floor.id === 7;
+  return floor < status.floor.id && e.xp >= next.minXp && GATES[next.id].every((g) =>
+    g.met(e) || e.overrides?.some((o) => o.kind === "gate" && o.gateKey === g.key));
+}
+export const floorAccess = (floor: FloorId, status: TowerStatus) => ({ story: true, practice: floor <= status.floor.id });
+export function rooftopProgress(status: TowerStatus, e: TowerEvidence | null) {
+  const rows = e ? briefingRows(6, status, e) : [];
+  return { rows, complete: e?.source === "account" && status.floor.id === 7 };
+}
+
+export function journeyEvidence(e: TowerEvidence | null, orders: { status: string; code: string; thesis: string }[], reflections: Record<string, string>) {
+  const unavailable = "Historical evidence unavailable";
+  const filled = orders.find((o) => o.status === "filled");
+  const written = Object.entries(reflections).find(([k, v]) => /reason|watch/.test(k) && v !== "earned" && v.trim());
+  return [
+    written?.[1] ?? (e?.watchlist.length ? `Your Watchlist: ${e.watchlist.join(", ")}. Original reason unavailable.` : unavailable),
+    e ? `${e.watchlistReasons} saved Watchlist reasons` : unavailable,
+    filled ? `${filled.code}: ${filled.thesis || "Original thesis unavailable"}` : unavailable,
+    e ? `${e.comparisons} company comparisons; Modules 5 and 6: ${[5, 6].filter((n) => e.awardKeys.includes(`lesson:${moduleAt(n)?.n ?? n}`)).length} passed` : unavailable,
+    e?.holdings.length ? `${e.holdings.length} investments; ${Math.round(e.holdings.filter((h) => h.etf).reduce((v, h) => v + h.percent, 0))}% ETFs` : unavailable,
+    e ? `${e.weeklyReviews} weekly reviews; ${e.balancedCloses} balanced closes` : unavailable,
+    e?.defenseSubmitted ? "Portfolio defense submitted. Open Portfolio to review the full record." : unavailable,
+  ];
 }

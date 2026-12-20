@@ -605,3 +605,18 @@
 }
 .radar-view-controls button > span { min-width: 0; }
 .radar-pattern-card { background: var(--quadrant-soft); }
+
+/* Tower lighting never changes the external lift. */
+:root { --tower-window-glow: oklch(0.88 0.15 87); --tower-window-shade: oklch(0.27 0.045 280 / 0.78); }
+.dark { --tower-window-glow: oklch(0.83 0.14 85); --tower-window-shade: oklch(0.19 0.035 280 / 0.82); }
+.tower-floor-hit { cursor: pointer; transition: box-shadow 250ms, background-color 250ms; }
+.tower-floor-lit { background: color-mix(in oklab, var(--tower-window-glow) 40%, transparent); box-shadow: 0 0 20px color-mix(in oklab, var(--tower-window-glow) 65%, transparent); border: 2px solid var(--tower-window-glow); }
+.tower-floor-dim { background: var(--tower-window-shade); }
+.tower-floor-hit:hover, .tower-floor-hit[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .tower-floor-hit { transition: none; } }
+
+.tower-roof-lit { background: color-mix(in oklab, var(--tower-window-glow) 28%, transparent); box-shadow: inset 0 0 12px var(--tower-window-glow); }
+/* Session-local promotion reveals windows; mounting never replays it. */
+.tower-floor-celebrate { animation: tower-window-reveal 750ms steps(5, end) 1; }
+@keyframes tower-window-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .tower-floor-celebrate { animation: none; } }

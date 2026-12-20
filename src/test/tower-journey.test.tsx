@@ -65,7 +65,8 @@ describe("Get Started three parts", () => {
     // The student's own floor is open by default, right under its pill, and is the only one open.
     expect(container.querySelectorAll('[data-part="1"] button[aria-expanded="true"][aria-controls^="floor-brief-"]')).toHaveLength(1);
     const brief = within(container.querySelector<HTMLElement>(`#floor-brief-${floor}`)!);
-    expect(brief.getByText(FLOOR_BRIEFINGS[floor].who)).toBeInTheDocument();
+    expect(brief.queryByText(FLOOR_BRIEFINGS[floor].who)).not.toBeInTheDocument();
+    expect(brief.getByText("On this floor you practise")).toBeInTheDocument();
     expect(brief.getByRole("button", { name: `Start: ${action}` })).toBeEnabled();
     expect(screen.getByRole("heading", { name: action })).toBeInTheDocument();
     expect(part(2)?.querySelectorAll("button, a")).toHaveLength(1);
