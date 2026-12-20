@@ -9,7 +9,7 @@ import { readTeacherRequests, reviewTeacherRequest } from "@/lib/school-accounts
 import { pageHead } from "@/lib/head";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BentoIcon } from "@/components/app/BrandIcons";
+import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 const requestsQuery=(page:number,status:"pending"|"approved"|"history")=>queryOptions({queryKey:["teacher-requests",page,status],queryFn:()=>readTeacherRequests({data:{page,status}})});
 export const Route=createFileRoute("/_authenticated/admin")({
   validateSearch:(s:Record<string,unknown>):{tab?:string;page?:number}=>({...typeof s["tab"]==="string"?{tab:s["tab"]}:{},...typeof s["page"]==="number"?{page:s["page"]}:{}}),
@@ -19,7 +19,7 @@ export const Route=createFileRoute("/_authenticated/admin")({
 function AdminPage(){const account=useAccount();return account.roles.includes("admin")?<AdminConsole/>:<section className="rounded-3xl border bg-card p-8"><h1 className="text-2xl font-bold">Administrator access required</h1><p className="mt-3 text-muted-foreground">This console is available only to the appointed administrator.</p></section>;}
 function AdminConsole(){
   const search=Route.useSearch();const navigate=Route.useNavigate();const page=Math.max(0,Math.floor(search.page??0));const tab=search.tab==="approved"?"approved":search.tab==="history"?"history":"pending";
-  return <div className="space-y-6"><header className="flex items-center gap-4 rounded-3xl border bg-card p-6 shadow-card"><BentoIcon kind="teacher" className="size-20"/><div><p className="text-xs font-semibold uppercase tracking-wider text-tone-violet">School-managed access</p><h1 className="mt-1 text-3xl font-bold">Administration</h1><p className="mt-2 text-sm text-muted-foreground">Review teachers before they can create classrooms or student accounts.</p></div></header>
+  return <div className="space-y-6"><header className="flex items-center gap-4 rounded-3xl border bg-card p-6 shadow-card"><img src={WATCHLIST_ICONS["rules"]} alt="" width={96} height={96} fetchPriority="high" className="size-20 shrink-0 rounded-2xl object-contain sm:size-24"/><div><p className="text-xs font-semibold uppercase tracking-wider text-tone-violet">School-managed access</p><h1 className="mt-1 text-3xl font-bold">Administration</h1><p className="mt-2 text-sm text-muted-foreground">Review teachers before they can create classrooms or student accounts.</p></div></header>
   <Tabs value={tab} onValueChange={(tab)=>navigate({search:{tab,page:0}})}><TabsList className="grid h-auto w-full grid-cols-3"><TabsTrigger value="pending" className="whitespace-normal py-3">Pending requests</TabsTrigger><TabsTrigger value="approved" className="whitespace-normal py-3">Approved teachers</TabsTrigger><TabsTrigger value="history" className="whitespace-normal py-3">Decision history</TabsTrigger></TabsList></Tabs>
   <RequestList key={`${tab}-${page}`} page={page} tab={tab}/><p className="flex gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 shrink-0"/>Approval controls teacher access. It does not verify a compliance certification or school endorsement.</p></div>;
 }

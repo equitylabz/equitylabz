@@ -58,4 +58,6 @@
 - [x] Interactive Tower floors — tap-to-open briefing under each floor (who works here, real jobs and study, practise, prove checklist, one button), own floor open by default; floors above the student's stay closed until the current floor's tasks are done (owner, 17 Dec). Every floor tapped on laptop, 869px and phone, signed-in Analyst and guest Cadet; 321 tests passed.
 - [x] Student Home page — post-sign-in page with one Tower next task, compact floor summary, market at the close and picture shortcuts; sign-in, password reset and the logo lead to it; Home first in the Menu.
 
-- [ ] School-managed accounts — close public signup, teacher requests/admin approvals, class-scoped student creation, mandatory temporary-password change, new sign-in choices and full access checks.
+- [x] School-managed accounts — public signup closed, teacher requests and admin approval/decline, class-scoped student creation, mandatory first-password change and three-choice sign-in. Owner console, temporary-password changes on two devices, direct-data/XP denials and duplicate-email safety checked; 363 tests passed.
+- [ ] School account email verification — account-setup email sending is exercised, but mailbox receipt and following a real recovery/setup link await a recipient’s check; no test sign-in links minted with privileged credentials.
+- [ ] Publish school-managed access — publish the updated screens to replace the old public signup form; public signup is already disabled in the shared service.
