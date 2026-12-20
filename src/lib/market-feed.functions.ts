@@ -27,5 +27,7 @@ export const readMarketFeed = createServerFn({ method: "POST" })
     const { attachRetainedRadarHistory } = await import("./radar-history.server");
     const enriched = await attachRetainedRadarHistory(feed, context.supabase);
     const { attachTickerIntelligence } = await import("./ticker-intelligence.server");
-    return JSON.stringify(await attachTickerIntelligence(enriched, context.supabase));
+    // The summary cache has no browser-readable access rule; the caller is already verified above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    return JSON.stringify(await attachTickerIntelligence(enriched, supabaseAdmin));
   });

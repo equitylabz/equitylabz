@@ -162,6 +162,13 @@
       "when": 1797501657644,
       "tag": "0022_ticker_summary_stale_retry",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797730698973,
+      "tag": "0023_ticker_summary_cache_server_only",
+      "breakpoints": true
     }
   ]
 }
