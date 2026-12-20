@@ -23,6 +23,14 @@ export type StudentProgress = {
   lastActive: string | null;
   mustChangePassword: boolean;
   portfolio: PortfolioSummary | null;
+  /** Permanent module numbers the student has passed. */
+  modules: number[];
+  /** When the tenth module was passed, or null while the course is unfinished. */
+  completedOn: string | null;
+  /** The Balanced Mastery score the student sees on Competition, from their saved practice work. */
+  score: { total: number; riskReturn: number; diversification: number; mastery: number };
+  theses: number;
+  defense: "none" | "submitted" | "endorsed";
 };
 
 export const temporaryPasswordSchema = z.string().min(8).max(128);
@@ -58,8 +66,11 @@ export function sortStudents(students: readonly StudentProgress[], by: StudentSo
 }
 
 /** Modules passed, counted from the once-only lesson awards. */
+export function passedModules(awardKeys: readonly string[]) {
+  return MODULES.filter((m) => awardKeys.includes(`lesson:${m.n}`)).map((m) => m.n);
+}
 export function modulesPassed(awardKeys: readonly string[]) {
-  return MODULES.filter((m) => awardKeys.includes(`lesson:${m.n}`)).length;
+  return passedModules(awardKeys).length;
 }
 
 export type ModuleResult = { n: number; position: number; title: string; passed: number; quick: number; dilemma: number; thesis: number };

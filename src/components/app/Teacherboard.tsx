@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { makeClassCode } from "@/lib/class-code";
@@ -12,6 +13,8 @@ import { TEACHERBOARD_ICONS, type TeacherboardIcon } from "@/lib/teacherboard-ic
 import { ManagedRoster, StudentAccountForm } from "./StudentAccounts";
 import { AccountDefenseReview } from "./PortfolioDefenseReview";
 import { ModuleKit } from "./ModuleKit";
+import { StudentScoreCard, downloadCsv } from "./StudentScoreCard";
+import { evidenceCsv, scoreCard } from "@/lib/student-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -118,8 +121,8 @@ export function Teacherboard({ tab, chosenClass }: { tab: TeacherboardTab; chose
           <Button asChild><Link to="/teacherboard" search={{ tab: "students" }}>Create a class</Link></Button>
         </Section>
       ) : tab === "class" ? (
-        <Section icon="class" title="Class progress" description="Where each student is in the Equity Tower. Tap a student to see their portfolio and reasoning.">
-          {body ?? <ProgressList students={students} onOpen={setInspected} />}
+        <Section icon="class" title="Class progress" description="Where each student is in the Equity Tower. Tap a student to open their score card, portfolio and reasoning.">
+          {body ?? <ProgressList students={students} onOpen={setInspected} classInfo={current} />}
         </Section>
       ) : tab === "portfolios" ? (
         <>
@@ -135,15 +138,15 @@ export function Teacherboard({ tab, chosenClass }: { tab: TeacherboardTab; chose
       )}
 
       <Dialog open={inspected !== null} onOpenChange={(open) => { if (!open) setInspected(null); }}>
-        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
-          {inspected && current ? <StudentDetail key={inspected} classId={current.id} studentId={inspected} progress={students.find((s) => s.id === inspected)} /> : null}
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+          {inspected && current ? <StudentDetail key={inspected} classInfo={current} studentId={inspected} progress={students.find((s) => s.id === inspected)} classmates={students} /> : null}
         </DialogContent>
       </Dialog>
     </div>
   );
 }
 
-function ProgressList({ students, onOpen }: { students: StudentProgress[]; onOpen: (id: string) => void }) {
+function ProgressList({ students, onOpen, classInfo }: { students: StudentProgress[]; onOpen: (id: string) => void; classInfo: { name: string; code: string } }) {
   const [sort, setSort] = useState<StudentSort>("handle");
   const now = new Date();
   if (!students.length) return <p className="rounded-xl bg-secondary p-4 text-sm">No students in this class yet. Add them in the Students section.</p>;
@@ -153,6 +156,7 @@ function ProgressList({ students, onOpen }: { students: StudentProgress[]; onOpe
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort students">
         <span className="text-sm text-muted-foreground">Sort by</span>
         {sorts.map(([id, label]) => <Button key={id} size="sm" variant={sort === id ? "default" : "outline"} aria-pressed={sort === id} onClick={() => setSort(id)}>{label}</Button>)}
+        <Button size="sm" variant="outline" className="sm:ml-auto" onClick={() => downloadCsv(`Equitylabz-evidence-${classInfo.code}.csv`, evidenceCsv(classInfo, sortStudents(students, "handle").map((s) => scoreCard(s, students)), new Date().toISOString().slice(0, 10)))}><Download />Class evidence (CSV)</Button>
       </div>
       <ul className="space-y-3">
         {sortStudents(students, sort).map((s) => {
@@ -173,7 +177,7 @@ function ProgressList({ students, onOpen }: { students: StudentProgress[]; onOpe
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">Last activity is the latest lesson, task, reason, review or defense the student saved.</p>
+      <p className="text-xs text-muted-foreground">Tap a student to open their score card. Last activity is the latest lesson, task, reason, review or defense the student saved. The evidence file lists handles, not names; university and early-offer recognition is unconfirmed.</p>
     </div>
   );
 }
@@ -202,14 +206,16 @@ function PortfolioList({ students, onOpen }: { students: StudentProgress[]; onOp
   );
 }
 
-function StudentDetail({ classId, studentId, progress }: { classId: string; studentId: string; progress: StudentProgress | undefined }) {
+function StudentDetail({ classInfo, studentId, progress, classmates }: { classInfo: { id: string; name: string; code: string }; studentId: string; progress: StudentProgress | undefined; classmates: StudentProgress[] }) {
+  const classId = classInfo.id;
   const read = useServerFn(readStudentPortfolio);
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ["student-portfolio", classId, studentId], queryFn: () => read({ data: { classId, studentId } }) });
   const heading = "text-sm font-bold uppercase tracking-wide text-tone-violet";
   return (
     <div className="space-y-6">
-      <div><DialogTitle className="text-2xl font-extrabold">{progress?.handle ?? data?.handle ?? "Student"}</DialogTitle>
+      <div className={progress ? "sr-only" : ""}><DialogTitle className="text-2xl font-extrabold">{progress?.handle ?? data?.handle ?? "Student"}</DialogTitle>
         <DialogDescription>{progress ? `Floor ${progress.floor} · ${progress.floorName} · ${progress.xp.toLocaleString("en-AU")} XP · ${progress.modulesPassed} of 10 modules` : "Practice portfolio"} · Read-only</DialogDescription></div>
+      {progress ? <StudentScoreCard card={scoreCard(progress, classmates)} classInfo={classInfo} /> : null}
       {isPending ? <Loading label="Loading this student's work…" /> : isError || !data ? <div role="alert" className="space-y-3 text-sm"><p>This student's work could not be loaded.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div> : <>
         <section className="space-y-3"><h3 className={heading}>Holdings</h3>
           <p className="text-sm text-muted-foreground">{data.close ? `Valued at the close of ${day(data.close.date)}: ${aud.format(data.close.value)} in total, ${aud.format(data.close.cash)} cash, ${data.close.etfPercent.toFixed(0)}% in ETFs (target ${ETF_TARGET_PERCENT}%).` : `No recorded close yet. Cash ${aud.format(data.cash)}.`}</p>

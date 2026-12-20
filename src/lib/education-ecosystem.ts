@@ -97,7 +97,7 @@ export function cohortLearners(cohort: Cohort, state: DemoState): Learner[] {
 export function learnerMeetsCriteria(learner: Learner) {
   return learner.completed === 10 && learner.mastery >= 75 && learner.theses.length >= 3 && learner.diversification >= 70;
 }
-function csvCell(value: string | number) {
+export function csvCell(value: string | number) {
   const text = String(value);
   const safe = /^[\s]*[=+@-]/.test(text) ? `'${text}` : text;
   return `"${safe.replaceAll('"', '""')}"`;

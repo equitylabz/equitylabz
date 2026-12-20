@@ -63,3 +63,5 @@
 - [ ] Confirm school-managed publication — publication requested for app.equitylabz.com.au; deployment completion is not yet verified. Public signup is already disabled in the shared service.
 - [x] Teacherboard redesign — own page with Class progress, Students (add, reset password, move, remove), Portfolios (recorded-close values, trades and reasons, defenses) and Lessons (class results and teaching kits); checked as a test teacher on laptop, 869px, phone and dark, and read-only against the real class.
 - [ ] Publish the Teacherboard — live site still shows the old Teacherboard inside Competition until published.
+- [x] View tabs and student score card — students see Teacherboard and Parent Companion idle; a teacher's Student tab leads to a student sign-in; new score card (XP, modules, class rank, certificate, evidence CSV) in the Teacherboard and the guest sample. Checked as a test student and test teacher, and on 869px, phone and dark.
+- [ ] Publish the view tabs and student score card — the live site keeps the old tabs and student panel until published.

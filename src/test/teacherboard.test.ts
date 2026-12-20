@@ -15,7 +15,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 import { moveStudent, removeStudentFromClass, resetStudentPassword } from "@/lib/teacherboard.server";
 
 const now = new Date("2026-12-20T07:00:00Z");
-const student = (over: Partial<StudentProgress>): StudentProgress => ({ id: "a", handle: "Ada", floor: 2, floorName: "Teller", xp: 100, modulesPassed: 1, lastActive: "2026-12-19T00:00:00Z", mustChangePassword: false, portfolio: null, ...over });
+const student = (over: Partial<StudentProgress>): StudentProgress => ({ id: "a", handle: "Ada", floor: 2, floorName: "Teller", xp: 100, modulesPassed: 1, lastActive: "2026-12-19T00:00:00Z", mustChangePassword: false, portfolio: null, modules: [], completedOn: null, score: { total: 0, riskReturn: 0, diversification: 0, mastery: 0 }, theses: 0, defense: "none", ...over });
 
 describe("Needs a nudge", () => {
   it("leaves a student active in the last week alone", () => expect(nudgeReason(student({}), now)).toBeNull());

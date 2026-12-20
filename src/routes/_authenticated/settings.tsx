@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useDemo } from "@/components/app/DemoProvider";
+import { roleViews } from "@/lib/role-views";
 import { Shield } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -90,7 +91,7 @@ function SettingsPage() {
           </div>
           <Switch disabled aria-label="Guardian consent (coming soon)" />
         </div>
-        <Button variant="outline" className="mt-4" onClick={() => setView("parent")}><Shield />Open sample Parent Companion</Button>
+        {roleViews(account.roles).locked.includes("parent") ? null : <Button variant="outline" className="mt-4" onClick={() => setView("parent")}><Shield />Open sample Parent Companion</Button>}
       </Panel>
     </div>
   );

@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { NAV } from "@/lib/nav";
 import { schoolAccess } from "@/lib/school-accounts";
+import { roleViews } from "@/lib/role-views";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SchoolAccessGate } from "./SchoolAccessGate";
 import { BentoIcon, type BentoKind } from "./BrandIcons";
 import { useTower } from "@/hooks/use-tower";
@@ -93,18 +95,24 @@ function ProfileHub() {
   );
 }
 
+/** Clears cached account data, signs out and opens the sign-in page on the chosen role. */
+function useSignOut(role?: "student") {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  return async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true, ...(role ? { search: { role } } : {}) });
+  };
+}
+
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
   const account = useAccount();
   const { setView } = useDemo();
   const { status } = useTower();
-  const queryClient = useQueryClient();
-  async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
+  const signOut = useSignOut();
   return (
     <nav className="space-y-1.5" aria-label="Main menu">
       {NAV.filter((item) => (item.label !== "Teacherboard" || account.roles.includes("teacher")) && (item.to !== "/admin" || account.roles.includes("admin"))).map((item) => (
@@ -156,11 +164,35 @@ export function AppShell({ children }: { children: ReactNode }) {
 function AppShellContent({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const showTicker = true;
-  const { view, setView } = useDemo();
+  const { view: chosenView, setView } = useDemo();
+  const account = useAccount();
+  const navigate = useNavigate();
+  const access = roleViews(account.roles);
+  const signInAsStudent = useSignOut("student");
+  const [studentPrompt, setStudentPrompt] = useState(false);
+  // Students only ever see their own pages; the sample teacher and parent views stay closed to them.
+  const view = access.locked.includes(chosenView) ? "student" : chosenView;
+  const activeTab = view === "student" && access.studentNeedsAccount ? "teacher" : view;
+  function changeView(next: typeof view) {
+    if (access.locked.includes(next)) return;
+    if (next === "student" && access.studentNeedsAccount) { setStudentPrompt(true); return; }
+    if (next === "teacher" && access.realTeacherboard) { setView("student"); void navigate({ to: "/teacherboard" }); return; }
+    setView(next);
+  }
   useXpSync();
   return (
     <div className="min-h-screen">
-      <ComplianceBar view={view} onViewChange={setView} />
+      <ComplianceBar view={activeTab} onViewChange={changeView} locked={access.locked} />
+      <Dialog open={studentPrompt} onOpenChange={setStudentPrompt}>
+        <DialogContent>
+          <DialogTitle>The Student view needs a student account</DialogTitle>
+          <DialogDescription>Your teacher account does not have a student workspace. Create a student account for yourself in the Teacherboard, using a different email from your teacher one, then sign in with it under Student.</DialogDescription>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={() => { setStudentPrompt(false); setView("student"); void navigate({ to: "/teacherboard", search: { tab: "students" } }); }}>Create my student account</Button>
+            <Button onClick={() => void signInAsStudent()}>Sign in as a student</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <header className={`relative z-30 mx-auto mt-3 grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-3xl border bg-card p-3 shadow-card sm:p-4 ${showTicker ? "" : "lg:hidden"}`}>
         {showTicker ? <MarketTicker className="col-start-1 row-start-1 hidden h-12 w-full md:flex" /> : null}
         <Sheet open={open} onOpenChange={setOpen}>

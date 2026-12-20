@@ -515,6 +515,17 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 @utility bg-home-hero { background-image: var(--gradient-home-hero); }
+/* Student score card: one vivid hero that reads the same in light and dark. */
+:root {
+  --gradient-scorecard: radial-gradient(90% 120% at 100% 0%, oklch(0.72 0.17 165 / 55%), transparent 60%), linear-gradient(135deg, oklch(0.36 0.19 292), oklch(0.46 0.2 285) 55%, oklch(0.42 0.14 250));
+  --scorecard-foreground: oklch(0.99 0.01 290);
+  --scorecard-glass: oklch(1 0 0 / 14%);
+  --scorecard-ink: oklch(0.24 0.05 280);
+}
+@utility text-scorecard-ink { color: var(--scorecard-ink); }
+@utility bg-scorecard { background-image: var(--gradient-scorecard); color: var(--scorecard-foreground); }
+@utility bg-scorecard-glass { background-color: var(--scorecard-glass); }
+
 @utility shadow-home-glow { box-shadow: var(--shadow-home-glow); }
 :root { --brand-labz: oklch(0.696 0.17 162.48); }
 .dark { --brand-labz: oklch(0.8 0.18 155); }

@@ -6,7 +6,9 @@ import { parseWorkspace } from "./classroom-workspace";
 import { initialDemo } from "./demo-engine";
 import { buildEvidence } from "./tower-steps";
 import { towerStatus, type FloorId } from "./equity-tower";
-import { closeHoldings, moduleResults, modulesPassed, type StudentProgress } from "./teacherboard";
+import { closeHoldings, moduleResults, passedModules, type StudentProgress } from "./teacherboard";
+import { balancedMasteryScore, simulationMetrics } from "./competition";
+import { MODULES } from "./modules";
 
 type Client = SupabaseClient<Database>;
 const UNAVAILABLE = "Class records are temporarily unavailable.";
@@ -77,9 +79,16 @@ export async function classOverview(client: Client, userId: string, classId: str
     }, state));
     const quotes = quotesSchema.safeParse(recorded.close?.quotes);
     const valued = recorded.close ? closeHoldings(state.holdings, quotes.success ? quotes.data : {}, recorded.close.equity) : null;
+    const modules = passedModules(keys);
+    const metrics = simulationMetrics(state);
     return {
       id: p.id, handle: p.handle, floor: status.floor.id, floorName: status.floor.name, xp: p.xp,
-      modulesPassed: modulesPassed(keys),
+      modulesPassed: modules.length, modules,
+      completedOn: modules.length === MODULES.length ? latest(...mine.filter((a) => a.award_key.startsWith("lesson:")).map((a) => a.created_at)) : null,
+      score: { total: balancedMasteryScore(metrics.riskReturn, metrics.diversification, metrics.mastery).total,
+        riskReturn: metrics.riskReturn, diversification: metrics.diversification, mastery: metrics.mastery },
+      theses: metrics.theses,
+      defense: defense?.endorsed_at ? "endorsed" : defense ? "submitted" : "none",
       lastActive: latest(...mine.map((a) => a.created_at), ...counts.flat(), defense?.submitted_at),
       mustChangePassword: p.must_change_password,
       portfolio: recorded.close && valued
