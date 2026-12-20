@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { schoolAccess, requireRole, requireOwnedClass, studentAccountSchema, passwordChangeSchema, recoveryPasswordSchema } from "@/lib/school-accounts";
 const { createUser, updateProfile } = vi.hoisted(()=>({createUser:vi.fn(),updateProfile:vi.fn()}));
-vi.mock("@/integrations/supabase/client.server",()=>({supabaseAdmin:{auth:{admin:{createUser}},from:()=>({update:()=>({eq:updateProfile})})}}));
+vi.mock("@/integrations/supabase/client.server",()=>({supabaseAdmin:{auth:{admin:{createUser}},from:()=>({update:()=>({eq:updateProfile}),upsert:async()=>({error:null})})}}));
 import { provisionStudent, changeSchoolPassword } from "@/lib/school-accounts.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -9,7 +9,7 @@ const input={classId:"11111111-1111-4111-8111-111111111111",email:"learner@examp
 const client=(teacher=true,owner="teacher",passwordError:unknown=null)=>({
  rpc:vi.fn().mockResolvedValue({data:teacher,error:null}),
  from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{teacher_id:owner},error:null})})})}),
- auth:{getUser:async()=>({data:{user:{id:"student",email:input.email}},error:null}),signInWithPassword:vi.fn().mockResolvedValue({error:null}),updateUser:vi.fn().mockResolvedValue({error:passwordError})},
+ auth:{getUser:async()=>({data:{user:{id:"student",email:input.email}},error:null}),signInWithPassword:vi.fn().mockResolvedValue({data:{session:{access_token:"test-access",refresh_token:"test-refresh"}},error:null}),updateUser:vi.fn().mockResolvedValue({error:passwordError})},
 }) as unknown as SupabaseClient<Database>;
 beforeEach(()=>{vi.clearAllMocks();createUser.mockResolvedValue({data:{user:{id:"new-student"}},error:null});updateProfile.mockResolvedValue({error:null});});
 describe("School access rules",()=>{

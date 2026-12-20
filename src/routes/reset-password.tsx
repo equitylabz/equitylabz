@@ -29,7 +29,7 @@ function ResetPassword() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const recover = useServerFn(recoverSchoolPassword);
-  const mutation = useMutation({ mutationFn: recover, onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["account"] }); toast.success("Password updated"); await navigate({ to: "/home" }); }, onError: (e) => toast.error(e instanceof Error ? e.message : "Password change failed") });
+  const mutation = useMutation({ gcTime: 0, mutationFn: recover, onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["account"] }); toast.success("Password updated"); await navigate({ to: "/home" }); }, onError: (e) => toast.error(e instanceof Error ? e.message : "Password change failed") });
   const busy = mutation.isPending;
   const isRecovery = window.location.hash.includes("type=recovery");
   async function onSubmit(e: FormEvent<HTMLFormElement>) {

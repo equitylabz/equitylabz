@@ -19,7 +19,7 @@ export const readTeacherRequests = createServerFn({ method: "POST" })
     const { checkSchoolRole } = await import("./school-accounts.server");
     await checkSchoolRole(context.supabase, context.userId, "admin");
     let q = context.supabase.from("teacher_access_requests").select("*", { count: "exact" });
-    q = data.status === "history" ? q.neq("status", "pending") : q.eq("status", data.status);
+    q = data.status === "history" ? q.neq("status", "pending") : data.status === "pending" ? q.in("status", ["pending", "provisioning"]) : q.eq("status", data.status);
     const { data: requests, count, error } = await q.order("created_at", { ascending: false }).order("id").range(data.page * 20, data.page * 20 + 19);
     if (error) throw new Error("Teacher requests are unavailable.");
     return { requests: requests ?? [], count: count ?? 0 };

@@ -13,7 +13,7 @@ import { passwordChangeSchema } from "@/lib/school-accounts";
 export function SchoolAccessGate({password}:{password:boolean}) {
   const queryClient=useQueryClient(); const navigate=useNavigate();const [busy,setBusy]=useState(false);
   const change=useServerFn(changeTemporaryPassword);
-  const mutation=useMutation({mutationFn:change,onSuccess:async()=>{await queryClient.invalidateQueries({queryKey:["account"]});toast.success("Password changed. Your classroom is ready.");await navigate({to:"/home"});},onError:(e)=>toast.error(e instanceof Error?e.message:"Password change failed")});
+  const mutation=useMutation({gcTime:0,mutationFn:change,onSuccess:async(result)=>{await supabase.auth.setSession(result.session);await queryClient.invalidateQueries({queryKey:["account"]});toast.success("Password changed. Your classroom is ready.");await navigate({to:"/home"});},onError:(e)=>toast.error(e instanceof Error?e.message:"Password change failed")});
   async function signOut(){setBusy(true);await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();await navigate({to:"/auth",replace:true});}
   function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const f=new FormData(e.currentTarget);const parsed=passwordChangeSchema.safeParse({currentPassword:f.get("currentPassword"),password:f.get("password"),confirmation:f.get("confirmation")});if(!parsed.success){toast.error(parsed.error.issues[0]?.message??"Check your passwords");return;}mutation.mutate({data:parsed.data});}
   return <AuthCard title={password?"Set your own password":"Teacher access pending"} subtitle={password?"Replace your teacher-issued password before entering the classroom.":"An administrator must approve your account before classroom tools unlock."}>

@@ -23,6 +23,12 @@ export async function provisionStudent(client: Client, userId: string, input: z.
   });
   // createUser never updates an existing account. Do not resolve an email to reset or reassign it.
   if (error || !data.user) throw new Error("Account could not be created. Check the email and password; an existing account cannot be overwritten.");
+  // Cloud Auth may persist app metadata after its initial INSERT trigger.
+  // Complete provisioning explicitly while the new account has no classroom access.
+  const { error: profileError } = await supabaseAdmin.from("profiles").update({ class_id: input.classId, must_change_password: true, requested_role: "student" }).eq("id", data.user.id);
+  if (profileError) throw new Error("Account created but classroom assignment failed. Ask the administrator to review it.");
+  const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: data.user.id, role: "student" }, { onConflict: "user_id,role" });
+  if (roleError) throw new Error("Account created but student access could not be assigned. Ask the administrator to review it.");
   return { created: true, handle: input.handle };
 }
 export async function classRoster(client: Client, userId: string, classId: string, page: number) {
@@ -57,12 +63,12 @@ export async function reviewRequest(client: Client, userId: string, input: { id:
   let emailSent = false;
   try {
     if (!target) {
-      const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(request.email, {
-        data: { handle: request.handle }, redirectTo: "https://app.equitylabz.com.au/reset-password",
+      const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+        email: request.email, password: crypto.randomUUID() + crypto.randomUUID(), email_confirm: true,
+        user_metadata: { handle: request.handle }, app_metadata: { provisioning_role: "teacher" },
       });
-      if (inviteError || !invited.user) throw new Error("Account setup could not be sent. Existing accounts will not be overwritten.");
-      target = invited.user.id;
-      emailSent = true;
+      if (createError || !created.user) throw new Error("Account setup could not be created. Existing accounts will not be overwritten.");
+      target = created.user.id;
     } else {
       const { data: roleRows, error: roleError } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", target);
       if (roleError || roleRows?.some((r) => r.role !== "teacher")) throw new Error("Existing learner or administrator accounts cannot be converted.");
@@ -91,10 +97,10 @@ export async function finishPasswordChange(userId: string) {
 export async function changeSchoolPassword(client: Client, userId: string, input: z.infer<typeof passwordChangeSchema>) {
   const { data: account, error: accountError } = await client.auth.getUser();
   if (accountError || !account.user?.email || account.user.id !== userId) throw new Error("Please sign in again.");
-  const { error: verifyError } = await client.auth.signInWithPassword({ email: account.user.email, password: input.currentPassword });
-  if (verifyError) throw new Error("The current password is incorrect.");
+  const { data: verified, error: verifyError } = await client.auth.signInWithPassword({ email: account.user.email, password: input.currentPassword });
+  if (verifyError || !verified.session) throw new Error("The current password is incorrect.");
   const { error } = await client.auth.updateUser({ password: input.password, current_password: input.currentPassword });
   if (error) throw new Error("Your password could not be changed. Check the password requirements and try again.");
   await finishPasswordChange(userId);
-  return { saved: true };
+  return { saved: true, session: { access_token: verified.session.access_token, refresh_token: verified.session.refresh_token } };
 }
