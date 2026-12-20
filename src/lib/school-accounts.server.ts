@@ -8,7 +8,7 @@ export async function checkSchoolRole(client: Client, userId: string, role: "tea
   const { data, error } = await client.rpc("has_role", { _user_id: userId, _role: role });
   if (error || !data) throw new Error(role === "admin" ? "Administrator access required." : "Approved teacher access required.");
 }
-async function ownedClass(client: Client, userId: string, classId: string) {
+export async function ownedClass(client: Client, userId: string, classId: string) {
   await checkSchoolRole(client, userId, "teacher");
   const { data, error } = await client.from("classes").select("teacher_id").eq("id", classId).maybeSingle();
   if (error) throw new Error("Your class is unavailable.");
@@ -22,6 +22,7 @@ export async function provisionStudent(client: Client, userId: string, input: z.
     user_metadata: { handle: input.handle }, app_metadata: { provisioning_role: "student", class_id: input.classId },
   });
   // createUser never updates an existing account. Do not resolve an email to reset or reassign it.
+  if (error?.code === "weak_password") throw new Error("That temporary password is too easy to guess. Choose a less common one.");
   if (error || !data.user) throw new Error("Account could not be created. Check the email and password; an existing account cannot be overwritten.");
   // Cloud Auth may persist app metadata after its initial INSERT trigger.
   // Complete provisioning explicitly while the new account has no classroom access.

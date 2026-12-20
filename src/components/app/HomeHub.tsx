@@ -88,7 +88,7 @@ export function HomeHub() {
   const up = index.data.change >= 0;
 
   function go() {
-    if (action.kind === "teacher") return void navigate({ to: "/competition" });
+    if (action.kind === "teacher") return void navigate({ to: "/teacherboard" });
     if (action.kind === "tower") return void navigate({ to: "/dashboard", search: action.task ? { task: action.task } : {} });
     if (action.kind === "learn") {
       if (action.module) setActiveModule(action.module);
@@ -255,9 +255,9 @@ export function HomeHub() {
             </Link>
           )}</li>
           {access.competition ? (
-            <li><Link to="/competition" className={tileClass}>
+            <li><Link to={isTeacher ? "/teacherboard" : "/competition"} className={tileClass}>
               <Tile icon={icon(FLOOR_ICONS[7])} title={isTeacher ? "Teacherboard" : "Competition"} tone="bg-tone-amber-soft" footer={isTeacher ? "Open Teacherboard →" : "Open Competition →"}>
-                {isTeacher ? "Your classes, codes and portfolio defenses." : "Your class challenge, enabled by your teacher."}
+                {isTeacher ? "Class progress, student accounts and lessons." : "Your class challenge, enabled by your teacher."}
               </Tile>
             </Link></li>
           ) : null}

@@ -24,6 +24,7 @@ import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/h
 import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
 import { Route as AuthenticatedRadarRouteImport } from './routes/_authenticated/radar'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedTeacherboardRouteImport } from './routes/_authenticated/teacherboard'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as ApiPublicCloseSimulationRouteImport } from './routes/api/public/close-simulation'
 import { Route as ApiPublicSyncCompanyProfileRouteImport } from './routes/api/public/sync-company-profile'
@@ -104,6 +105,12 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeacherboardRoute =
+  AuthenticatedTeacherboardRouteImport.update({
+    id: '/teacherboard',
+    path: '/teacherboard',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWatchlistRoute = AuthenticatedWatchlistRouteImport.update({
   id: '/watchlist',
   path: '/watchlist',
@@ -143,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/radar': typeof AuthenticatedRadarRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/teacherboard': typeof AuthenticatedTeacherboardRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
   '/api/public/sync-company-profile': typeof ApiPublicSyncCompanyProfileRoute
@@ -163,6 +171,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/radar': typeof AuthenticatedRadarRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/teacherboard': typeof AuthenticatedTeacherboardRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
   '/api/public/sync-company-profile': typeof ApiPublicSyncCompanyProfileRoute
@@ -185,6 +194,7 @@ export interface FileRoutesById {
   '/_authenticated/portfolio': typeof AuthenticatedPortfolioRoute
   '/_authenticated/radar': typeof AuthenticatedRadarRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/teacherboard': typeof AuthenticatedTeacherboardRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/close-simulation': typeof ApiPublicCloseSimulationRoute
   '/api/public/sync-company-profile': typeof ApiPublicSyncCompanyProfileRoute
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/radar'
     | '/settings'
+    | '/teacherboard'
     | '/watchlist'
     | '/api/public/close-simulation'
     | '/api/public/sync-company-profile'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/radar'
     | '/settings'
+    | '/teacherboard'
     | '/watchlist'
     | '/api/public/close-simulation'
     | '/api/public/sync-company-profile'
@@ -248,6 +260,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portfolio'
     | '/_authenticated/radar'
     | '/_authenticated/settings'
+    | '/_authenticated/teacherboard'
     | '/_authenticated/watchlist'
     | '/api/public/close-simulation'
     | '/api/public/sync-company-profile'
@@ -374,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/teacherboard': {
+      id: '/_authenticated/teacherboard'
+      path: '/teacherboard'
+      fullPath: '/teacherboard'
+      preLoaderRoute: typeof AuthenticatedTeacherboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/watchlist': {
       id: '/_authenticated/watchlist'
       path: '/watchlist'
@@ -414,6 +434,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
   AuthenticatedRadarRoute: typeof AuthenticatedRadarRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedTeacherboardRoute: typeof AuthenticatedTeacherboardRoute
   AuthenticatedWatchlistRoute: typeof AuthenticatedWatchlistRoute
 }
 
@@ -426,6 +447,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
   AuthenticatedRadarRoute: AuthenticatedRadarRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedTeacherboardRoute: AuthenticatedTeacherboardRoute,
   AuthenticatedWatchlistRoute: AuthenticatedWatchlistRoute,
 }
 

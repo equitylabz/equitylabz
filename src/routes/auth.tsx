@@ -54,7 +54,7 @@ function SignInForm({teacher}:{teacher:boolean}) {
     const {error}=await supabase.auth.signInWithPassword({email:String(f.get("email")??"").trim(),password:String(f.get("password")??"")});
     if(error) throw new Error("Sign-in failed. Check your email and password.");
     await queryClient.invalidateQueries({queryKey:["account"]}); const account=await queryClient.fetchQuery(accountQuery);
-    await navigate({to:account.mustChangePassword ? "/home" : account.roles.includes("admin") ? "/admin" : account.roles.includes("teacher") ? "/competition" : "/home"});
+    await navigate({to:account.mustChangePassword ? "/home" : account.roles.includes("admin") ? "/admin" : account.roles.includes("teacher") ? "/teacherboard" : "/home"});
   } catch(e) {toast.error(e instanceof Error?e.message:"Sign-in failed. Please try again.");}finally{setBusy(false);}}
   const prefix=teacher?"teacher":"student";
   return <form onSubmit={submit} className="space-y-4"><div className="space-y-1.5"><Label htmlFor={`${prefix}-email`}>{teacher?"School email":"Email"}</Label><Input id={`${prefix}-email`} name="email" type="email" autoComplete="username" required/></div><div className="space-y-1.5"><Label htmlFor={`${prefix}-password`}>Password</Label><Input id={`${prefix}-password`} name="password" type="password" autoComplete="current-password" required/></div><Button className="w-full" disabled={busy}>{busy?"Signing in…":"Sign in"}</Button><Link to="/forgot-password" className="block text-sm font-medium text-primary">Forgot password?</Link></form>;

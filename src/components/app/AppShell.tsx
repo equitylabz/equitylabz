@@ -21,6 +21,7 @@ const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
   "/competition": "competition",
   "/settings": "settings",
   "/admin": "teacher",
+  "/teacherboard": "teacher",
 };
 import { ComplianceBar } from "./ComplianceBar";
 import { BrandMark } from "./BrandMark";
