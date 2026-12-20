@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSchoolAccess } from "./school-access-middleware";
 import { z } from "zod";
 import { validHealthReflection, portfolioHealthEvents } from "./portfolio-health";
 import { isPortfolioFeed } from "./portfolio";
@@ -31,7 +31,7 @@ const eventSchema = z.object({
   published: z.string().optional(),
 });
 export const submitHealthReflection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSchoolAccess])
   .inputValidator(z.object({ event: eventSchema, reflection }))
   .handler(async ({ data, context }) => {
     if (data.event.source === "sample") throw new Error("Sample reviews do not earn account XP");

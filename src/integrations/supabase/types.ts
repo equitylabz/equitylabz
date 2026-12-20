@@ -398,6 +398,7 @@ export type Database = {
           created_at: string
           handle: string
           id: string
+          must_change_password: boolean
           requested_role: string
           xp: number
           year_level: number | null
@@ -408,6 +409,7 @@ export type Database = {
           created_at?: string
           handle: string
           id: string
+          must_change_password?: boolean
           requested_role?: string
           xp?: number
           year_level?: number | null
@@ -417,6 +419,7 @@ export type Database = {
           created_at?: string
           handle?: string
           id?: string
+          must_change_password?: boolean
           requested_role?: string
           xp?: number
           year_level?: number | null
@@ -455,6 +458,61 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      teacher_access_requests: {
+        Row: {
+          created_at: string
+          email: string
+          handle: string
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          school_name: string
+          setup_status: string
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          handle: string
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_name?: string
+          setup_status?: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          handle?: string
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_name?: string
+          setup_status?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_access_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_access_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ticker_intelligence_cache: {
         Row: {
@@ -708,11 +766,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assert_school_access: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       claim_ticker_intelligence: {
         Args: { p_fingerprint: string; p_intelligence: Json; p_ticker: string }
         Returns: boolean
       }
       claim_xp: { Args: { _keys: string[] }; Returns: number }
+      decide_teacher_request: {
+        Args: { _approve: boolean; _request: string }
+        Returns: boolean
+      }
       endorse_portfolio_defense: {
         Args: { _endorsed: boolean; _student: string }
         Returns: undefined
@@ -754,6 +820,10 @@ export type Database = {
       save_weekly_review: {
         Args: { _review: string; _thesis_update: string }
         Returns: number
+      }
+      school_access_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       submit_portfolio_defense: {
         Args: { _body: string; _evidence: Json; _strategy: Json }

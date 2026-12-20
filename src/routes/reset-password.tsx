@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { recoverSchoolPassword } from "@/lib/school-accounts.functions";
+import { recoveryPasswordSchema } from "@/lib/school-accounts";
 import { AuthCard } from "@/components/app/AuthCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,31 +27,29 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPassword() {
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
+  const recover = useServerFn(recoverSchoolPassword);
+  const mutation = useMutation({ mutationFn: recover, onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["account"] }); toast.success("Password updated"); await navigate({ to: "/home" }); }, onError: (e) => toast.error(e instanceof Error ? e.message : "Password change failed") });
+  const busy = mutation.isPending;
   const isRecovery = window.location.hash.includes("type=recovery");
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const password = String(new FormData(e.currentTarget).get("password") ?? "");
-    setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Password updated");
-    navigate({ to: "/home" });
+    const form = new FormData(e.currentTarget);
+    const parsed = recoveryPasswordSchema.safeParse({ password: form.get("password"), confirmation: form.get("confirmation") });
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Check your passwords"); return; }
+    mutation.mutate({ data: parsed.data });
   }
   return (
     <AuthCard title="Choose a new password">
       {!isRecovery ? (
-        <p className="mb-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">Open this page from the link in your reset email.</p>
+        <p className="mb-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">Open this page from your password-reset or teacher account-setup email.</p>
       ) : null}
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="password">New password</Label>
           <Input id="password" name="password" type="password" minLength={8} required autoComplete="new-password" />
         </div>
+        <div className="space-y-1.5"><Label htmlFor="confirmation">Confirm new password</Label><Input id="confirmation" name="confirmation" type="password" required autoComplete="new-password" /></div>
         <Button type="submit" className="w-full" disabled={busy}>Save password</Button>
       </form>
     </AuthCard>

@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSchoolAccess } from "./school-access-middleware";
 import { z } from "zod";
 import { FEED_WEBHOOK_BASE, type FeedEndpoint } from "@/lib/market-feed-endpoint";
 
 export const readMarketFeed = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSchoolAccess])
   .inputValidator(z.object({ endpoint: z.enum(["index", "sectors", "pulse", "watchlist", "portfolio"]) }))
   .handler(async ({ data, context }): Promise<string> => {
     const key = process.env["N8N_API_KEY"];

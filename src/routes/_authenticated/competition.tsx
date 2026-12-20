@@ -8,6 +8,7 @@ import { makeClassCode } from "@/lib/class-code";
 import { pageHead } from "@/lib/head";
 import { PageHeader, Panel } from "@/components/app/Page";
 import { CompetitionViews } from "@/components/app/CompetitionViews";
+import { StudentAccounts } from "@/components/app/StudentAccounts";
 import { AccountDefenseReview } from "@/components/app/PortfolioDefenseReview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,6 +114,7 @@ function Teacherboard() {
           </li>
         ))}
       </ul>
+      <StudentAccounts classes={classes} />
       <AccountDefenseReview />
     </Panel>
   );

@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Roles live in public.user_roles; students get the role on signup via trigger, teachers only after admin approval (profiles.requested_role records the request). Why: prevents self-promotion to teacher.
+- Roles live in public.user_roles; public signup is closed, students are provisioned through class-owned teacher actions using trusted metadata, and teachers need admin-reviewed requests. school-accounts owns provisioning and school-access-middleware plus restrictive RLS/RPC checks enforce first-password setup. Why: account choices and editable metadata must never grant classroom privileges.
 - profiles UPDATE is column-granted (handle, year_level) only. Why: XP and class must not be user-editable; class joins go through the join_class() function.
 - Signed-in sections live under src/routes/_authenticated/ and share AppShell; menu items come from src/lib/nav.ts. Why: one source for the main menu.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.

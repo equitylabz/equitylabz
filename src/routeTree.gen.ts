@@ -16,6 +16,7 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ForgotUsernameRouteImport } from './routes/forgot-username'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCompetitionRouteImport } from './routes/_authenticated/competition'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEquityedRouteImport } from './routes/_authenticated/equityed'
@@ -61,6 +62,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCompetitionRoute =
   AuthenticatedCompetitionRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/competition': typeof AuthenticatedCompetitionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/equityed': typeof AuthenticatedEquityedRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/competition': typeof AuthenticatedCompetitionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/equityed': typeof AuthenticatedEquityedRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/competition': typeof AuthenticatedCompetitionRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/equityed': typeof AuthenticatedEquityedRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/forgot-username'
     | '/reset-password'
+    | '/admin'
     | '/competition'
     | '/dashboard'
     | '/equityed'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/forgot-username'
     | '/reset-password'
+    | '/admin'
     | '/competition'
     | '/dashboard'
     | '/equityed'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/forgot-username'
     | '/reset-password'
+    | '/_authenticated/admin'
     | '/_authenticated/competition'
     | '/_authenticated/dashboard'
     | '/_authenticated/equityed'
@@ -305,6 +317,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/competition': {
       id: '/_authenticated/competition'
@@ -387,6 +406,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCompetitionRoute: typeof AuthenticatedCompetitionRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEquityedRoute: typeof AuthenticatedEquityedRoute
@@ -398,6 +418,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCompetitionRoute: AuthenticatedCompetitionRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEquityedRoute: AuthenticatedEquityedRoute,

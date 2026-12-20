@@ -35,7 +35,7 @@
 
 - [x] Rotation Lens time clarity — date axis follows the pill (1/5/21 closes); guest and signed-in ranges and inspection verified; research-filter history unchanged.
 
-- [ ] Teacher account setup — bernsteinosnat@gmail.com is not registered yet; once it signs up, grant teacher and admin so approvals work, then create a class and give its code to CairnsStudent_1.
+- [ ] Teacher account setup — the existing SchoolTeacher request awaits the owner’s approval in Administration; class creation and student assignment follow teacher approval.
 - [ ] Nightly feed coverage — Monday's scheduled run completed with 201 quoted instruments; check remaining Yahoo quote gaps and the next scheduled news run after this repair.
 
 - [ ] Portfolio daily closing records — checks passed and Tuesday baseline recorded; publish the updated app before the weekday 5:50pm job can record future closes.
@@ -57,3 +57,5 @@
 - [x] Two-way device sync — laptop and phone exchange changes within seconds without reloading and never overwrite each other; verified with a temporary student on laptop and phone screens; 305 tests passed.
 - [x] Interactive Tower floors — tap-to-open briefing under each floor (who works here, real jobs and study, practise, prove checklist, one button), own floor open by default; floors above the student's stay closed until the current floor's tasks are done (owner, 17 Dec). Every floor tapped on laptop, 869px and phone, signed-in Analyst and guest Cadet; 321 tests passed.
 - [x] Student Home page — post-sign-in page with one Tower next task, compact floor summary, market at the close and picture shortcuts; sign-in, password reset and the logo lead to it; Home first in the Menu.
+
+- [ ] School-managed accounts — close public signup, teacher requests/admin approvals, class-scoped student creation, mandatory temporary-password change, new sign-in choices and full access checks.

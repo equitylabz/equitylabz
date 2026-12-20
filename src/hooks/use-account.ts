@@ -17,6 +17,7 @@ export type Account = {
   yearLevel: number | null;
   requestedRole: string;
   roles: string[];
+  mustChangePassword?: boolean;
   className: string | null;
   classCode: string | null;
 };
@@ -36,7 +37,7 @@ export const accountQuery = queryOptions({
     if (!userData.user) throw new AccountSessionError();
     const user = userData.user;
     const [{ data: profile, error: profileError }, { data: roles, error: rolesError }] = await Promise.all([
-      supabase.from("profiles").select("handle, xp, year_level, requested_role, class_id").eq("id", user.id).maybeSingle(),
+      supabase.from("profiles").select("handle, xp, year_level, requested_role, class_id, must_change_password").eq("id", user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", user.id),
     ]);
     if (profileError) throw profileError;
@@ -55,6 +56,7 @@ export const accountQuery = queryOptions({
       xp: profile?.xp ?? 0,
       yearLevel: profile?.year_level ?? null,
       requestedRole: profile?.requested_role ?? "student",
+      mustChangePassword: profile?.must_change_password ?? false,
       roles: (roles ?? []).map((r) => r.role),
       className,
       classCode,

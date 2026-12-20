@@ -5,6 +5,8 @@ import { ChevronRight, Lock, LogOut, Menu } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { NAV } from "@/lib/nav";
+import { schoolAccess } from "@/lib/school-accounts";
+import { SchoolAccessGate } from "./SchoolAccessGate";
 import { BentoIcon, type BentoKind } from "./BrandIcons";
 import { useTower } from "@/hooks/use-tower";
 import { FLOOR_ICONS } from "./EquityTower";
@@ -18,6 +20,7 @@ const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
   "/radar": "radar",
   "/competition": "competition",
   "/settings": "settings",
+  "/admin": "teacher",
 };
 import { ComplianceBar } from "./ComplianceBar";
 import { BrandMark } from "./BrandMark";
@@ -48,7 +51,7 @@ function ProfileHub() {
           <p className="truncate font-semibold text-foreground">{account.handle}</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
-              {isTeacher
+              {account.roles.includes("admin") ? "Administrator" : isTeacher
                 ? "Teacher"
                 : account.requestedRole === "teacher"
                   ? "Teacher · pending"
@@ -103,7 +106,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   }
   return (
     <nav className="space-y-1.5" aria-label="Main menu">
-      {NAV.filter((item) => item.label !== "Teacherboard" || account.roles.includes("teacher")).map((item) => (
+      {NAV.filter((item) => (item.label !== "Teacherboard" || account.roles.includes("teacher")) && (item.to !== "/admin" || account.roles.includes("admin"))).map((item) => (
         <Link
           key={item.label}
           to={item.to}
@@ -140,6 +143,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const account = useAccount();
+  const access = schoolAccess(account.roles, account.mustChangePassword ?? false);
+  if (access !== "ready") return <SchoolAccessGate password={access === "password"} />;
   return (
     <DemoProvider key={account.userId} userId={account.userId}>
       <AppShellContent>{children}</AppShellContent>
