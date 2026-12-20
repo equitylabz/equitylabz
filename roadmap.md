@@ -60,4 +60,4 @@
 
 - [x] School-managed accounts — public signup closed, teacher requests and admin approval/decline, class-scoped student creation, mandatory first-password change and three-choice sign-in. Owner console, temporary-password changes on two devices, direct-data/XP denials and duplicate-email safety checked; 363 tests passed.
 - [ ] School account email verification — account-setup email sending is exercised, but mailbox receipt and following a real recovery/setup link await a recipient’s check; no test sign-in links minted with privileged credentials.
-- [ ] Publish school-managed access — publish the updated screens to replace the old public signup form; public signup is already disabled in the shared service.
+- [ ] Confirm school-managed publication — publication requested for app.equitylabz.com.au; deployment completion is not yet verified. Public signup is already disabled in the shared service.
