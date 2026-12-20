@@ -65,3 +65,5 @@
 - [ ] Publish the Teacherboard — live site still shows the old Teacherboard inside Competition until published.
 - [x] View tabs and student score card — students see Teacherboard and Parent Companion idle; a teacher's Student tab leads to a student sign-in; new score card (XP, modules, class rank, certificate, evidence CSV) in the Teacherboard and the guest sample. Checked as a test student and test teacher, and on 869px, phone and dark.
 - [ ] Publish the view tabs and student score card — the live site keeps the old tabs and student panel until published.
+- [x] Compliance wording — ST4S/ASIC "coming soon" lines removed, each status stated once on the Trust page; stale "on this device" copy corrected; draft Privacy policy, Collection notice, Terms and Trust pages linked from sign-in and Settings.
+- [ ] Legal pages — business name, ABN and privacy contact added; awaiting professional review and publishing.

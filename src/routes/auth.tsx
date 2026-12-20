@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requestTeacherAccess } from "@/lib/school-accounts.functions";
 import { teacherRequestSchema } from "@/lib/school-accounts";
 import { pageHead } from "@/lib/head";
+import { LegalLinks } from "@/components/app/LegalPage";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -39,7 +40,8 @@ function AuthPage() {
       </TabsContent>
       <TabsContent value="demo" className="mt-5 space-y-4"><div className="flex items-center gap-3"><FlaskConical className="size-8 text-tone-violet"/><div><h2 className="font-semibold">Explore without an account</h2><p className="text-sm text-muted-foreground">Fictional classroom preview. No school records are changed; progress clears on reload.</p></div></div><DemoRoleLinks/></TabsContent>
     </Tabs>
-    <p className="mt-6 border-t pt-4 text-xs leading-relaxed text-muted-foreground">Student accounts use pseudonymous handles. Email is personal information, not an anonymous identity. ST4S privacy review: coming soon.</p>
+    <p className="mt-6 border-t pt-4 text-xs leading-relaxed text-muted-foreground">Student accounts use pseudonymous handles. Email is personal information, not an anonymous identity.</p>
+    <LegalLinks className="mt-3" />
   </AuthCard>;
 }
 function DemoRoleLinks() { return <div className="grid gap-2">{([

@@ -66,7 +66,7 @@ export const module07: LessonDeck = {
     {
       title: "Protection has different layers",
       points: [
-        "Regulation and disclosures support integrity, not guaranteed returns. Pseudonyms reduce exposure; Equitylabz does not claim verified ST4S certification or zero personal data.",
+        "Regulation and disclosures support integrity, not guaranteed returns. Pseudonyms reduce exposure; Equitylabz does not claim any privacy certification or zero personal data.",
       ],
       layout: "summary",
       tiles: [
@@ -235,7 +235,7 @@ export const module07: LessonDeck = {
       "Original attributable sources are stronger than unverifiable promotions.",
     ),
     q(
-      "Does this app claim verified ST4S certification or zero personal data?",
+      "Does this app claim a privacy certification or zero personal data?",
       [
         "Yes, automatically",
         "Only after a profitable trade",

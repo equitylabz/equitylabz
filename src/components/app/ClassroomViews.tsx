@@ -48,12 +48,12 @@ const ranked = [...ROSTER].sort(
 );
 
 export function DemoNotice() {
-  const { state, setState, setView, setEducation } = useDemo();
+  const { state, setState, setView, setEducation, guest } = useDemo();
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-xs text-muted-foreground">
       <span>
         <span className="font-semibold text-primary">Classroom demo</span> · Practice session{" "}
-        {sessionLabel(state.day)} · Progress saved on this device only
+        {sessionLabel(state.day)} · {guest ? "Guest preview: progress clears on reload" : "Progress saved to your account"}
       </span>
       <Dialog>
         <DialogTrigger asChild>
@@ -65,7 +65,7 @@ export function DemoNotice() {
         <DialogContent>
           <DialogTitle>Reset classroom demo?</DialogTitle>
           <DialogDescription>
-            This clears only your sample trades, watchlist, quiz XP, reflections, cohort changes, feedback and acknowledgements on this device.
+            This clears only your sample trades, watchlist, quiz XP, reflections, cohort changes, feedback and acknowledgements, on every device you sign in on.
             Your account and real class records are unchanged.
           </DialogDescription>
           <div className="flex justify-end gap-2">

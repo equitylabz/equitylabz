@@ -62,7 +62,7 @@ export const module10: LessonDeck = {
         { label: "Mastery", value: "≥ 75% across all ten checks" },
         { label: "Theses", value: "3 logged Radar theses" },
         { label: "Defense", value: "Submitted Portfolio Defense" },
-        { label: "Status", value: "Coming soon · pending partners" },
+        { label: "Status", value: "Not confirmed · pending partners" },
       ],
     },
     {

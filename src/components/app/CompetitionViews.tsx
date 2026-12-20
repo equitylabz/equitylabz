@@ -49,7 +49,7 @@ export function CompetitionViews({ xp = 0 }: { xp?: number }) {
       <TabsContent value="defense" className="mt-6"><PortfolioDefense /></TabsContent>
       <TabsContent value="pathways" className="mt-6"><SponsorshipHub /></TabsContent>
     </Tabs>
-    <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">Return history and benchmark are fictional teaching replays, not observed S&P/ASX 200 performance. Handles are pseudonyms, not a guarantee of anonymity. No real inter-school student data is shared; ST4S review and confirmed JCU finals are coming soon.</p>
+    <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">Return history and benchmark are fictional teaching replays, not observed S&P/ASX 200 performance. Handles are pseudonyms, not a guarantee of anonymity. No real inter-school student data is shared; JCU finals are not confirmed.</p>
   </div></TooltipProvider>;
 }
 function qualificationGap(player: Competitor, rows: Competitor[]) {

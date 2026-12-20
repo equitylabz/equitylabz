@@ -34,7 +34,8 @@ use the editor.
 - profiles UPDATE is column-granted (handle, year_level) only. Why: XP and class must not be user-editable; class joins go through the join_class() function.
 - Signed-in sections live under src/routes/_authenticated/ and share AppShell; menu items come from src/lib/nav.ts. Why: one source for the main menu.
 - Course module titles live in src/lib/modules.ts. Why: titles are set by the course author and change in one place.
-- Compliance labels (ST4S, ASIC, university partnerships) are shown as "coming soon" until confirmed. Why: avoid unverified claims to schools.
+- ST4S, ASIC and university status appear once, on /trust, as not done. Why: owner rule.
+- Legal pages share LegalPage and lib/legal.ts. Why: one source.
 - Market data is end-of-day; orders fill at once at the latest close via fillNow, never left pending. Why: students see the holding immediately, no time pressure.
 - Signed-in classroom state lives in a user-keyed DemoProvider synced to classroom_workspaces inside AppShell through workspace-sync (each device tracks the account version it last matched, writes are compare-and-set, and it re-checks on return, focus and reconnect with no fixed poll, retrying only an unsent save each minute; device clocks are never compared); /demo uses a non-persisted guest provider and DemoLink; demo XP, role views, consent and trades never write to account records. Why: presentation switching must not elevate permissions or alter real school data.
 - Demo quote generation and trading rules are pure functions separate from lesson content and views. Why: next-close fills, guardrails and once-only quiz rewards can be tested independently.

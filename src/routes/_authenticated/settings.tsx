@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
 import { pageHead } from "@/lib/head";
 import { PageHeader, Panel } from "@/components/app/Page";
+import { LegalLinks } from "@/components/app/LegalPage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,10 +79,10 @@ function SettingsPage() {
         <ul className="mt-2 space-y-1 text-sm text-foreground">
           <li>Your account stores your email, handle, role, class membership, year level and learning information. Email is personal information; a handle is pseudonymous, not anonymous.</li>
           <li>We do not request real student names, phone numbers, dates of birth or home addresses. Do not include personal details in handles, theses or feedback.</li>
-          <li>Sample trades, learning progress, classroom feedback and sample acknowledgements stay on this device. Guest previews clear on reload.</li>
+          <li>Practice trades, learning progress, classroom feedback and sample acknowledgements are saved to your account, so they follow you across devices. Trade reflections stay on the device where you wrote them. Guest previews clear on reload.</li>
           <li>Account and learning data are stored and processed on servers in the Asia Pacific region (Mumbai, India). Australian data hosting is not currently available.</li>
-          <li className="text-muted-foreground">ST4S privacy review: coming soon.</li>
         </ul>
+        <LegalLinks className="mt-4" />
       </Panel>
       <Panel>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
