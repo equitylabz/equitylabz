@@ -31,7 +31,7 @@ import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { DemoProvider, useDemo } from "./DemoProvider";
-import { DemoNotice, TeacherDemo, ParentDemo } from "./ClassroomViews";
+import { TeacherDemo, ParentDemo } from "./ClassroomViews";
 import { useXpSync } from "@/hooks/use-xp-sync";
 import { MarketTicker } from "./MarketTicker";
 import { IdentityBanner } from "./IdentityBanner";
@@ -228,7 +228,6 @@ function AppShellContent({ children }: { children: ReactNode }) {
         </aside>
         )}
         <main className="min-w-0 max-w-[960px] flex-1">
-          <DemoNotice />
           {view === "teacher" ? <TeacherDemo /> : view === "parent" ? <ParentDemo /> : children}
         </main>
       </div>

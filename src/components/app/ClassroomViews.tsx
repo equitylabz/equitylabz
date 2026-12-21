@@ -1,10 +1,3 @@
-import { RotateCcw } from "lucide-react";
-import { useDemo } from "./DemoProvider";
-import { initialDemo } from "@/lib/demo-engine";
-import { initialEducation } from "@/lib/education-ecosystem";
-import { sessionLabel } from "@/lib/demo-market";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { EducationTeacherboard, EducationParentCompanion } from "./EducationViews";
 
 const ROSTER = [
@@ -47,48 +40,6 @@ const ranked = [...ROSTER].sort(
     balancedScore(a.riskReturn, a.diversification, a.mastery),
 );
 
-export function DemoNotice() {
-  const { state, setState, setView, setEducation, guest } = useDemo();
-  return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-xs text-muted-foreground">
-      <span>
-        <span className="font-semibold text-primary">Classroom demo</span> · Practice session{" "}
-        {sessionLabel(state.day)} · {guest ? "Guest preview: progress clears on reload" : "Progress saved to your account"}
-      </span>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="ghost" size="sm">
-            <RotateCcw />
-            Reset demo
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogTitle>Reset classroom demo?</DialogTitle>
-          <DialogDescription>
-            This clears only your sample trades, watchlist, quiz XP, reflections, cohort changes, feedback and acknowledgements, on every device you sign in on.
-            Your account and real class records are unchanged.
-          </DialogDescription>
-          <div className="flex justify-end gap-2">
-            <DialogClose asChild>
-              <Button variant="outline">Keep progress</Button>
-            </DialogClose>
-            <DialogClose asChild>
-              <Button
-                onClick={() => {
-                  setState(initialDemo());
-                  setEducation(initialEducation());
-                  setView("student");
-                }}
-              >
-                Reset demo
-              </Button>
-            </DialogClose>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
 export function DemoLeaderboard() {
   return (
     <section className="space-y-4">
