@@ -69,3 +69,5 @@
 - [ ] Legal pages — business name, ABN and privacy contact added; awaiting professional review and publishing.
 
 - [x] Restore the original Equity Tower design and combined floor briefings; remove the new career panels, floor lighting and rooftop experience. Earlier legal pages and progression rules preserved.
+- [x] Landing test page — /landing-test built from the Equity Tower sample: opening doors, lobby film placeholder, tower rail with lift cabin and XP, seven try-this floors with passport stamps, penthouse and after-ride sections. Ridden end to end on desktop, 951px and phone; 401 tests passed.
+- [ ] Landing page follow-ups — real campaign film, a pilot enquiry route, and the owner's choice on "ETF core / satellites" wording; then decide on a separate project for equitylabz.com.au.
