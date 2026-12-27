@@ -3,15 +3,16 @@ import { describe, expect, it } from "vitest";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
 
 describe("public-only app sitemap", () => {
-  it("lists public information but never account pages or an excluded classroom subtree", () => {
+  it("lists public sign-in and information but never recovery pages or an excluded classroom subtree", () => {
     const root = createRootRoute({ staticData: { sitemap: false } });
     const privacy = createRoute({ getParentRoute: () => root, path: "/privacy", staticData: { sitemap: true } });
-    const auth = createRoute({ getParentRoute: () => root, path: "/auth", staticData: { sitemap: false } });
+    const auth = createRoute({ getParentRoute: () => root, path: "/auth", staticData: { sitemap: true } });
+    const recovery = createRoute({ getParentRoute: () => root, path: "/reset-password", staticData: { sitemap: false } });
     const landing = createRoute({ getParentRoute: () => root, path: "/landing-test", staticData: { sitemap: false } });
     const classroom = createRoute({ getParentRoute: () => root, id: "classroom", staticData: { sitemap: "exclude-subtree" } });
     const portfolio = createRoute({ getParentRoute: () => classroom, path: "/portfolio", staticData: { sitemap: true } });
-    const router = createRouter({ routeTree: root.addChildren([privacy, auth, landing, classroom.addChildren([portfolio])]) });
-    expect(sitemapStaticPaths(router)).toEqual(["/privacy"]);
+    const router = createRouter({ routeTree: root.addChildren([privacy, auth, recovery, landing, classroom.addChildren([portfolio])]) });
+    expect(sitemapStaticPaths(router)).toEqual(["/auth", "/privacy"]);
   });
 
   it("uses only the configured public origin and omits invented modification dates", () => {
