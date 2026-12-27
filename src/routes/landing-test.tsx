@@ -6,6 +6,7 @@ const TITLE = "Equity Tower landing sample — Equitylabz";
 const DESCRIPTION = "Ride the Equity Tower: a financial-literacy simulation for Years 9–12 with practice money, dated end-of-day data and evidence at every floor.";
 
 export const Route = createFileRoute("/landing-test")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: TITLE },

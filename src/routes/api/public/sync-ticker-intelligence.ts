@@ -5,7 +5,8 @@ import { continueAfterResponse } from '@/lib/background.server';
 import { FEED_WEBHOOK_BASE } from '@/lib/market-feed-endpoint';
 import { isWatchlistFeed } from '@/lib/watchlist-feed';
 
-export const Route = createFileRoute('/api/public/sync-ticker-intelligence')({server:{handlers:{POST:async({request})=>{
+export const Route = createFileRoute('/api/public/sync-ticker-intelligence')({
+  staticData: { sitemap: false },server:{handlers:{POST:async({request})=>{
   const failure = await authenticateCronRequest(request);
   if (failure) return failure;
   if (!z.object({kind:z.literal('ticker-intelligence')}).safeParse(await request.json().catch(()=>null)).success)

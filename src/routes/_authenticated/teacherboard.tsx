@@ -8,6 +8,7 @@ import { Teacherboard, myClassesQuery } from "@/components/app/Teacherboard";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/teacherboard")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ tab: z.string().optional(), class: z.string().optional() }),
   head: () => pageHead("Teacherboard", "See class progress in the Equity Tower, manage student accounts, review practice portfolios and plan lessons."),
   loader: async ({ context }) => {

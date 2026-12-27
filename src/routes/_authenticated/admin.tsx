@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WATCHLIST_ICONS } from "@/lib/watchlist-icons";
 const requestsQuery=(page:number,status:"pending"|"approved"|"history")=>queryOptions({queryKey:["teacher-requests",page,status],queryFn:()=>readTeacherRequests({data:{page,status}})});
 export const Route=createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   validateSearch:(s:Record<string,unknown>):{tab?:string;page?:number}=>({...typeof s["tab"]==="string"?{tab:s["tab"]}:{},...typeof s["page"]==="number"?{page:s["page"]}:{}}),
   head:()=>pageHead("Administration","Review teacher access requests and school account approvals."),
   component:AdminPage,

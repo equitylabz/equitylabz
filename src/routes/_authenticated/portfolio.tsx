@@ -4,6 +4,7 @@ import { pageHead } from "@/lib/head";
 import { PortfolioDemo } from "@/components/app/PortfolioDemo";
 
 export const Route = createFileRoute("/_authenticated/portfolio")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ health: z.string().optional() }),
   head: () =>
     pageHead(

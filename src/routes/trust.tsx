@@ -4,7 +4,8 @@ import { HOSTING_LOCATION } from "@/lib/legal";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/trust")({
-  head: () => pageHead("Trust & safety", "How Equitylabz protects student information: what is in place today and what is not yet."),
+  staticData: { sitemap: true },
+  head: () => pageHead("Trust & safety", "How Equitylabz protects student information: what is in place today and what is not yet.", "/trust"),
   component: TrustPage,
 });
 

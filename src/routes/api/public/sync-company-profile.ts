@@ -52,7 +52,8 @@ function unwrap(body: unknown): unknown {
 
 const toBool = (v: unknown) => v === true || (typeof v === 'string' && v.trim().toLowerCase() === 'true');
 
-export const Route = createFileRoute('/api/public/sync-company-profile')({ server: { handlers: {
+export const Route = createFileRoute('/api/public/sync-company-profile')({
+  staticData: { sitemap: false }, server: { handlers: {
   OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
   POST: async ({ request }) => {
     if (!validSecret(request.headers.get('x-sync-secret'), process.env['N8N_SYNC_SECRET']))

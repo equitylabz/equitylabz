@@ -31,6 +31,7 @@ const searchSchema = z.object({
     .catch("tower"),
 });
 export const Route = createFileRoute("/demo")({
+  staticData: { sitemap: false },
   validateSearch: searchSchema,
   head: () =>
     pageHead(

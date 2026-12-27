@@ -4,7 +4,8 @@ import { HOSTING_LOCATION, OPERATOR_NAME } from "@/lib/legal";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => pageHead("Privacy policy", "What Equitylabz collects about students and teachers, why, where it is stored and who can see it."),
+  staticData: { sitemap: true },
+  head: () => pageHead("Privacy policy", "What Equitylabz collects about students and teachers, why, where it is stored and who can see it.", "/privacy"),
   component: PrivacyPage,
 });
 

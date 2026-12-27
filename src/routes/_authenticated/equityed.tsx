@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/app/Page";
 import { CertificateBanner, ModuleList } from "@/components/app/LessonPreview";
 
 export const Route = createFileRoute("/_authenticated/equityed")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { open?: number } => {
     const n = Number(search["open"]);
     return Number.isInteger(n) && n >= 1 && n <= 10 ? { open: n } : {};

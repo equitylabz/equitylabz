@@ -11,9 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, follow" },
       { title: "Choose a new password — Equitylabz" },
       { name: "description", content: "Set a new password for your Equitylabz account." },
       { property: "og:title", content: "Choose a new password — Equitylabz" },

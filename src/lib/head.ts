@@ -1,4 +1,4 @@
-export function pageHead(title: string, description: string) {
+export function pageHead(title: string, description: string, path?: string) {
   const full = `${title} — Equitylabz`;
   return {
     meta: [
@@ -8,6 +8,8 @@ export function pageHead(title: string, description: string) {
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(path ? [{ property: "og:url", content: `https://app.equitylabz.com.au${path}` }] : []),
     ],
+    ...(path ? { links: [{ rel: "canonical", href: `https://app.equitylabz.com.au${path}` }] } : {}),
   };
 }

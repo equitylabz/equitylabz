@@ -16,6 +16,7 @@ import { roleViews } from "@/lib/role-views";
 import { Shield } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  staticData: { sitemap: false },
   head: () => pageHead("Settings", "Account, privacy and guardian consent."),
   component: SettingsPage,
 });

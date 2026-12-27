@@ -28,6 +28,7 @@ import { isPortfolioFeed, samplePortfolioFeed, sourceLabel } from "@/lib/portfol
 const TASKS: readonly TowerTarget[] = ["stage0", "compare", "explain", "review"];
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  staticData: { sitemap: false },
   // Home's next-task button opens a task here directly.
   validateSearch: (search: Record<string, unknown>): { task?: TowerTarget } => {
     const task = TASKS.find((t) => t === search["task"]);

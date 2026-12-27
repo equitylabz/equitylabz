@@ -18,10 +18,14 @@ import { pageHead } from "@/lib/head";
 import { LegalLinks } from "@/components/app/LegalPage";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: true },
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { role?: string; mode?: string } => ({ ...(typeof s["role"] === "string" ? {role:s["role"]} : {}), ...(typeof s["mode"] === "string" ? {mode:s["mode"]} : {}) }),
   beforeLoad: async () => { const { data } = await supabase.auth.getUser(); if (data.user) throw redirect({to:"/home"}); },
-  head: () => pageHead("Sign in", "School-managed student and teacher access to Equitylabz."),
+  head: () => {
+    const head = pageHead("Sign in", "School-managed student and teacher access to Equitylabz.", "/auth");
+    return { ...head, meta: [...head.meta, { name: "robots", content: "index, follow" }] };
+  },
   component: AuthPage,
 });
 function AuthPage() {

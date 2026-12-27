@@ -24,6 +24,7 @@ import type { Json } from "@/integrations/supabase/types";
 const ACTIVE_WINDOW_MS = 10 * 60 * 1000;
 
 export const Route = createFileRoute("/api/public/close-simulation")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/forgot-password")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, follow" },
       { title: "Reset your password — Equitylabz" },
       { name: "description", content: "Get a link to reset your Equitylabz password." },
       { property: "og:title", content: "Reset your password — Equitylabz" },

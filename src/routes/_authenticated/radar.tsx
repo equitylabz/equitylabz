@@ -8,6 +8,7 @@ import { pageHead } from "@/lib/head";
 import { RadarDemo } from "@/components/app/DemoRadar";
 
 export const Route = createFileRoute("/_authenticated/radar")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { rotation?: string | undefined; ticker?: string | undefined; sector?: string | undefined; radarMode?: string | undefined } => ({
     ...(typeof search["rotation"] === "string" ? { rotation: search["rotation"] } : {}),
     ...(typeof search["ticker"] === "string" ? { ticker: search["ticker"] } : {}),

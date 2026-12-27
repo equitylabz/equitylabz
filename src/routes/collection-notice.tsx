@@ -4,7 +4,8 @@ import { HOSTING_LOCATION, OPERATOR_NAME } from "@/lib/legal";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/collection-notice")({
-  head: () => pageHead("Collection notice", "A short notice for students, families and teachers about the information Equitylabz collects."),
+  staticData: { sitemap: true },
+  head: () => pageHead("Collection notice", "A short notice for students, families and teachers about the information Equitylabz collects.", "/collection-notice"),
   component: CollectionNoticePage,
 });
 

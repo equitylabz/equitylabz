@@ -1,0 +1,29 @@
+import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { describe, expect, it } from "vitest";
+import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
+
+describe("public-only app sitemap", () => {
+  it("lists public information but never account pages or an excluded classroom subtree", () => {
+    const root = createRootRoute({ staticData: { sitemap: false } });
+    const privacy = createRoute({ getParentRoute: () => root, path: "/privacy", staticData: { sitemap: true } });
+    const auth = createRoute({ getParentRoute: () => root, path: "/auth", staticData: { sitemap: false } });
+    const landing = createRoute({ getParentRoute: () => root, path: "/landing-test", staticData: { sitemap: false } });
+    const classroom = createRoute({ getParentRoute: () => root, id: "classroom", staticData: { sitemap: "exclude-subtree" } });
+    const portfolio = createRoute({ getParentRoute: () => classroom, path: "/portfolio", staticData: { sitemap: true } });
+    const router = createRouter({ routeTree: root.addChildren([privacy, auth, landing, classroom.addChildren([portfolio])]) });
+    expect(sitemapStaticPaths(router)).toEqual(["/privacy"]);
+  });
+
+  it("uses only the configured public origin and omits invented modification dates", () => {
+    const xml = sitemapXML("https://app.equitylabz.com.au", [{ path: "/trust" }, { path: "/trust" }]);
+    expect(xml.match(/<loc>/g)).toHaveLength(1);
+    expect(xml).toContain("<loc>https://app.equitylabz.com.au/trust</loc>");
+    expect(xml).not.toContain("lastmod");
+  });
+
+  it("rejects unsafe paths rather than publishing URLs outside the app", () => {
+    for (const path of ["//other.example/privacy", "/privacy?token=private", "/privacy#section"]) {
+      expect(() => sitemapXML("https://app.equitylabz.com.au", [{ path }])).toThrow("Invalid sitemap path");
+    }
+  });
+});

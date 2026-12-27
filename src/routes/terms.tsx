@@ -4,7 +4,8 @@ import { OPERATOR_NAME } from "@/lib/legal";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/terms")({
-  head: () => pageHead("Terms of use", "The rules for using the Equitylabz classroom simulation."),
+  staticData: { sitemap: true },
+  head: () => pageHead("Terms of use", "The rules for using the Equitylabz classroom simulation.", "/terms"),
   component: TermsPage,
 });
 

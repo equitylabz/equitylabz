@@ -6,6 +6,7 @@ import { CompetitionViews } from "@/components/app/CompetitionViews";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/competition")({
+  staticData: { sitemap: false },
   head: () => pageHead("Competition & Portfolio Defense", "Explore Balanced Mastery class challenges, submit a portfolio defense and track proposed Queensland learning pathways."),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(accountQuery);

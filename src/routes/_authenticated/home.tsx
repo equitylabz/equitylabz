@@ -3,6 +3,7 @@ import { pageHead } from "@/lib/head";
 import { HomeHub } from "@/components/app/HomeHub";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  staticData: { sitemap: false },
   head: () =>
     pageHead(
       "Home",

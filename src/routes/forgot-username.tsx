@@ -2,8 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AuthCard } from "@/components/app/AuthCard";
 
 export const Route = createFileRoute("/forgot-username")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, follow" },
       { title: "Forgot your username — Equitylabz" },
       { name: "description", content: "How to find the email you use to sign in to Equitylabz." },
       { property: "og:title", content: "Forgot your username — Equitylabz" },
