@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Pause,
   Play,
-  RotateCcw,
   Search,
 } from "lucide-react";
 import { useDemo } from "./DemoProvider";
@@ -44,7 +43,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { useMarketFeed } from "@/hooks/use-market-feed";
 import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 import { feedRadarPoints, aggregateFeedRadar } from "@/lib/feed-radar";
@@ -75,7 +73,6 @@ export function RadarDemo() {
   const requestedMode = routeSearch.radarMode;
   const mode: Mode = ["top40", "holdings", "active", "search", "sectors", "compare", "etfs"].includes(requestedMode ?? "")
     ? requestedMode as Mode : tickerContext?.radarMode === "etfs" ? "etfs" : tickerContext ? "sectors" : "top40";
-  const [replay, setReplay] = useState<number | null>(null);
   const selected = routeSearch.ticker?.trim().toUpperCase() ?? "";
   const [compare, setCompare] = useState("BHP");
   const [search, setSearch] = useState("");
@@ -85,9 +82,9 @@ export function RadarDemo() {
   const [moving, setMoving] = useState(true);
   const [window, setWindow] = useState<RadarWindow>("1D");
   const etfCategory = ETF_CATEGORIES.some(([name]) => name === sector) ? sector : ETF_CATEGORIES[0][0];
-  const day = replay ?? state.day;
+  const day = state.day;
   const market = useMarketFeed("watchlist", sampleWatchlistFeed(state.day), isWatchlistFeed);
-  const connected = replay === null && market.source !== "sample";
+  const connected = market.source !== "sample";
   const liveUniverse = feedRadarPoints(market.data, day, Object.keys(market.data.items));
   const held = Object.entries(state.holdings)
     .filter(([, qty]) => qty > 0)
@@ -577,7 +574,7 @@ export function RadarDemo() {
         saved={saved}
         tradable={isInstrument}
         ready={ready}
-        currentSession={replay === null}
+        currentSession
         source={connected ? market.source : "sample"}
         closeDate={connected ? market.data.closeDate : sessionLabel(day)}
         quote={connected && chosen ? market.data.items[chosen.code] : undefined}
@@ -586,7 +583,7 @@ export function RadarDemo() {
         sinceBuy={sinceBuy}
         onWatchlist={toggleWatchlist}
         onTrade={() => {
-          if (!chosen || !isInstrument || !ready || replay !== null) return;
+          if (!chosen || !isInstrument || !ready) return;
           setTradeCode(chosen.code);
           setInformationOpen(false);
           if (guest) navigate({ to: "/demo", search: { panel: "portfolio" }, hash: "order-ticket" });
@@ -690,35 +687,6 @@ export function RadarDemo() {
           </div>
         </details>
       ) : null}
-      <section className="space-y-5 rounded-3xl border bg-card p-5 shadow-card sm:p-6">
-        <RadarSectionHeader icon="replay" title="Illustrative replay" description="Explore a classroom example of changing market behaviour. This is not recorded market history." />
-        <Label htmlFor="radar-replay">Replay · {sessionLabel(day)}</Label>
-        <Slider
-          id="radar-replay"
-          aria-label="Illustrative replay session"
-          min={-9}
-          max={state.day}
-          step={1}
-          value={[day]}
-          onValueChange={(values) => {
-            const value = values[0];
-            if (value !== undefined) setReplay(value);
-          }}
-        />
-        <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{sessionLabel(-9)}</span>
-          <span>{sessionLabel(state.day)}</span>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Fictional historical closes—not observed history or a forecast. Replay never advances
-          orders.
-        </p>
-        <Button variant="ghost" size="sm" onClick={() => setReplay(null)}>
-          <RotateCcw />
-          Return to portfolio session
-        </Button>
-      </section>
-
     </div>
   );
 }
