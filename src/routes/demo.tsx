@@ -9,12 +9,13 @@ import { CertificateBanner, ModuleList } from "@/components/app/LessonPreview";
 import { WatchlistDemo } from "@/components/app/DemoTrading";
 import { PortfolioDemo } from "@/components/app/PortfolioDemo";
 import { RadarDemo } from "@/components/app/DemoRadar";
-import { NextFloorChecklist, NextStepCard, TowerGraphic } from "@/components/app/EquityTower";
+import { NextFloorChecklist, TowerGraphic } from "@/components/app/EquityTower";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { demoXp } from "@/lib/demo-engine";
 import { CompetitionViews } from "@/components/app/CompetitionViews";
-import { towerStatus, type FloorId, type TowerEvidence } from "@/lib/equity-tower";
+import { type FloorId } from "@/lib/equity-tower";
+import { guestTower } from "@/lib/guest-tower";
 
 const searchSchema = z.object({
   rotation: z.string().optional(),
@@ -47,32 +48,20 @@ function GuestDemo() {
     </DemoProvider>
   );
 }
-const GUEST_TOWER_EVIDENCE: TowerEvidence = {
-  source: "sample",
-  xp: 0,
-  awardKeys: [],
-  watchlist: [],
-  watchlistReasons: 0,
-  comparisons: 0,
-  ordersWithThesis: 0,
-  holdings: [],
-  pulseDays: [],
-  priceMoveExplanations: 0,
-  weeklyReviews: 0,
-  balancedCloses: 0,
-  recordedCloses: 0,
-  defenseSubmitted: false,
-  latestTotalProfit: null,
-};
-const GUEST_TOWER_STATUS = towerStatus(GUEST_TOWER_EVIDENCE);
-
 function GuestTowerPreview() {
+  const { state } = useDemo();
+  const { evidence, status, next } = guestTower(state);
   const [openFloor, setOpenFloor] = useState<FloorId | null | undefined>(undefined);
   return (
     <div className="space-y-8">
-      <TowerGraphic name="Mia" status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} openFloor={openFloor} onOpenFloor={setOpenFloor} />
-      <NextStepCard status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} onTarget={() => undefined} guest />
-      <NextFloorChecklist status={GUEST_TOWER_STATUS} evidence={GUEST_TOWER_EVIDENCE} />
+      <TowerGraphic name="Mia" status={status} evidence={evidence} openFloor={openFloor} onOpenFloor={setOpenFloor} />
+      <section className="rounded-3xl border bg-tone-emerald-soft p-6" aria-label="Your demo next step">
+        <p className="text-xs font-semibold uppercase">Your next step · guest progress</p>
+        <h2 className="mt-2 text-xl font-bold">{next.title}</h2>
+        <p className="mt-2 text-sm">{status.xp} demo XP · {state.watchlist.length} companies watched · session only, not school progress</p>
+        <Button asChild className="mt-4">{next.panel ? <Link to="/demo" search={{ panel: next.panel }}>Start</Link> : <Link to="/auth">Sign in to continue</Link>}</Button>
+      </section>
+      <NextFloorChecklist status={status} evidence={evidence} />
     </div>
   );
 }

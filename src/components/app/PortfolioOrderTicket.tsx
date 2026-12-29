@@ -31,6 +31,8 @@ import { useMarketFeed } from "@/hooks/use-market-feed";
 import { isWatchlistFeed, sampleWatchlistFeed } from "@/lib/watchlist-feed";
 import { PortfolioSectionHeader } from "./PortfolioSectionHeader";
 
+import { GuestLock } from "./GuestLock";
+
 export function PortfolioOrderTicket({
   feed,
   source,
@@ -43,7 +45,7 @@ export function PortfolioOrderTicket({
   /** Buy or sell chosen on a holding's ticker card; applied when that ticker arrives. */
   requestedSide?: "buy" | "sell" | undefined;
 }) {
-  const { state, setState, ready, tradeCode, setTradeCode } =
+  const { state, setState, ready, tradeCode, setTradeCode, guest } =
     useDemo();
   const [code, setCode] = useState(tradeCode ?? "VAS");
   const [side, setSide] = useState<"buy" | "sell">("buy");
@@ -90,6 +92,7 @@ export function PortfolioOrderTicket({
   const observation = currentSource === "sample" ? captureRadar(code, state.day, evidence) : undefined;
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (guest) return;
     const error = orderError(state, draft, currentPrice, metrics.value);
     if (error) {
       setFormError(error);
@@ -112,6 +115,7 @@ export function PortfolioOrderTicket({
       `${side === "buy" ? "Bought" : "Sold"} ${quantityNumber} ${code} at ${money(currentPrice)}`,
     );
   }
+  if (guest) return <section id="order-ticket" className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Order ticket</h2><GuestLock title="Practice orders locked" /></section>;
   return (
     <section
       id="order-ticket"

@@ -8,10 +8,9 @@ describe("public-only app sitemap", () => {
     const privacy = createRoute({ getParentRoute: () => root, path: "/privacy", staticData: { sitemap: true } });
     const auth = createRoute({ getParentRoute: () => root, path: "/auth", staticData: { sitemap: true } });
     const recovery = createRoute({ getParentRoute: () => root, path: "/reset-password", staticData: { sitemap: false } });
-    const landing = createRoute({ getParentRoute: () => root, path: "/landing-test", staticData: { sitemap: false } });
     const classroom = createRoute({ getParentRoute: () => root, id: "classroom", staticData: { sitemap: "exclude-subtree" } });
     const portfolio = createRoute({ getParentRoute: () => classroom, path: "/portfolio", staticData: { sitemap: true } });
-    const router = createRouter({ routeTree: root.addChildren([privacy, auth, recovery, landing, classroom.addChildren([portfolio])]) });
+    const router = createRouter({ routeTree: root.addChildren([privacy, auth, recovery, classroom.addChildren([portfolio])]) });
     expect(sitemapStaticPaths(router)).toEqual(["/auth", "/privacy"]);
   });
 

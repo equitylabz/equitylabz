@@ -9,11 +9,13 @@ import { useDemo } from './DemoProvider';
 import { DemoLink } from './DemoLink';
 import { Button } from '@/components/ui/button';
 
+import { GuestLock } from "./GuestLock";
+
 function SummaryCard({card,code,quote,source,quotes}:{card:IntelligenceCard;code:string;quote:WatchlistFeedItem | undefined;source:FeedSource;quotes:Record<string,WatchlistFeedItem>}) {
   const [open,setOpen] = useState(false);
   const id=useId();
   const reduced=useReducedMotion();
-  const {state}=useDemo();
+  const {state,guest}=useDemo();
   const brief=learningBrief(card,true);
   const evidence=tickerNewsEvidence(code,quote,quotes);
   const held=state.holdings[code] ?? 0;
@@ -39,7 +41,7 @@ function SummaryCard({card,code,quote,source,quotes}:{card:IntelligenceCard;code
         {quote ? <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-lg bg-card p-3"><p className="text-[10px] font-bold uppercase text-muted-foreground">Close change</p><p className={`mt-1 font-mono font-bold ${quote.change >= 0 ? 'text-primary' : 'text-destructive'}`}>{quote.change >= 0 ? '+' : ''}{quote.change.toFixed(2)}%</p></div><div className="rounded-lg bg-card p-3"><p className="text-[10px] font-bold uppercase text-muted-foreground">Last-close volume</p><p className="mt-1 font-mono font-bold">{quote.relativeVolume.toFixed(2)}× usual</p></div></div> : null}
         <div className="mt-3 grid grid-cols-3 gap-2">{evidence.windows.map(({window,observation}) => <div key={window} className="min-w-0 rounded-lg border bg-card p-2"><p className="text-xs font-bold">{window}</p><p className="mt-1 font-mono text-xs font-bold">{observation ? `${observation.change >= 0 ? '+' : ''}${observation.change.toFixed(2)}%` : 'Not supplied'}</p><p className="mt-1 text-[10px] text-muted-foreground">{observation ? `${observation.volume.toFixed(2)}× window volume` : 'Matching history needed'}</p></div>)}</div>
         <p className="mt-3 text-xs text-muted-foreground">{evidence.peers ? `${evidence.rising} of ${evidence.peers} covered ${evidence.sector} peers rose at the same close (${evidence.peers}/${evidence.total} catalog coverage).` : 'Same-close sector peer coverage is not supplied in this view.'} The 1D, 1W and 1M windows overlap; they are not a timeline of separate events.</p>
-        <Button asChild variant="outline" size="sm" className="mt-3 min-h-11"><DemoLink to="/radar">Explore Rotation Lens<ArrowRight className="size-4" /></DemoLink></Button>
+        {guest ? <GuestLock title="Rotation Lens locked" /> : <Button asChild variant="outline" size="sm" className="mt-3 min-h-11"><DemoLink to="/radar">Explore Rotation Lens<ArrowRight className="size-4" /></DemoLink></Button>}
       </section>
       <section className="max-w-prose space-y-4">
         <div><h4 className="font-bold">Why it could matter to this company</h4><p className="mt-1 text-xs font-semibold text-tone-violet">Educational interpretation · not additional reporting</p><p className="mt-2 text-sm leading-7">{card.learning?.matters || 'The supplied text does not establish the financial effect on this company. Look for reported changes to revenue, costs, funding or operations before drawing a conclusion.'}</p>{card.learning?.connection ? <p className="mt-2 text-sm leading-7">{card.learning.connection}</p> : null}</div>

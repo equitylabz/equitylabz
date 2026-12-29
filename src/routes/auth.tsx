@@ -3,7 +3,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { LockKeyhole, School, FlaskConical } from "lucide-react";
+import { School, FlaskConical } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { accountQuery } from "@/hooks/use-account";
 import { AuthCard } from "@/components/app/AuthCard";
@@ -38,7 +38,7 @@ function AuthPage() {
       <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl p-1">
         <TabsTrigger value="student" className="rounded-lg py-3">Student</TabsTrigger><TabsTrigger value="teacher" className="rounded-lg py-3">Teacher</TabsTrigger><TabsTrigger value="demo" className="rounded-lg py-3">Try demo</TabsTrigger>
       </TabsList>
-      <TabsContent value="student" className="mt-5 space-y-5"><div className="flex items-center gap-3"><BentoIcon kind="learn"/><div><h2 className="font-semibold">Student sign-in</h2><p className="text-sm text-muted-foreground">Use the email and password your teacher gave you.</p></div></div><SignInForm teacher={false}/><Button disabled variant="outline" className="w-full whitespace-normal"><LockKeyhole className="size-4"/>Code + PIN — coming later</Button></TabsContent>
+      <TabsContent value="student" className="mt-5 space-y-5"><div className="flex items-center gap-3"><BentoIcon kind="learn"/><div><h2 className="font-semibold">Student sign-in</h2><p className="text-sm text-muted-foreground">Use the email and password your teacher gave you.</p></div></div><SignInForm teacher={false}/></TabsContent>
       <TabsContent value="teacher" className="mt-5 space-y-5"><div className="flex items-center gap-3"><BentoIcon kind="teacher"/><div><h2 className="font-semibold">Teacher access</h2><p className="text-sm text-muted-foreground">Approval is required before classroom tools unlock.</p></div></div>
         {search.mode === "request" ? <TeacherRequestForm/> : <><SignInForm teacher/><Button variant="outline" className="w-full" onClick={() => navigate({search:{role:"teacher",mode:"request"}})}>Request teacher access</Button></>}
       </TabsContent>

@@ -7,6 +7,8 @@ import { printNode } from "@/lib/print-node";
 import { BrandMark } from "./BrandMark";
 import { Button } from "@/components/ui/button";
 
+import { GuestLock } from "./GuestLock";
+
 const aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "long", year: "numeric" });
 const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
@@ -39,7 +41,7 @@ const Bar = ({ label, weight, value, tone }: { label: string; weight: string; va
   </div>
 );
 
-export function StudentScoreCard({ card, classInfo }: { card: ScoreCard; classInfo: { name: string; code: string } }) {
+export function StudentScoreCard({ card, classInfo, guest = false }: { card: ScoreCard; classInfo: { name: string; code: string }; guest?: boolean }) {
   const certificate = useRef<HTMLElement>(null);
   const [showCertificate, setShowCertificate] = useState(false);
   const heading = "text-sm font-bold uppercase tracking-wide text-tone-violet";
@@ -50,6 +52,7 @@ export function StudentScoreCard({ card, classInfo }: { card: ScoreCard; classIn
     { label: "Balanced score", value: card.score.total.toFixed(1), note: "out of 100", tone: "bg-tone-violet-soft text-tone-violet" },
   ];
   async function print() {
+    if (guest) return;
     if (!certificate.current) return;
     const opened = await printNode(certificate.current, `Equitylabz certificate · ${card.handle}`);
     if (!opened) toast.error("Please allow the print window to open, then try again.");
@@ -138,14 +141,14 @@ export function StudentScoreCard({ card, classInfo }: { card: ScoreCard; classIn
               <div><dt className="text-xs text-muted-foreground">Class</dt><dd className="font-bold">{classInfo.name}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Date</dt><dd className="font-bold">{card.certificate.date ? longDate(card.certificate.date) : "Sample"}</dd></div>
             </dl>
-            <p className="mt-6 text-[11px] leading-relaxed text-muted-foreground">An Equitylabz course completion record for a practice simulation. Not a university credential, an early offer or a financial qualification.</p>
+            <p className="mt-6 text-[11px] leading-relaxed text-muted-foreground">An Equitylabz course completion record for a practice simulation. Not a university credential, an admission entitlement or a financial qualification.</p>
           </article>
-          <Button variant="outline" onClick={() => void print()}><Printer />Print or save as PDF</Button>
+          {guest ? <GuestLock title="Certificate printing & downloading locked" /> : null}<Button disabled={guest} variant="outline" onClick={() => void print()}><Printer />Print or save as PDF</Button>
         </div>
       ) : null}
 
       <section className="grid gap-3 rounded-3xl border bg-background p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-        <div className="min-w-0"><h3 className={heading}>Evidence summary</h3><p className="mt-1 text-sm text-muted-foreground">One row with everything on this card, ready for a pathway application file. University and early-offer recognition is unconfirmed.</p></div>
+        <div className="min-w-0"><h3 className={heading}>Evidence summary</h3><p className="mt-1 text-sm text-muted-foreground">One row with everything on this card, ready for a pathway application file. Proposed partner recognition is unconfirmed.</p></div>
         <Button variant="outline" onClick={() => downloadCsv(`Equitylabz-evidence-${card.handle}.csv`, evidenceCsv(classInfo, [card], new Date().toISOString().slice(0, 10)))}><Download />Download evidence (CSV)</Button>
       </section>
     </article>

@@ -6,12 +6,18 @@ import { ACARA_V9, MODULE_KITS, PASS_MARK, gradeAssessment } from "@/lib/module-
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { useDemo } from "./DemoProvider";
+import { GuestLock } from "./GuestLock";
+import { showcaseLocked } from "@/lib/guest-access";
+
 export function ModuleKit({ n }: { n: number }) {
+  const { guest } = useDemo();
   const kit = MODULE_KITS[n];
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState(false);
   const [showKey, setShowKey] = useState(false);
   if (!kit) return null;
+  if (showcaseLocked(guest, "module", n)) return <GuestLock title="Module locked" />;
   const result = gradeAssessment(kit.assessment, answers);
   return (
     <section className="border-y py-4">
@@ -43,6 +49,7 @@ export function ModuleKit({ n }: { n: number }) {
           <TabsTrigger value="key">Answer key</TabsTrigger>
         </TabsList>
         <TabsContent value="guide" className="space-y-4 text-sm">
+{guest ? <GuestLock title="Teacher guide locked" /> : <>
           <div>
             <h4 className="font-semibold">Learning objectives</h4>
             <ul className="mt-1 list-disc space-y-1 pl-5">
@@ -89,7 +96,8 @@ export function ModuleKit({ n }: { n: number }) {
               ))}
             </ul>
           </div>
-        </TabsContent>
+        </>}
+</TabsContent>
         <TabsContent value="slides">
           <LessonDeck n={n} />
         </TabsContent>
@@ -168,6 +176,7 @@ export function ModuleKit({ n }: { n: number }) {
           ) : null}
         </TabsContent>
         <TabsContent value="key" className="text-sm">
+{guest ? <GuestLock title="Answer key locked" /> : <>
           <p className="text-muted-foreground">
             For teachers. Hide this tab when projecting the assessment.
           </p>
@@ -188,7 +197,8 @@ export function ModuleKit({ n }: { n: number }) {
               Reveal answer key
             </Button>
           )}
-        </TabsContent>
+        </>}
+</TabsContent>
       </Tabs>
     </section>
   );

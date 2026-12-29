@@ -15,6 +15,8 @@ import { parseWorkspace } from "@/lib/classroom-workspace";
 import { chooseOnLoad, deviceCopy, type DeviceCopy } from "@/lib/workspace-sync";
 import { initialEducation, type EducationState } from "@/lib/education-ecosystem";
 
+import { guestWorkspaceUpdate } from "@/lib/guest-access";
+
 export type DemoView = "student" | "teacher" | "parent";
 type DemoContextValue = {
   workspaceId: string;
@@ -215,7 +217,7 @@ export function DemoProvider({
       value={{
         workspaceId: userId,
         state,
-        setState,
+        setState: guest ? (update) => setState((previous) => guestWorkspaceUpdate(previous, typeof update === "function" ? update(previous) : update)) : setState,
         education,
         setEducation,
         view,

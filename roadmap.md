@@ -69,8 +69,11 @@
 - [ ] Legal pages — business name, ABN and privacy contact added; awaiting professional review and publishing.
 
 - [x] Restore the original Equity Tower design and combined floor briefings; remove the new career panels, floor lighting and rooftop experience. Earlier legal pages and progression rules preserved.
-- [x] Landing test page — /landing-test built from the Equity Tower sample: opening doors, lobby film placeholder, tower rail with lift cabin and XP, seven try-this floors with passport stamps, penthouse and after-ride sections. Ridden end to end on desktop, 951px and phone; 401 tests passed.
-- [ ] Landing page follow-ups — real campaign film, a pilot enquiry route, and the owner's choice on "ETF core / satellites" wording; then decide on a separate project for equitylabz.com.au.
+- [x] Remove the landing test page and its app-only artwork/code from the school project.
+
 
 - [x] App search setup — connected Search Console, published the public-only router-derived sitemap and canonical addresses, and excluded account recovery/classroom pages from results. Live sign-in and Trust verified; Google downloaded all five public URLs with zero errors/warnings; 404 tests passed.
 - [ ] Google app indexing — homepage and sign-in were unknown to Google at setup; sitemap accepted 27 Dec 2026. Await Google crawl/index decisions; manual Request indexing is available in Search Console URL Inspection for https://app.equitylabz.com.au/auth.
+
+- [x] Pre-pitch updates — guest-only lesson/trading/lens/certificate locks and welcome messages, concept labels, legal contact/generic partners, current-session guest Tower, PIN/landing cleanup and four Radar descriptions. Guest student/teacher, laptop/phone and signed-in student learning/order access verified; 412 tests passed. Signed-in teacher-specific workflows were not exercised; shared account access covered by tests.
+- [ ] Publish the pre-pitch changes — preview verified; live site awaits publishing.

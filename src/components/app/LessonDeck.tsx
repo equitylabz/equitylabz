@@ -20,8 +20,10 @@ import { useDemo } from "./DemoProvider";
 import { DemoLink } from "./DemoLink";
 import { DeckVisual } from "./DeckVisual";
 import { Textarea } from "@/components/ui/textarea";
+import { GuestLock } from "./GuestLock";
+import { showcaseLocked } from "@/lib/guest-access";
 export function LessonDeck({ n }: { n: number }) {
-  const { state, setState, ready, setActiveModule } = useDemo();
+  const { state, setState, ready, setActiveModule, guest } = useDemo();
   const [slide, setSlide] = useState(0);
   const [checks, setChecks] = useState<Record<number, number>>({});
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -42,6 +44,7 @@ export function LessonDeck({ n }: { n: number }) {
     return () => clearTimeout(timer);
   }, [celebrate]);
   if (!deck || !kit || !module) return null;
+  if (showcaseLocked(guest, "module", n)) return <GuestLock title={`Module ${module.position} locked`} />;
   const current = deck.slides[slide];
   if (!current) return null;
   const act = slideAct(slide);

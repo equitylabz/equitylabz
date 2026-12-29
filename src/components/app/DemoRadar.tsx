@@ -32,7 +32,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { INSTRUMENTS, QUADRANTS, money, sessionLabel } from "@/lib/demo-market";
+import { INSTRUMENTS, money, sessionLabel } from "@/lib/demo-market";
 import {
   companyPoints,
   comparisonPoints,
@@ -718,32 +718,7 @@ export function RadarDemo() {
           Return to portfolio session
         </Button>
       </section>
-      <section className="space-y-6 rounded-3xl border bg-card p-5 shadow-card sm:p-6">
-        <RadarSectionHeader icon="search" title="Reading the quadrants" description="Four patterns, four questions. Price and volume describe behaviour—not what happens next." />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {QUADRANTS.map((q, i) => (
-            <div key={q} className={`radar-pattern-card radar-${["expansion", "drift", "consolidation", "pressure"][i]} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border p-4 text-sm`}>
-              <RadarIllustration name={["expansion", "drift", "consolidation", "pressure"][i] ?? "radar"} className="size-16 sm:size-20" />
-              <div><h3 className="quadrant-ink text-base font-extrabold">{q}</h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">
-                {
-                  [
-                    "Rising price · above-average volume. Participation is higher, not proof of future gains.",
-                    "Rising price · below-average volume. What evidence supports the move?",
-                    "Falling price · below-average volume. Is it company-specific or market-wide?",
-                    "Falling price · above-average volume. What disclosures or risks merit investigation?",
-                  ][i]
-                }
-              </p></div>
-            </div>
-          ))}
-        </div>
-        <Button asChild variant="outline" className="mt-4">
-          <Link to="/equityed">
-            Explore Module 4<ArrowRight />
-          </Link>
-        </Button>
-      </section>
+
     </div>
   );
 }

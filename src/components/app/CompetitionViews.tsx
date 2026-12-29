@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { FLOORS, grandfatheredFloor } from "@/lib/equity-tower";
 
 export function CompetitionViews({ xp = 0 }: { xp?: number }) {
-  const { state, education } = useDemo();
+  const { state, education, guest } = useDemo();
   const defense = useDefense();
   const [tab, setTab] = useState("class");
   const cohort = selectedCohort(education);
@@ -34,13 +34,14 @@ export function CompetitionViews({ xp = 0 }: { xp?: number }) {
   const points = above ? pointsToPass(player, above) : 0;
   const score = scoreFor(player);
   return <TooltipProvider><div className="space-y-6">
+    {guest ? <p className="rounded-xl border bg-tone-violet-soft p-3 text-sm font-semibold">Concept preview — not open</p> : null}
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-tone-teal" /><span>Fictional schools & opponents · Your device-local simulation · Proposed scoring rules</span></div>
     <section className="sticky top-0 z-10 rounded-2xl border bg-card-strong px-4 py-4 shadow-card backdrop-blur-xl" aria-label="Your standing">
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]"><div className="flex min-w-0 items-center gap-3"><TierMedallion tier={xp >= 1000 ? 3 : xp >= 600 ? 2 : xp >= 250 ? 1 : 0} /><div className="min-w-0"><p className="text-xs font-semibold uppercase text-tone-teal">Your standing · simulation</p><p className="mt-1 text-lg font-bold">{tab === "state" ? "Not qualified" : `Rank ${rank + 1} of ${rows.length}`}</p><p className="mt-1 text-xs text-muted-foreground">{tab === "state" ? "Verified consent is not available yet." : above ? `${points.toFixed(2)} more points to pass ${above.handle}.` : "Highest score in this sample comparison."}</p></div></div><div><p className="text-xs text-muted-foreground">Balanced Mastery</p><p className="mt-1 font-mono text-3xl font-bold tabular-nums text-tone-violet">{score.total.toFixed(2)}<span className="text-sm font-normal text-muted-foreground"> / 100</span></p></div><div className="flex items-center"><ScoreExplainer /></div></div>
       <div className="mt-4 grid grid-cols-3 gap-3">{[{ label: "Return · 50%", value: score.components.riskReturn, max: 50, tone: "text-tone-sky" }, { label: "Diversity · 30%", value: score.components.diversification, max: 30, tone: "text-tone-teal" }, { label: "Mastery · 20%", value: score.components.mastery, max: 20, tone: "text-tone-violet" }].map((s) => <div key={s.label}><div className="flex flex-wrap items-center justify-between gap-1 text-xs"><span className={s.tone}>{s.label}</span><span className="font-semibold">{s.value.toFixed(2)} / {s.max}</span></div><Progress className="mt-2 h-1.5" value={s.value / s.max * 100} aria-label={s.label} /></div>)}</div>
     </section>
     <Tabs value={tab} onValueChange={setTab}>
-      <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-muted p-1 sm:grid-cols-4">{[{ value: "class", label: "Intra-class", icon: Trophy }, { value: "school", label: "School-wide", icon: School }, { value: "defense", label: "Portfolio Defense", icon: FileCheck2 }, { value: "pathways", label: "Pathways & Bursaries", icon: GraduationCap }].map((t) => <TabsTrigger key={t.value} value={t.value} className="min-h-11 whitespace-normal px-2 py-2 text-xs"><t.icon className="mr-1.5 size-4 shrink-0" />{t.label}</TabsTrigger>)}</TabsList>
+      <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-muted p-1 sm:grid-cols-4">{[{ value: "class", label: "Intra-class", icon: Trophy }, { value: "school", label: "School-wide", icon: School }, { value: "defense", label: "Portfolio Defense", icon: FileCheck2 }, { value: "pathways", label: "Proposed pathways", icon: GraduationCap }].map((t) => <TabsTrigger key={t.value} value={t.value} className="min-h-11 whitespace-normal px-2 py-2 text-xs"><t.icon className="mr-1.5 size-4 shrink-0" />{t.label}</TabsTrigger>)}</TabsList>
       {["class", "school"].map((scope) => <TabsContent key={scope} value={scope} className="mt-6 space-y-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-tone-teal">{scope === "state" ? "Proposed state championship" : "Class challenge · sample"}</p><h2 className="mt-1 text-xl font-bold">{scope === "class" ? `${cohort?.name ?? "Class"} · ${cohort?.code ?? "Sample"}` : scope === "school" ? player.school : "Queensland qualifying field"}</h2><p className="mt-2 text-sm text-muted-foreground">{scope === "class" ? player.school : scope === "school" ? "All sample cohorts in the selected school" : "Cairns · Townsville · Brisbane · Regional QLD"}</p></div><span className="rounded-sm bg-tone-amber-soft px-2 py-1 text-xs font-bold text-tone-amber">{scope === "state" ? "Coming soon · sample qualifiers" : "Sample standings"}</span></div>
         {scope === "state" ? <div className="border-l-2 border-tone-violet bg-tone-violet-soft p-4 text-sm"><p className="font-semibold">Proposed bracket: top three eligible learners per school</p><p className="mt-2 text-muted-foreground">Sample qualifiers below are fictional. Your score gap to the third eligible school qualifier is {qualificationGap(player, schoolRows)}. All eligibility gates must also be met; score alone cannot qualify you.</p></div> : null}
         <Leaderboard rows={rows} playerId={player.id} finalists={new Set(finalists.map((s) => s.id))} />
@@ -49,7 +50,7 @@ export function CompetitionViews({ xp = 0 }: { xp?: number }) {
       <TabsContent value="defense" className="mt-6"><PortfolioDefense /></TabsContent>
       <TabsContent value="pathways" className="mt-6"><SponsorshipHub /></TabsContent>
     </Tabs>
-    <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">Return history and benchmark are fictional teaching replays, not observed S&P/ASX 200 performance. Handles are pseudonyms, not a guarantee of anonymity. No real inter-school student data is shared; JCU finals are not confirmed.</p>
+    <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">Return history and benchmark are fictional teaching replays, not observed S&P/ASX 200 performance. Handles are pseudonyms, not a guarantee of anonymity. No real inter-school student data is shared; partner finals are not confirmed.</p>
   </div></TooltipProvider>;
 }
 function qualificationGap(player: Competitor, rows: Competitor[]) {

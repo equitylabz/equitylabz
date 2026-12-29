@@ -177,7 +177,7 @@ function ProgressList({ students, onOpen, classInfo }: { students: StudentProgre
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">Tap a student to open their score card. Last activity is the latest lesson, task, reason, review or defense the student saved. The evidence file lists handles, not names; university and early-offer recognition is unconfirmed.</p>
+      <p className="text-xs text-muted-foreground">Tap a student to open their score card. Last activity is the latest lesson, task, reason, review or defense the student saved. The evidence file lists handles, not names; proposed partner recognition is unconfirmed.</p>
     </div>
   );
 }

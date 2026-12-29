@@ -16,7 +16,6 @@ import { Route as CollectionNoticeRouteImport } from './routes/collection-notice
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ForgotUsernameRouteImport } from './routes/forgot-username'
-import { Route as LandingTestRouteImport } from './routes/landing-test'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -68,11 +67,6 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const ForgotUsernameRoute = ForgotUsernameRouteImport.update({
   id: '/forgot-username',
   path: '/forgot-username',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LandingTestRoute = LandingTestRouteImport.update({
-  id: '/landing-test',
-  path: '/landing-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -178,7 +172,6 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
-  '/landing-test': typeof LandingTestRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -205,7 +198,6 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
-  '/landing-test': typeof LandingTestRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -234,7 +226,6 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/forgot-username': typeof ForgotUsernameRoute
-  '/landing-test': typeof LandingTestRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -263,7 +254,6 @@ export interface FileRouteTypes {
     | '/demo'
     | '/forgot-password'
     | '/forgot-username'
-    | '/landing-test'
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
@@ -290,7 +280,6 @@ export interface FileRouteTypes {
     | '/demo'
     | '/forgot-password'
     | '/forgot-username'
-    | '/landing-test'
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
@@ -318,7 +307,6 @@ export interface FileRouteTypes {
     | '/demo'
     | '/forgot-password'
     | '/forgot-username'
-    | '/landing-test'
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
@@ -347,7 +335,6 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   ForgotUsernameRoute: typeof ForgotUsernameRoute
-  LandingTestRoute: typeof LandingTestRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -407,13 +394,6 @@ declare module '@tanstack/react-router' {
       path: '/forgot-username'
       fullPath: '/forgot-username'
       preLoaderRoute: typeof ForgotUsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/landing-test': {
-      id: '/landing-test'
-      path: '/landing-test'
-      fullPath: '/landing-test'
-      preLoaderRoute: typeof LandingTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -582,7 +562,6 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   ForgotUsernameRoute: ForgotUsernameRoute,
-  LandingTestRoute: LandingTestRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

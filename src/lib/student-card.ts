@@ -91,7 +91,7 @@ export function sampleScoreCard(learner: Learner, learners: readonly Learner[], 
 }
 
 const DEFENSE_LABEL = { none: "Not submitted", submitted: "Submitted", endorsed: "Endorsed by teacher" } as const;
-export const EVIDENCE_NOTE = "Equitylabz learning evidence. University, early-offer and bursary recognition is unconfirmed.";
+export const EVIDENCE_NOTE = "Equitylabz learning evidence. Proposed partner recognition is unconfirmed.";
 /** One row per student, built from the same summary the card shows. */
 export function evidenceCsv(classInfo: { name: string; code: string }, cards: readonly ScoreCard[], generatedOn: string) {
   const header = ["Record", "Handle", "Class", "Class code", "Tower floor", "Job title", "XP", "Modules completed (of 10)", "Modules passed",

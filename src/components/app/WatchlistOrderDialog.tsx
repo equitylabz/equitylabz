@@ -17,6 +17,8 @@ import { fillNow, orderError, type Order } from "@/lib/demo-engine";
 import { watchlistAmountError, type WatchlistItem } from "@/lib/watchlist-data";
 import type { WatchlistFeedItem } from "@/lib/watchlist-feed";
 
+import { GuestLock } from "./GuestLock";
+
 export function WatchlistOrderDialog({
   item,
   quote,
@@ -61,7 +63,7 @@ function OrderForm({
   prices: Record<string, number>;
   close: () => void;
 }) {
-  const { state, setState, ready } = useDemo();
+  const { state, setState, ready, guest } = useDemo();
   const [amount, setAmount] = useState(String(Math.min(500, Math.floor(state.cash))));
   const [thesis, setThesis] = useState("");
   const [selectedQuadrant, setQuadrant] = useState(initialQuadrant ?? "");
@@ -101,6 +103,7 @@ function OrderForm({
   const observed = quadrant(quote.change, quote.relativeVolume);
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (guest) return;
     if (ruleError) {
       setError(ruleError);
       return;
@@ -115,6 +118,7 @@ function OrderForm({
     toast.success(`${item.code} added to your portfolio at ${money(quote.price)}`);
     close();
   }
+  if (guest) return <DialogContent><DialogTitle>Order ticket locked</DialogTitle><DialogDescription>Practice orders require sign-in.</DialogDescription><GuestLock title="Practice orders locked" /></DialogContent>;
   return (
     <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
       <DialogHeader>

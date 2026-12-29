@@ -19,9 +19,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PortfolioInsights } from "./PortfolioInsights";
 import { THESIS_STARTERS, thesisPhrase, appendThesis, capStatus } from "@/lib/foundation";
 
+import { GuestLock } from "./GuestLock";
+
 export { WatchlistDemo } from "./WatchlistDemo";
 export function PortfolioDemo() {
-  const { state, setState, ready, tradeCode, setTradeCode } = useDemo();
+  const { state, setState, ready, tradeCode, setTradeCode, guest } = useDemo();
   const [code, setCode] = useState(tradeCode ?? "VAS");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [quantity, setQuantity] = useState("39");
@@ -56,6 +58,7 @@ export function PortfolioDemo() {
   const cap = capStatus(state, code, Number(quantity), side);
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (guest) return;
     const error = orderError(state, draft);
     if (error) {
       setFormError(error);
@@ -166,6 +169,7 @@ export function PortfolioDemo() {
               </p>
             )}
           </section>
+          {guest ? <section id="order-ticket"><h2 className="text-xl font-bold">Order ticket</h2><GuestLock title="Practice orders locked" /></section> : (
           <section id="order-ticket" className="scroll-mt-4">
             <h2 className="mb-4 text-xl font-bold">Order ticket</h2>
             <form onSubmit={submit} className="space-y-4">
@@ -366,6 +370,7 @@ export function PortfolioDemo() {
               </Button>
             </form>
           </section>
+          )}
           <section className="border-t pt-5">
             <h2 className="text-xl font-bold">Order & thesis log</h2>
             {state.orders.length ? (

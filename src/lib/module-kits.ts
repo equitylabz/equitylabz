@@ -450,7 +450,7 @@ const LEGACY_MODULE_KITS: Record<number, ModuleKit> = {
       { title: "Transferable skills", points: ["Numeracy, research and communication", "Judgement and ethical decision-making"] },
       { title: "Verify pathways", points: ["Use official university, TAFE and admissions sites", "Requirements change each year"] },
       { title: "Your learning record", points: ["Evidence, uncertainty and reflection show learning", "A profit alone does not show understanding"] },
-      { title: "No confirmed partnerships", points: ["Equitylabz does not confer entry, adjustments or bursaries", "Confirm any pathway with the institution"] },
+      { title: "No confirmed partnerships", points: ["Equitylabz does not confer partner recognition or admission", "Confirm any pathway with the institution"] },
     ],
     activity: {
       title: "Pathway card",

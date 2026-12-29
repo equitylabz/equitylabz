@@ -7,6 +7,9 @@ import { QUADRANT_STYLE, quadrantIndex } from '@/lib/radar-view-data';
 import { WATCHLIST_ITEMS } from '@/lib/watchlist-data';
 import type { WatchlistFeedItem } from '@/lib/watchlist-feed';
 
+import { useDemo } from "./DemoProvider";
+import { GuestLock } from "./GuestLock";
+
 const percent = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
 const shortDate = (date: string) => `${Number(date.slice(8,10))} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(date.slice(5,7))-1] ?? ''}`;
 type Props = { candidates: ReturnType<typeof rotationCandidates>; selected: string; onFocus: (code: string) => void; onSelect: (code: string) => void; onProfile: () => void;
@@ -16,6 +19,7 @@ type Props = { candidates: ReturnType<typeof rotationCandidates>; selected: stri
   loading?: boolean };
 
 export function MomentumDistribution({ candidates, selected, onFocus, onSelect, onProfile, connected, quotes, window, onWindowChange, filter, onFilterChange, loading = false }: Props) {
+  const { guest } = useDemo();
   const id = useId();
   const [inspected, setInspected] = useState<number | null>(null);
   const visible = candidates.filter(c => c.signals[filter]);
@@ -36,6 +40,7 @@ export function MomentumDistribution({ candidates, selected, onFocus, onSelect, 
   const sessions = window === '1D' ? 1 : window === '1W' ? 5 : 21;
   const dateTicks = steps.length <= 5 ? steps.map((_, i) => i) : [...new Set([0, ...steps.flatMap((_, i) => i % 5 === 0 ? [i] : []), steps.length - 1])]
     .filter(i => i >= 0 && (i === steps.length - 1 || steps.length - 1 - i >= 3 || i === 0));
+  if (guest) return <section id="rotation-lens" className="rounded-3xl border bg-card p-5"><RadarSectionHeader icon="rotation" title="Rotation Lens" description="Explore the full research experience when signed in." /><GuestLock title="Rotation Lens locked" /></section>;
   return <section id="rotation-lens" tabIndex={-1} aria-labelledby="rotation-title" className="scroll-mt-6 space-y-7 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6 focus-visible:outline-2 focus-visible:outline-ring">
     <RadarSectionHeader icon="rotation" id="rotation-title" title="Rotation Lens" description="Find a pattern worth investigating—not a signal to buy. Test one ticker against its peers and its own history." aside={<span className="inline-flex rounded-full border border-tone-violet/20 bg-tone-violet-soft px-3 py-2 text-xs font-bold text-tone-violet">{loading ? 'Loading closing evidence…' : connected ? 'Yahoo closing evidence' : 'Fictional classroom evidence'}</span>} />
     <div className="space-y-4 rounded-2xl border border-tone-violet/20 bg-tone-violet-soft/40 p-4 sm:p-5">

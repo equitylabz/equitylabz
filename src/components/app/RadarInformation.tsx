@@ -26,6 +26,9 @@ import { viewQuote } from "@/lib/radar-view-data";
 import { CompanyProfileAccordion } from "./CompanyProfileAccordion";
 import { WatchlistChart } from "./WatchlistChart";
 
+import { useDemo } from "./DemoProvider";
+import { GuestLock } from "./GuestLock";
+
 type Props = {
   point: RadarPoint | undefined;
   open: boolean;
@@ -53,6 +56,7 @@ type Props = {
 const percent = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
 
 export function RadarInformation(props: Props) {
+  const { guest } = useDemo();
   const [comparing, setComparing] = useState(false);
   const [comparisonCode, setComparisonCode] = useState("");
   const comparisonId = useId();
@@ -139,7 +143,7 @@ export function RadarInformation(props: Props) {
           </Button>
           <Button
             className="h-auto min-h-12 whitespace-normal px-2 text-xs"
-            disabled={!props.ready || !props.tradable || !props.currentSession}
+            disabled={guest || !props.ready || !props.tradable || !props.currentSession}
             onClick={props.onTrade}
           >
             <Plus className="shrink-0" />
@@ -149,7 +153,7 @@ export function RadarInformation(props: Props) {
             <Button
               variant="outline"
               className="h-auto min-h-12 whitespace-normal px-2 text-xs"
-              disabled={!props.ready || !props.tradable || !props.currentSession}
+              disabled={guest || !props.ready || !props.tradable || !props.currentSession}
               onClick={props.onSell}
             >
               <Minus className="shrink-0" />
@@ -168,9 +172,10 @@ export function RadarInformation(props: Props) {
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Ticker investigation shortcuts">
-          <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={() => { rotationRequested.current = true; props.onOpenChange(false); }}><ScanLine className="shrink-0" />Rotation Lens</Button>
+          <Button disabled={guest} variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={() => { if (guest) return; rotationRequested.current = true; props.onOpenChange(false); }}><ScanLine className="shrink-0" />Rotation Lens</Button>
           <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-xs" onClick={focusProfile}><Building2 className="shrink-0" />Company Profile</Button>
         </div>
+        {guest ? <GuestLock title="Portfolio orders & Rotation Lens locked" /> : null}
         {!props.tradable ? (
           <p className="text-xs text-muted-foreground">
             Observation-only example. This ticker is not available for practice orders or watchlist additions.

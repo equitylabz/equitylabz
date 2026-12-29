@@ -281,7 +281,7 @@ export const LESSONS: Record<number, Lesson> = {
         title: "Verify pathways at the source",
         example: "Australian university and vocational options",
         detail:
-          "Compare current course requirements, prerequisites and published admissions guidance. Equitylabz does not confer JCU early offers, QTAC adjustments or bursary eligibility.",
+          "Compare current course requirements, prerequisites and published admissions guidance. Equitylabz does not confer partner recognition or admission eligibility.",
         visual: "core",
       },
       {
@@ -316,7 +316,7 @@ export const LESSONS: Record<number, Lesson> = {
           "Only the relevant institution or admissions body can confirm current requirements and eligibility.",
       },
       {
-        prompt: "Does this sample certificate grant JCU entry or a youth bursary?",
+        prompt: "Does this sample certificate grant partner recognition or admission?",
         options: [
           "Yes, automatically",
           "Only if your portfolio gains",

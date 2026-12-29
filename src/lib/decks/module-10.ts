@@ -56,7 +56,7 @@ export const module10: LessonDeck = {
     },
     {
       title: "Graduation checklist · proposed pathway",
-      points: ["Previews only. No JCU micro-credential, QTAC adjustment or partner bursary is issued or confirmed."],
+      points: ["Previews only. No partner credential or formal credit is issued or confirmed."],
       layout: "summary",
       tiles: [
         { label: "Mastery", value: "≥ 75% across all ten checks" },
@@ -187,10 +187,10 @@ export const module10: LessonDeck = {
       "Risk-adjusted return divides return by volatility, so smoother is higher.",
     ),
     q(
-      "Does completing the course issue a JCU micro-credential today?",
+      "Does completing the course issue a partner credential today?",
       ["Yes, automatically", "Only for the top rank", "No; it is a proposed, non-issued preview"],
       2,
-      "University and bursary pathways are proposed and pending confirmation.",
+      "Proposed partner pathways are proposed and pending confirmation.",
     ),
   ],
 };

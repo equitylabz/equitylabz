@@ -4,6 +4,13 @@ import { type RadarPoint } from "@/lib/demo-radar";
 import { quadrantIndex, QUADRANT_STYLE } from "@/lib/radar-view-data";
 import { radarRadius, isRadarDrag, type RadarWindow } from "@/lib/conviction-radar";
 
+const QUADRANT_NARRATIVES = [
+  "Rising price · below-average volume. What evidence supports the move?",
+  "Rising price · above-average volume. Participation is higher, not proof of future gains.",
+  "Falling price · below-average volume. Is it company-specific or market-wide?",
+  "Falling price · above-average volume. What disclosures or risks merit investigation?",
+];
+
 type Props = {
   points: RadarPoint[];
   selected: string;
@@ -31,6 +38,8 @@ export function RadarChart({
   window = "1D",
   researchMatches = [],
 }: Props) {
+  const [quadrantHelp, setQuadrantHelp] = useState<number | null>(null);
+  const [helpPinned, setHelpPinned] = useState(false);
   const id = useId().replace(/:/g, "");
   const gesture = useRef<Gesture | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -81,7 +90,8 @@ export function RadarChart({
   }, [points, priceExtent, volumeExtent, split]);
 
   return (
-    <div className={`overflow-x-auto rounded-2xl border border-white/80 bg-white/92 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#131A2A]/92 ${moving ? "" : "radar-paused"}`}>
+    <div className={`relative rounded-2xl border border-white/80 bg-white/92 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#131A2A]/92 ${moving ? "" : "radar-paused"}`}>
+      <div className="overflow-x-auto rounded-2xl">
       <svg
         viewBox="0 0 960 580"
         role="group"
@@ -139,18 +149,10 @@ export function RadarChart({
           <text x={split + 6} y="500">↓</text>
         </g>
         <g fontSize="14" fontWeight="700">
-          <text x="86" y="58" fill="var(--radar-drift)">
-            Steady Uptrend
-          </text>
-          <text x={Math.max(split + 17, 340)} y="58" fill="var(--radar-expansion)">
-            High-Conviction Expansion
-          </text>
-          <text x="86" y="531" fill="var(--radar-consolidation)">
-            Orderly Consolidation
-          </text>
-          <text x={Math.max(split + 17, 340)} y="531" fill="var(--radar-pressure)">
-            Heavy Selling Pressure
-          </text>
+          {[{name:"Steady Uptrend", x:86, y:58, tone:"drift"}, {name:"High-Conviction Expansion", x:Math.max(split + 17,340), y:58, tone:"expansion"}, {name:"Orderly Consolidation", x:86, y:531, tone:"consolidation"}, {name:"Heavy Selling Pressure", x:Math.max(split + 17,340), y:531, tone:"pressure"}].map((label,i) => <g key={label.name} role="button" tabIndex={0} aria-label={label.name} aria-expanded={quadrantHelp === i} aria-describedby={quadrantHelp === i ? `${id}-quadrant-help` : undefined} className="cursor-help focus-visible:outline-2 focus-visible:outline-ring" onPointerEnter={() => setQuadrantHelp(i)} onPointerLeave={() => { if (!helpPinned) setQuadrantHelp(null); }} onFocus={() => setQuadrantHelp(i)} onBlur={() => {setHelpPinned(false);setQuadrantHelp(null);}} onClick={() => {setHelpPinned(true);setQuadrantHelp(i);}} onKeyDown={(event) => {if(event.key === "Escape") {setHelpPinned(false);setQuadrantHelp(null);} if(event.key === "Enter" || event.key === " ") {event.preventDefault();setHelpPinned(true);setQuadrantHelp(i);}}}>
+            <rect x={label.x-5} y={label.y-25} width="275" height="40" rx="6" fill="transparent" />
+            <text x={label.x} y={label.y} fill={`var(--radar-${label.tone})`}>{label.name}</text>
+          </g>)}
         </g>
         <g fill="var(--muted-foreground)" fontSize="12">
           <text x="480" y="570" textAnchor="middle">
@@ -345,6 +347,8 @@ export function RadarChart({
             );
           })}
       </svg>
+      </div>
+      {quadrantHelp !== null ? <div id={`${id}-quadrant-help`} role="tooltip" className="pointer-events-none absolute z-20 max-w-[280px] rounded-xl border bg-popover p-4 text-sm leading-relaxed text-popover-foreground shadow-lg" style={{left: quadrantHelp % 2 ? "min(52%, calc(100% - 296px))" : "min(9%, calc(100% - 296px))", top: quadrantHelp < 2 ? "12%" : "72%"}}>{QUADRANT_NARRATIVES[quadrantHelp]}</div> : null}
     </div>
   );
 }

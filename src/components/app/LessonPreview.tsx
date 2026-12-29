@@ -40,7 +40,11 @@ function ModuleStatus({ n }: { n: number }) {
   );
 }
 
+import { GuestLock } from "./GuestLock";
+import { showcaseLocked } from "@/lib/guest-access";
+
 export function LessonPreview({ module }: { module: Module }) {
+  const { guest } = useDemo();
   return (
     <div className="space-y-5">
       <DialogTitle className="pr-5 text-2xl leading-snug">
@@ -50,8 +54,8 @@ export function LessonPreview({ module }: { module: Module }) {
         15-slide classroom deck · teacher guide, activity, assessment and answer key · curriculum
         mapping pending educator review
       </DialogDescription>
-      <ModuleKit n={module.n} />
-      {module.n === 8 ? (
+      {showcaseLocked(guest, "module", module.n) ? <GuestLock title={`Module ${module.position} locked`} /> : <ModuleKit n={module.n} />}
+      {!showcaseLocked(guest, "module", module.n) && module.n === 8 ? (
         <div id="super-simulator">
           <SuperSimulator />
         </div>
@@ -88,6 +92,7 @@ export function CertificateBanner() {
   );
 }
 export function ModuleList({ initialOpen }: { initialOpen?: number }) {
+  const { guest } = useDemo();
   return (
     <div className="space-y-7">
       <p className="text-xs text-muted-foreground">
@@ -113,7 +118,7 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                     >
                       <CurriculumIcon position={m.position} />
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{m.title}</span>
+                        <span className="block font-semibold">{m.title}{showcaseLocked(guest, "module", m.n) ? " · Locked" : ""}</span>
                         <span className="mt-1 block text-xs font-normal text-muted-foreground">
                           {m.mission}
                         </span>
@@ -134,6 +139,7 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                     <LessonPreview module={m} />
                   </DialogContent>
                 </Dialog>
+                {showcaseLocked(guest, "module", m.n) ? <GuestLock /> : null}
               </li>
             ))}
           </ol>
