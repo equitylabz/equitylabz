@@ -27,6 +27,7 @@ const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
 };
 import { ComplianceBar } from "./ComplianceBar";
 import { BrandMark } from "./BrandMark";
+import { floorProgress } from "@/lib/equity-tower";
 import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ function ProfileHub() {
   const { status } = useTower();
   const current = status.floor;
   const next = status.next;
-  const progress = next ? Math.min(1, Math.max(0, (xp - current.minXp) / Math.max(1, next.minXp - current.minXp))) : 1;
+  const progress = floorProgress(xp, current, next);
   const isTeacher = account.roles.includes("teacher");
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-card">

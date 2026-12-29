@@ -1,5 +1,5 @@
 import type { FloorId, TowerEvidence, TowerStatus } from "./equity-tower";
-import { RADAR_FLOOR } from "./equity-tower";
+import { RADAR_FLOOR, floorProgress } from "./equity-tower";
 import type { DemoState } from "./demo-engine";
 import { MODULES } from "./modules";
 import { moduleCompleted } from "./module-progress";
@@ -27,7 +27,7 @@ export function homeAction(isTeacher: boolean, status: TowerStatus, evidence: To
 /** Compact floor line: how many of the current floor's tasks are done. No task list. */
 export function floorSummary(status: TowerStatus, evidence: TowerEvidence | null) {
   const { floor, next, xp } = status;
-  const progress = next ? Math.min(1, Math.max(0, (xp - floor.minXp) / Math.max(1, next.minXp - floor.minXp))) : 1;
+  const progress = floorProgress(xp, floor, next);
   if (!next) return { progress, done: 0, total: 0, line: "Top floor reached", xpLine: "Top floor" };
   const rows = evidence ? gateRows(next.id, evidence) : [];
   const done = rows.filter((row) => row.done).length;

@@ -45,7 +45,7 @@ export function PortfolioAlerts({
       <p className="mb-4 text-xs font-semibold text-primary">
         {source === "sample"
           ? "Sample practice · no account XP"
-          : "+25 XP for one completed health check per market-close date"}
+          : "+25 XP for one completed health check per week"}
         {events.length > 1 ? ` · ${events.length} events to review` : ""}
       </p>
       <Button asChild className="mt-auto min-h-12 self-start">

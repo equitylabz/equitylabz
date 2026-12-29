@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { towerStatus, towerBadges, grandfatheredFloor, GATES, type TowerEvidence } from "@/lib/equity-tower";
+import { towerStatus, towerBadges, grandfatheredFloor, floorForXp, floorProgress, FLOORS, GATES, type TowerEvidence } from "@/lib/equity-tower";
 import { earnedXpKeys } from "@/lib/xp-awards";
 import { initialDemo, type Order } from "@/lib/demo-engine";
 
@@ -64,6 +64,20 @@ describe("Equity Tower promotion", () => {
     expect(s.floor.id).toBe(1);
     expect(s.done).toEqual([]);
     expect(towerBadges(base({ ...tellerReady, source: "sample" })).some((b) => b.earned)).toBe(false);
+  });
+});
+
+describe("floor thresholds by XP", () => {
+  it("names sample standings with the Tower thresholds 30 / 350 / 650 / 1,000 / 1,400 / 1,850", () => {
+    expect([0, 29, 30, 300, 350, 650, 999, 1000, 1400, 1849, 1850].map((xp) => floorForXp(xp).name)).toEqual([
+      "Junior Cadet", "Junior Cadet", "Teller", "Teller", "Banker", "Analyst", "Analyst", "Investor", "Wealth Planner", "Wealth Planner", "Portfolio Manager",
+    ]);
+  });
+  it("fills the XP bar within the current floor's band", () => {
+    expect(floorProgress(190, FLOORS[1]!, FLOORS[2]!)).toBeCloseTo(0.5);
+    expect(floorProgress(30, FLOORS[1]!, FLOORS[2]!)).toBe(0);
+    expect(floorProgress(5000, FLOORS[1]!, FLOORS[2]!)).toBe(1);
+    expect(floorProgress(1850, FLOORS[6]!, null)).toBe(1);
   });
 });
 

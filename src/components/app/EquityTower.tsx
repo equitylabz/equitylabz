@@ -10,7 +10,7 @@ import f5 from "@/assets/tower-icons/floor-5.webp.asset.json";
 import f6 from "@/assets/tower-icons/floor-6.webp.asset.json";
 import f7 from "@/assets/tower-icons/floor-7.webp.asset.json";
 import towerArt from "@/assets/tower-icons/tower-7f-b.webp.asset.json";
-import { FLOORS, towerBadges, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
+import { FLOORS, floorProgress, towerBadges, type FloorId, type TowerEvidence, type TowerStatus } from "@/lib/equity-tower";
 import { gateRows, nextStep, STARTER_COMPANIES, watchlistReasonOk, type TowerStep, type TowerTarget } from "@/lib/tower-steps";
 import { WATCHLIST_ITEMS } from "@/lib/watchlist-data";
 import { briefingAction, briefingRows, lockedFloorNote, CADET_WELCOME, FLOOR_BRIEFINGS, type BriefingRowState, type PractiseIcon } from "@/lib/tower-journey";
@@ -300,7 +300,7 @@ export function TowerGraphic({
   const open = openFloor === undefined ? current : openFloor;
   const banded = open === null;
   const sample = evidence?.source !== "account";
-  const pct = status.next ? Math.min(100, Math.max(0, Math.round((status.xp / Math.max(1, status.next.minXp)) * 100))) : 100;
+  const pct = Math.round(floorProgress(status.xp, status.floor, status.next) * 100);
   const badges = evidence ? towerBadges(evidence).filter((b) => b.earned) : [];
   const toggle = (id: FloorId) => {
     const opening = open !== id;

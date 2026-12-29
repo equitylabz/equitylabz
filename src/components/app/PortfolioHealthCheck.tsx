@@ -110,7 +110,7 @@ export function PortfolioHealthCheck({
         </Badge>
         <Badge variant="secondary">{saved ? "Reflection saved" : "New"}</Badge>
         <Badge variant="outline">
-          {sample ? "Preview · no account XP" : `+${HEALTH_XP} XP · once per market-close date`}
+          {sample ? "Preview · no account XP" : `+${HEALTH_XP} XP · once per week`}
         </Badge>
       </div>
       <div className="mt-4 grid gap-2" role="group" aria-label="Portfolio events">
@@ -164,12 +164,12 @@ export function PortfolioHealthCheck({
                 Reflection saved · {saved.close_date}
               </h3>
               <p className="mt-2 text-xs text-muted-foreground">
-                +25 XP banked for this market-close date. Reviewed event:{" "}
+                Health Checks earn {HEALTH_XP} XP once per week. Reviewed event:{" "}
                 {typeof saved.event === "object" && saved.event && "title" in saved.event
                   ? String(saved.event["title"])
                   : "Portfolio review"}
-                . One completed check is saved per close; revisiting another alert does not award
-                extra XP.
+                . One reflection is saved per market close; further checks in the same week are
+                saved without extra XP.
               </p>
               <dl className="mt-3 space-y-3">
                 {FIELDS.map(([key, label]) => (
@@ -287,8 +287,8 @@ function HealthReflectionForm({
         typeof data === "object" && data !== null && "awarded" in data && data["awarded"] === true;
       setAwardMessage(
         awarded
-          ? "+25 XP saved to your account"
-          : "Reflection already saved for this close; no extra XP",
+          ? `+${HEALTH_XP} XP saved to your account`
+          : `Reflection saved · no extra XP (the ${HEALTH_XP} XP is earned once per week)`,
       );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["portfolio-health", workspaceId] }),
@@ -368,7 +368,7 @@ function HealthReflectionForm({
           ? "Saving…"
           : sample
             ? "Save preview reflection"
-            : "Save reflection · +25 XP"}
+            : "Save reflection"}
       </Button>
       {awardMessage || previewSaved ? (
         <p role="status" className="text-sm font-bold text-primary">

@@ -10,6 +10,12 @@ export type TowerTarget = "stage0" | "compare" | "explain" | "review";
 export type TowerStep = { title: string; minutes: number; xp: number; to: StepLink; module?: number; target?: TowerTarget };
 
 export const WATCHLIST_REASON_MIN = 8;
+/** Adding a company pays nothing; each written reason pays this once (first five companies). */
+export const REASON_XP = 10;
+/** A full module: the quiz plus its three in-module tasks. */
+export const MODULE_XP = 100 + 3 * ACTIVITY_XP;
+/** Reason XP still unearned among the three starter picks, so the same 30 XP is never promised twice. */
+export const reasonXpLeft = (e: TowerEvidence) => REASON_XP * Math.max(0, 3 - e.watchlistReasons);
 export function watchlistReasonOk(reason: string) {
   const clean = reason.trim();
   return clean.length >= WATCHLIST_REASON_MIN && clean.includes(" ") && reason.length <= 2000;
@@ -20,11 +26,11 @@ export const GATE_STEPS: Record<string, TowerStep> = {
   ...Object.fromEntries(
     Array.from({ length: 10 }, (_, i) => i + 1).map((position): [string, TowerStep] => [
       `module-${position}`,
-      { title: `Finish Module ${position} and pass its quiz`, minutes: 20, xp: 100 + 3 * ACTIVITY_XP, to: "/equityed", module: moduleAt(position)?.n ?? position },
+      { title: `Finish Module ${position} and pass its quiz`, minutes: 20, xp: MODULE_XP, to: "/equityed", module: moduleAt(position)?.n ?? position },
     ]),
   ),
-  "watch-3": { title: "Add 3 companies you know to your Watchlist", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
-  "watch-reasons": { title: "Give a reason for each of your 3 picks", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" },
+  "watch-3": { title: "Add 3 companies you know to your Watchlist", minutes: 2, xp: 0, to: "/dashboard", target: "stage0" },
+  "watch-reasons": { title: "Give a reason for each of your 3 picks", minutes: 2, xp: 3 * REASON_XP, to: "/dashboard", target: "stage0" },
   "thesis-sentence": { title: "Write one thesis sentence", minutes: 5, xp: ACTIVITY_XP, to: "/equityed", module: 3 },
   "first-order": { title: "Place your first practice order with a thesis", minutes: 5, xp: 30, to: "/portfolio" },
   compare: { title: "Compare 2 companies on your Watchlist", minutes: 5, xp: 0, to: "/dashboard", target: "compare" },
@@ -89,10 +95,11 @@ export function nextStep(next: FloorId | null, e: TowerEvidence, xpToNext: numbe
   const rows = gateRows(next, e);
   const first = rows.find((r) => !r.done);
   if (first?.key === "watch-3" && e.watchlist.length === 0 && e.watchlistReasons === 0)
-    return { title: "Pick a company you know", minutes: 2, xp: 10, to: "/dashboard", target: "stage0" };
+    return { title: "Pick a company you know", minutes: 2, xp: REASON_XP, to: "/dashboard", target: "stage0" };
+  if (first?.key === "watch-3" || first?.key === "watch-reasons") return { ...first.step, xp: reasonXpLeft(e) };
   if (first) return first.step;
-  if (xpToNext > 0 && next === 2) return { title: "Say why you picked each company", minutes: 2, xp: 30, to: "/dashboard", target: "stage0" };
-  if (xpToNext > 0) return { title: `Earn ${xpToNext} more XP in the next module`, minutes: 15, xp: 100, to: "/equityed" };
+  if (xpToNext > 0 && next === 2) return { title: "Say why you picked each company", minutes: 2, xp: reasonXpLeft(e), to: "/dashboard", target: "stage0" };
+  if (xpToNext > 0) return { title: `Earn ${xpToNext} more XP in the next module`, minutes: 15, xp: MODULE_XP, to: "/equityed" };
   return null;
 }
 

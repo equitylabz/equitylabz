@@ -84,10 +84,10 @@ export function RadarQuadrantIcon({ className, ...props }: SVGProps<SVGSVGElemen
 }
 
 /** Circular progression medallion; rings and wreath grow with the tier. */
-export function TierMedallion({ tier, size = 48 }: { tier: number; size?: number }) {
+export function TierMedallion({ tier, size = 48, label }: { tier: number; size?: number; label?: string }) {
   const ring = ["var(--tone-slate)", "var(--tone-teal)", "var(--tone-emerald)", "var(--gold)"][tier] ?? "var(--tone-slate)";
   return (
-    <svg viewBox="0 0 48 48" width={size} height={size} role="img" aria-label={`Tier ${tier + 1} medallion`} className="shrink-0">
+    <svg viewBox="0 0 48 48" width={size} height={size} role="img" aria-label={label ?? `Tier ${tier + 1} medallion`} className="shrink-0">
       <circle cx="24" cy="24" r="22" fill="var(--card)" stroke={ring} strokeWidth={tier === 3 ? 3 : 1.5} />
       {tier >= 2 ? <g fill="none" stroke={tier === 3 ? "var(--gold)" : "var(--tone-violet)"} strokeWidth="1.5" strokeLinecap="round"><path d="M10 32c-3-5-3-11 1-16M38 32c3-5 3-11-1-16" /><path d="M9 26l3-1M9 20l3 1M39 26l-3-1M39 20l-3 1" /></g> : null}
       <circle cx="24" cy="24" r="12" fill="none" stroke={ring} strokeWidth="1.5" opacity="0.7" />

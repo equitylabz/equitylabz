@@ -18,6 +18,15 @@ export const FLOORS: Floor[] = [
 ];
 export const RADAR_FLOOR: FloorId = 4;
 
+/** Floor a given XP total would sit on by XP alone. For sample standings only: a real floor also needs its tasks (towerStatus). */
+export function floorForXp(xp: number): Floor {
+  return [...FLOORS].reverse().find((f) => xp >= f.minXp) ?? FLOORS[0]!;
+}
+/** Share (0–1) of the XP between the current floor and the next one; every XP bar uses this. */
+export function floorProgress(xp: number, floor: Floor, next: Floor | null): number {
+  return next ? Math.min(1, Math.max(0, (xp - floor.minXp) / Math.max(1, next.minXp - floor.minXp))) : 1;
+}
+
 /** One-time launch mapping from the retired four-level ladder. */
 export const GRANDFATHER_MAP: Record<string, FloorId> = {
   Foundation: 1,

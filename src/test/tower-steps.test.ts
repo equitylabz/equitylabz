@@ -26,6 +26,20 @@ describe("tower next step", () => {
     expect(s.floor.name).toBe("Junior Cadet");
     expect(nextStep(s.next!.id, e, s.xpToNext)?.title).toBe("Say why you picked each company");
   });
+  it("promises reason XP once: 10 XP per pick still without a reason, nothing for adding alone", () => {
+    const fresh = buildEvidence(base, { ...initialDemo(), watchlist: ["CBA"] });
+    expect(gateRows(2, fresh).find((r) => r.key === "watch-3")?.step.xp).toBe(0);
+    expect(nextStep(2, fresh, 30)?.xp).toBe(30);
+    const oneReason = buildEvidence({ ...base, xp: 10, watchlistReasons: 1 }, { ...initialDemo(), watchlist: ["CBA", "WOW", "BHP"] });
+    expect(nextStep(2, oneReason, 20)).toMatchObject({ title: "Say why you picked each company", xp: 20 });
+    const teller = buildEvidence({ ...base, xp: 30, watchlistReasons: 2, awardKeys: ["lesson:1", "lesson:2"] }, { ...initialDemo(), watchlist: ["CBA", "WOW", "BHP"] });
+    expect(nextStep(3, teller, 320)).toMatchObject({ title: "Give a reason for each of your 3 picks", xp: 10 });
+  });
+  it("a full module is shown as 250 XP wherever a module is the next step", () => {
+    const e = buildEvidence({ ...base, xp: 230, watchlistReasons: 3, awardKeys: ["lesson:1", "lesson:2"] }, { ...initialDemo(), watchlist: ["CBA", "WOW", "BHP"] });
+    expect(nextStep(3, e, 120)).toMatchObject({ title: "Earn 120 more XP in the next module", xp: 250 });
+    expect(gateRows(3, e).find((r) => r.key === "module-1")?.step.xp).toBe(250);
+  });
   it("comparing two companies is an Analyst task", () => {
     const e = buildEvidence({ ...base, xp: 700, startingFloor: { floor: 4, radarKept: true } }, initialDemo());
     const s = towerStatus(e);
