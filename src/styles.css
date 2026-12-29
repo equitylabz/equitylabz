@@ -605,3 +605,17 @@
 }
 .radar-view-controls button > span { min-width: 0; }
 .radar-pattern-card { background: var(--quadrant-soft); }
+
+/* Global legal footer: one dark purple surface in both themes. */
+@theme inline {
+  --color-legal-surface: var(--legal-surface);
+  --color-legal-ink: var(--legal-ink);
+  --color-legal-mint: var(--legal-mint);
+  --color-legal-line: var(--legal-line);
+}
+:root {
+  --legal-surface: oklch(0.24 0.09 295);
+  --legal-ink: oklch(0.97 0.01 295);
+  --legal-mint: oklch(0.9 0.1 165);
+  --legal-line: oklch(1 0 0 / 28%);
+}

@@ -1,6 +1,8 @@
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
+import { FOOTER_LINKS, PUBLIC_PAGES } from "@/lib/legal";
+import { NAV } from "@/lib/nav";
 
 describe("public-only app sitemap", () => {
   it("lists public sign-in and information but never recovery pages or an excluded classroom subtree", () => {
@@ -25,5 +27,12 @@ describe("public-only app sitemap", () => {
     for (const path of ["//other.example/privacy", "/privacy?token=private", "/privacy#section"]) {
       expect(() => sitemapXML("https://app.equitylabz.com.au", [{ path }])).toThrow("Invalid sitemap path");
     }
+  });
+
+  it("lists only public pages on the Full Sitemap and leaves Collection Notice out of the footer", () => {
+    const signedIn = new Set<string>(NAV.map((item) => item.to));
+    expect(PUBLIC_PAGES.map((page) => page.to)).toEqual(["/auth", "/demo", "/privacy", "/collection-notice", "/terms", "/trust"]);
+    expect(PUBLIC_PAGES.filter((page) => signedIn.has(page.to))).toEqual([]);
+    expect(FOOTER_LINKS.map((link) => link.label)).toEqual(["Privacy Policy", "Terms of Use", "Trust & Safety", "Full Sitemap"]);
   });
 });

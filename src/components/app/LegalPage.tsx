@@ -43,7 +43,6 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
           {children}
           <footer className="space-y-3 border-t pt-6 text-sm text-muted-foreground">
             <p>Operated by {OPERATOR_NAME}. Questions or requests: <a className="font-medium text-primary underline" href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a></p>
-            <LegalLinks />
             <Link to="/auth" className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">Back to sign in</Link>
           </footer>
         </article>

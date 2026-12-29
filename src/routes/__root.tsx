@@ -17,6 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AccountSessionError } from "@/hooks/use-account";
 import { refreshOnSessionChange } from "@/lib/market-feed-refresh";
 import { Button } from "@/components/ui/button";
+import { LegalFooter } from "@/components/app/LegalFooter";
 
 function NotFoundComponent() {
   return (
@@ -151,7 +152,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {/* Keeps the footer below the fold while a page is still loading. */}
+      <div className="min-h-screen">
+        <Outlet />
+      </div>
+      <LegalFooter />
       <Toaster />
     </QueryClientProvider>
   );
