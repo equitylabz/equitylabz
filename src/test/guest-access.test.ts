@@ -9,7 +9,7 @@ describe("guest showcase restrictions across presentation roles", () => {
   it("opens only displayed Module 1 for guests", () => {
     for (const m of MODULES) expect(showcaseLocked(true, "module", m.n)).toBe(m.position !== 1);
   });
-  it.each<ShowcaseArea>(["guide", "key", "trade", "rotation", "certificate-export"])("locks %s for guests but leaves account access unchanged", (area) => {
+  it.each<ShowcaseArea>(["guide", "key", "trade", "rotation", "certificate-export", "evidence-export", "feedback-export"])("locks %s for guests but leaves account access unchanged", (area) => {
     expect(showcaseLocked(true, area, 1)).toBe(true);
     expect(showcaseLocked(false, area, 1)).toBe(false);
   });

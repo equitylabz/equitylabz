@@ -7,22 +7,19 @@ import { BentoIcon, type BentoKind } from "./BrandIcons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Progress } from "@/components/ui/progress";
-import { acknowledge, assessmentCsv, cohortLearners, learnerKey, learnerMeetsCriteria, newSampleCode, RUBRIC_LEVELS, CRITERIA, sampleConsent, selectedCohort, type Cohort, type Learner, type Feedback } from "@/lib/education-ecosystem";
+import { acknowledge, assessmentCsv, cohortLearners, learnerKey, learnerMeetsCriteria, newSampleCode, sampleConsent, selectedCohort, type Cohort, type Learner } from "@/lib/education-ecosystem";
 import { money } from "@/lib/demo-market";
 import { JcuCredentialModal } from "./JcuCredentialModal";
-import { ACARA_V9 } from "@/lib/module-kits";
 import { EducationDefenseReview } from "./PortfolioDefenseReview";
 import { StudentScoreCard } from "./StudentScoreCard";
 import { sampleScoreCard } from "@/lib/student-card";
+import { StructuredRubric } from "./StructuredRubric";
 
-const criterionLabels = { evidence: "Evidence & comparison", uncertainty: "Risk & uncertainty", reflection: "Reflection & revision" };
-const rubricCodes = { evidence: "AC9HE9S02", uncertainty: "AC9HE9K05", reflection: "AC9HE10S04" };
 const localTime = (at: string) => new Date(at).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", dateStyle: "medium", timeStyle: "short" }) + " AEST";
 
 function CohortSelector({ create = false }: { create?: boolean }) {
@@ -128,20 +125,15 @@ export function EducationTeacherboard() {
 }
 
 function LearnerGrading({ cohort, learner, learners }: { cohort: Cohort; learner: Learner; learners: Learner[] }) {
-  const { state, education, setEducation, ready, guest } = useDemo();
+  const { state, education, ready, guest } = useDemo();
   const key = learnerKey(cohort.id, learner.id);
   const saved = education.feedback[key];
-  const [draft, setDraft] = useState<Omit<Feedback, "at">>(() => saved ?? { evidence: "Emerging", uncertainty: "Emerging", reflection: "Emerging", note: "" });
-  const [savedAt, setSavedAt] = useState(saved?.at ?? "");
-  function save(e: FormEvent<HTMLFormElement>) { e.preventDefault(); const at = new Date().toISOString(); setEducation((old) => ({ ...old, feedback: { ...old.feedback, [key]: { ...draft, at } } })); setSavedAt(at); toast.success("Sample rubric feedback saved on this device"); }
   return <div className="space-y-5"><SheetTitle className="pr-6">{learner.handle} · reasoning & feedback</SheetTitle><SheetDescription>{cohort.name} · Fictional class record · Curriculum mapping pending educator review</SheetDescription>
     <StudentScoreCard guest={guest} card={sampleScoreCard(learner, learners, state)} classInfo={{ name: cohort.name, code: cohort.code }} />
     <section className="space-y-2"><h3 className="font-bold">One-sentence Radar theses</h3>{learner.theses.length ? learner.theses.map((t, i) => <div key={i} className="border-l-2 border-tone-sky bg-tone-sky-soft p-3 text-sm"><p className="font-semibold text-tone-sky">{t.ticker}</p><p className="mt-1">{t.text}</p></div>) : <p className="text-sm text-muted-foreground">No theses logged yet.</p>}</section>
     <section className="border-t pt-4"><h3 className="font-bold">Post-trade reflections</h3>{learner.reflections.length ? learner.reflections.map((r, i) => <p key={i} className="mt-2 text-sm">{r}</p>) : <p className="mt-2 text-sm text-muted-foreground">No reflection saved yet.</p>}</section>
     <section className="border-t pt-4"><h3 className="font-bold">Portfolio allocation · virtual</h3><dl className="mt-2 divide-y">{learner.allocation.map((a) => <div key={a.label} className="flex justify-between gap-3 py-2 text-sm"><dt>{a.label}</dt><dd className="font-semibold">{money(a.value)}</dd></div>)}</dl></section>
-    <form onSubmit={save} className="space-y-4 border-t pt-4"><h3 className="font-bold">Structured rubric</h3><p className="text-xs text-muted-foreground">ACARA v9 inquiry, analysis and evaluation / QCAA reasoning · draft criteria, not an official grading standard.</p><p className="text-xs text-muted-foreground">Emerging: identifies an observation. Developing: offers a partial explanation. Proficient: compares evidence and acknowledges limits. Exemplary: evaluates counter-evidence and revises reasoning.</p>{CRITERIA.map((criterion) => <div key={criterion} className="space-y-1.5"><Label htmlFor={`rubric-${criterion}`}>{criterionLabels[criterion]}</Label><p className="text-[11px] text-muted-foreground">{rubricCodes[criterion]} · draft mapping: {ACARA_V9[rubricCodes[criterion]]}</p><Select value={draft[criterion]} onValueChange={(value) => { const level = RUBRIC_LEVELS.find((l) => l === value); if (level) setDraft((old) => ({ ...old, [criterion]: level })); }}><SelectTrigger id={`rubric-${criterion}`}><SelectValue /></SelectTrigger><SelectContent>{RUBRIC_LEVELS.map((level) => <SelectItem key={level} value={level}>{level}</SelectItem>)}</SelectContent></Select></div>)}
-      <div className="space-y-1.5"><Label htmlFor="rubric-note">Teacher feedback · sample</Label><Textarea id="rubric-note" value={draft.note} onChange={(e) => setDraft((old) => ({ ...old, note: e.target.value }))} maxLength={1000} rows={3} placeholder="What evidence is strong? What should the learner revisit?" /></div><Button type="submit" disabled={!ready}><Check />Save sample feedback</Button>{savedAt ? <p role="status" className="text-xs text-tone-teal">Saved {localTime(savedAt)} · device only</p> : null}
-    </form>
+    <StructuredRubric className={cohort.name} handle={learner.handle} guest={guest} ready={ready} {...(saved ? { initial: saved } : {})} />
   </div>;
 }
 

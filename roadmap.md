@@ -77,3 +77,5 @@
 
 - [x] Pre-pitch updates — guest-only lesson/trading/lens/certificate locks and welcome messages, concept labels, legal contact/generic partners, current-session guest Tower, PIN/landing cleanup and four Radar descriptions. Guest student/teacher, laptop/phone and signed-in student learning/order access verified; 412 tests passed. Signed-in teacher-specific workflows were not exercised; shared account access covered by tests.
 - [ ] Publish the pre-pitch changes — preview verified; live site awaits publishing.
+
+- [x] Teacherboard rubric updates — guest evidence and feedback downloads locked; shared structured rubric added to signed-in student details with Download sample feedback. Guest browser checks, isolated CSV download and signed-in detail tests passed; 420 tests passed. No school records changed. Approved-teacher browser verification unavailable because the available account is a student.

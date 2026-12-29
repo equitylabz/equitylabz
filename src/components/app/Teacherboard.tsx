@@ -14,6 +14,7 @@ import { ManagedRoster, StudentAccountForm } from "./StudentAccounts";
 import { AccountDefenseReview } from "./PortfolioDefenseReview";
 import { ModuleKit } from "./ModuleKit";
 import { StudentScoreCard, downloadCsv } from "./StudentScoreCard";
+import { StructuredRubric } from "./StructuredRubric";
 import { evidenceCsv, scoreCard } from "@/lib/student-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -238,6 +239,7 @@ function StudentDetail({ classInfo, studentId, progress, classmates }: { classIn
           {data.reviews.length ? <ul className="space-y-3">{data.reviews.map((r) => <li key={r.week_start} className="rounded-xl border p-3 text-sm"><p className="font-bold">Week of {day(r.week_start)}</p><p className="mt-1 whitespace-pre-wrap break-words">{r.review}</p><p className="mt-2 text-muted-foreground">Thesis update: {r.thesis_update}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">No weekly reviews yet.</p>}
         </section>
       </>}
+      {progress || data ? <StructuredRubric className={classInfo.name} handle={progress?.handle ?? data?.handle ?? "Student"} /> : null}
     </div>
   );
 }

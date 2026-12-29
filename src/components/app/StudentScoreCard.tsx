@@ -8,6 +8,7 @@ import { BrandMark } from "./BrandMark";
 import { Button } from "@/components/ui/button";
 
 import { GuestLock } from "./GuestLock";
+import { showcaseLocked } from "@/lib/guest-access";
 
 const aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "long", year: "numeric" });
@@ -16,8 +17,8 @@ const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n
 export function downloadCsv(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" }));
   const link = document.createElement("a");
-  link.href = url; link.download = filename; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 /** Circular module meter drawn on the hero. */
@@ -149,7 +150,7 @@ export function StudentScoreCard({ card, classInfo, guest = false }: { card: Sco
 
       <section className="grid gap-3 rounded-3xl border bg-background p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="min-w-0"><h3 className={heading}>Evidence summary</h3><p className="mt-1 text-sm text-muted-foreground">One row with everything on this card, ready for a pathway application file. Proposed partner recognition is unconfirmed.</p></div>
-        <Button variant="outline" onClick={() => downloadCsv(`Equitylabz-evidence-${card.handle}.csv`, evidenceCsv(classInfo, [card], new Date().toISOString().slice(0, 10)))}><Download />Download evidence (CSV)</Button>
+        <div>{guest ? <GuestLock title="Evidence download locked" /> : null}<Button disabled={showcaseLocked(guest, "evidence-export")} variant="outline" onClick={() => { if (guest) return; downloadCsv(`Equitylabz-evidence-${card.handle}.csv`, evidenceCsv(classInfo, [card], new Date().toISOString().slice(0, 10))); }}><Download />Download evidence (CSV)</Button></div>
       </section>
     </article>
   );
