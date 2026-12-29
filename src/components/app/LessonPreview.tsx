@@ -116,7 +116,14 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                       variant="outline"
                       className="h-auto w-full justify-start gap-4 whitespace-normal bg-card p-4 text-left"
                     >
-                      <CurriculumIcon position={m.position} />
+                      <span className="relative shrink-0">
+                        <CurriculumIcon position={m.position} />
+                        {showcaseLocked(guest, "module", m.n) ? (
+                          <span className="absolute -bottom-1 -left-1 grid size-5 place-items-center rounded-full bg-home-violet text-primary-foreground ring-2 ring-card">
+                            <Lock className="size-3" aria-label={`Module ${m.position} locked — sign in`} />
+                          </span>
+                        ) : null}
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{m.title}{showcaseLocked(guest, "module", m.n) ? " · Locked" : ""}</span>
                         <span className="mt-1 block text-xs font-normal text-muted-foreground">
@@ -132,7 +139,7 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                         </span>
                         <ModuleStatus n={m.n} />
                       </span>
-                      {showcaseLocked(guest, "module", m.n) ? <Lock className="size-4 shrink-0 text-muted-foreground" aria-label={`Module ${m.position} locked — sign in`} /> : <ArrowRight className="shrink-0" />}
+                      <ArrowRight className="shrink-0" />
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-2xl motion-reduce:animate-none">
