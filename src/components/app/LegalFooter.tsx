@@ -43,7 +43,7 @@ export function LegalFooter() {
           </button>
           {FOOTER_LINKS.map((item) => (
             <span key={item.to} className="inline-flex items-center gap-1">
-              <span aria-hidden className="text-legal-line">|</span>
+              <span aria-hidden className="hidden text-legal-line sm:inline">|</span>
               <Link to={item.to} className={TAP}>{item.label}</Link>
             </span>
           ))}
