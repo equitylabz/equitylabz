@@ -7,9 +7,25 @@ function isExecutionContext(value: unknown): value is ExecutionContext {
   return typeof value === "object" && value !== null && typeof (value as { waitUntil?: unknown }).waitUntil === "function";
 }
 
+/**
+ * The host hands its keep-alive over in one of three places depending on how the request reached
+ * the entry: the third fetch argument, the request itself, or the request's runtime record.
+ */
+export function findExecutionContext(request: unknown, ctx: unknown): ExecutionContext | null {
+  if (isExecutionContext(ctx)) return ctx;
+  if (isExecutionContext(request)) {
+    const waitUntil = request.waitUntil;
+    return { waitUntil: work => waitUntil.call(request, work) };
+  }
+  const runtime = (request as { runtime?: { cloudflare?: { context?: unknown } } } | null)?.runtime;
+  const hostContext = runtime?.cloudflare?.context;
+  return isExecutionContext(hostContext) ? hostContext : null;
+}
+
 /** Called once per request by src/server.ts so handlers can reach the host's keep-alive. */
-export function withExecutionContext<T>(ctx: unknown, run: () => T): T {
-  return isExecutionContext(ctx) ? store.run(ctx, run) : run();
+export function withExecutionContext<T>(request: unknown, ctx: unknown, run: () => T): T {
+  const found = findExecutionContext(request, ctx);
+  return found ? store.run(found, run) : run();
 }
 
 /**
