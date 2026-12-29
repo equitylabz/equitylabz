@@ -2,13 +2,16 @@ import { useRef, useState } from "react";
 import { Check, Download, Lock, Printer, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { TEACHERBOARD_ICONS } from "@/lib/teacherboard-icons";
-import { evidenceCsv, type ScoreCard } from "@/lib/student-card";
+import { type ScoreCard } from "@/lib/student-card";
 import { printNode } from "@/lib/print-node";
 import { BrandMark } from "./BrandMark";
 import { Button } from "@/components/ui/button";
 
 import { GuestLock } from "./GuestLock";
 import { showcaseLocked } from "@/lib/guest-access";
+
+import { evidenceReport, deliverPdf } from "@/lib/teacherboard-pdf";
+import { useTeacherPdf } from "./useTeacherPdf";
 
 const aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "long", year: "numeric" });
@@ -43,6 +46,7 @@ const Bar = ({ label, weight, value, tone }: { label: string; weight: string; va
 );
 
 export function StudentScoreCard({ card, classInfo, guest = false }: { card: ScoreCard; classInfo: { name: string; code: string }; guest?: boolean }) {
+  const pdf = useTeacherPdf(evidenceReport(card, classInfo), guest);
   const certificate = useRef<HTMLElement>(null);
   const [showCertificate, setShowCertificate] = useState(false);
   const heading = "text-sm font-bold uppercase tracking-wide text-tone-violet";
@@ -149,8 +153,8 @@ export function StudentScoreCard({ card, classInfo, guest = false }: { card: Sco
       ) : null}
 
       <section className="grid gap-3 rounded-3xl border bg-background p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-        <div className="min-w-0"><h3 className={heading}>Evidence summary</h3><p className="mt-1 text-sm text-muted-foreground">One row with everything on this card, ready for a pathway application file. Proposed partner recognition is unconfirmed.</p></div>
-        <div>{guest ? <GuestLock title="Evidence download locked" /> : null}<Button disabled={showcaseLocked(guest, "evidence-export")} variant="outline" onClick={() => { if (guest) return; downloadCsv(`Equitylabz-evidence-${card.handle}.csv`, evidenceCsv(classInfo, [card], new Date().toISOString().slice(0, 10))); }}><Download />Download evidence (CSV)</Button></div>
+        <div className="min-w-0"><h3 className={heading}>Evidence summary</h3><p className="mt-1 text-sm text-muted-foreground">A branded PDF of the learning evidence on this card, ready for a classroom review. Proposed partner recognition is unconfirmed.</p></div>
+        <div>{guest ? <GuestLock title="Evidence download locked" /> : null}<Button disabled={showcaseLocked(guest, "evidence-export") || !pdf?.blob} variant="outline" onClick={() => { if (guest) return; if (pdf?.blob) void deliverPdf(pdf.blob, `Equitylabz-evidence-${card.handle}.pdf`); }}><Download />Download evidence (PDF)</Button>{!guest && !pdf?.blob ? <p role="status" className="mt-2 text-xs text-muted-foreground">{pdf?.error ? "Could not prepare the PDF. Reopen this card to try again." : "Preparing branded PDF…"}</p> : null}</div>
       </section>
     </article>
   );

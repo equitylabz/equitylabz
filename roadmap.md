@@ -79,3 +79,4 @@
 - [ ] Publish the pre-pitch changes — preview verified; live site awaits publishing.
 
 - [x] Teacherboard rubric updates — guest evidence and feedback downloads locked; shared structured rubric added to signed-in student details with Download sample feedback. Guest browser checks, isolated CSV download and signed-in detail tests passed; 420 tests passed. No school records changed. Approved-teacher browser verification unavailable because the available account is a student.
+- [x] Branded Teacherboard evidence and sample feedback PDFs with simulation name, existing logo, paginated sections and sample disclosure; small guest module locks. Guest role navigation and isolated browser downloads verified, PDF pages visually checked with no clipping; no school records changed. Real approved-teacher login and iOS download not exercised.

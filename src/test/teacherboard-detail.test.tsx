@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Teacherboard } from "@/components/app/Teacherboard";
 import type { StudentProgress } from "@/lib/teacherboard";
 
+vi.mock("@/components/app/useTeacherPdf", () => ({ useTeacherPdf: () => ({ blob: new Blob(["pdf"]) }) }));
 vi.mock("@/hooks/use-account", () => ({ useAccount: () => ({ userId: "teacher", roles: ["teacher"] }) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
@@ -28,7 +29,7 @@ it("signed-in Teacherboard student detail includes the same rubric with feedback
   expect(screen.getByRole("combobox", { name: "Risk & uncertainty" })).toBeVisible();
   expect(screen.getByRole("combobox", { name: "Reflection & revision" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Download sample feedback" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Download evidence (CSV)" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Download evidence (PDF)" })).toBeEnabled();
   expect(screen.queryByRole("button", { name: "Save sample feedback" })).toBeNull();
   client.clear();
 });

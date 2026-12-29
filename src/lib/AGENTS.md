@@ -40,3 +40,5 @@
 
 ## Search discovery
 - Keep sitemapRouteInventoryVersion = 1 and derive sitemap paths from explicit route staticData.sitemap decisions; exclude the authenticated subtree and non-discoverable routes. Why: public discovery must not list classroom records, recovery pages, APIs or test pages.
+
+- Teacherboard individual evidence and sample feedback use the shared teacherboard-pdf renderer, prepared locally before download with the existing brand image; class CSV remains available. Why: branded paginated exports must not upload student records or save sample grades.

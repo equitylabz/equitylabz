@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { MODULES, COURSE_PHASES, type Module } from "@/lib/modules";
 import { demoXp } from "@/lib/demo-engine";
 import { useDemo } from "./DemoProvider";
@@ -132,7 +132,7 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                         </span>
                         <ModuleStatus n={m.n} />
                       </span>
-                      <ArrowRight className="shrink-0" />
+                      {showcaseLocked(guest, "module", m.n) ? <Lock className="size-4 shrink-0 text-muted-foreground" aria-label={`Module ${m.position} locked — sign in`} /> : <ArrowRight className="shrink-0" />}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-2xl motion-reduce:animate-none">
