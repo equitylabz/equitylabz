@@ -27,6 +27,13 @@ export function floorProgress(xp: number, floor: Floor, next: Floor | null): num
   return next ? Math.min(1, Math.max(0, (xp - floor.minXp) / Math.max(1, next.minXp - floor.minXp))) : 1;
 }
 
+/** One line for the XP still needed; once the XP is there, the floor's tasks are what remain (never a negative number). */
+export function xpLine(xp: number, next: Floor | null): string {
+  if (!next) return "Top floor";
+  const left = next.minXp - Math.max(0, xp);
+  return left > 0 ? `${left} XP to ${next.name}` : "XP reached · finish your tasks";
+}
+
 /** One-time launch mapping from the retired four-level ladder. */
 export const GRANDFATHER_MAP: Record<string, FloorId> = {
   Foundation: 1,

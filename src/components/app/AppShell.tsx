@@ -27,7 +27,7 @@ const NAV_BENTO: Record<(typeof NAV)[number]["to"], BentoKind> = {
 };
 import { ComplianceBar } from "./ComplianceBar";
 import { BrandMark } from "./BrandMark";
-import { floorProgress } from "@/lib/equity-tower";
+import { floorProgress, xpLine } from "@/lib/equity-tower";
 import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,7 @@ function ProfileHub() {
           <div className="mb-1.5 flex justify-between text-xs tabular-nums">
             <span className="font-semibold text-gold-foreground">★ {xp} XP</span>
             <span className="text-muted-foreground">
-              {next ? `${next.minXp - xp} XP to ${next.name}` : "Top floor"}
+              {xpLine(xp, next)}
             </span>
           </div>
           <Progress value={progress * 100} aria-label="XP progress" />

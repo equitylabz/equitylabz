@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { towerStatus, towerBadges, grandfatheredFloor, floorForXp, floorProgress, FLOORS, GATES, type TowerEvidence } from "@/lib/equity-tower";
+import { towerStatus, towerBadges, grandfatheredFloor, floorForXp, floorProgress, xpLine, FLOORS, GATES, type TowerEvidence } from "@/lib/equity-tower";
 import { earnedXpKeys } from "@/lib/xp-awards";
 import { initialDemo, type Order } from "@/lib/demo-engine";
 
@@ -26,6 +26,13 @@ describe("Equity Tower promotion", () => {
   });
   it("reports XP to the next floor", () => {
     expect(towerStatus(base({ ...tellerReady, xp: 200 })).xpToNext).toBe(150);
+  });
+  it("never shows negative XP: with the XP but tasks left, the line points to the tasks", () => {
+    const wealth = FLOORS[5]!;
+    expect(xpLine(1155, wealth)).toBe("245 XP to Wealth Planner");
+    expect(xpLine(1400, wealth)).toBe("XP reached · finish your tasks");
+    expect(xpLine(1645, wealth)).toBe("XP reached · finish your tasks");
+    expect(xpLine(5000, null)).toBe("Top floor");
   });
   it("places each task on the approved floor", () => {
     const keys = (f: 2 | 3 | 4 | 5 | 6 | 7) => GATES[f].map((g) => g.key);

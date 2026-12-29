@@ -1,5 +1,5 @@
 import type { FloorId, TowerEvidence, TowerStatus } from "./equity-tower";
-import { RADAR_FLOOR, floorProgress } from "./equity-tower";
+import { RADAR_FLOOR, floorProgress, xpLine } from "./equity-tower";
 import type { DemoState } from "./demo-engine";
 import { MODULES } from "./modules";
 import { moduleCompleted } from "./module-progress";
@@ -31,8 +31,7 @@ export function floorSummary(status: TowerStatus, evidence: TowerEvidence | null
   if (!next) return { progress, done: 0, total: 0, line: "Top floor reached", xpLine: "Top floor" };
   const rows = evidence ? gateRows(next.id, evidence) : [];
   const done = rows.filter((row) => row.done).length;
-  const xpLine = status.xpToNext > 0 ? `${status.xpToNext} XP to ${next.name}` : `XP reached for ${next.name}`;
-  return { progress, done, total: rows.length, line: `${done} of ${rows.length} tasks done for ${next.name}`, xpLine };
+  return { progress, done, total: rows.length, line: `${done} of ${rows.length} tasks done for ${next.name}`, xpLine: xpLine(xp, next) };
 }
 
 export type HomeMover = { code: string; name: string; etf: boolean; change: number };
