@@ -82,3 +82,6 @@
 - [x] Branded Teacherboard evidence and sample feedback PDFs with simulation name, existing logo, paginated sections and sample disclosure; small guest module locks. Guest role navigation and isolated browser downloads verified, PDF pages visually checked with no clipping; no school records changed. Real approved-teacher login and iOS download not exercised.
 
 - [x] XP audit fixes — Health Check wording now says 25 XP once per week; Watchlist reason XP shown once and a full module as 250 XP on Get Started; Competition floor names and medallions use the Tower thresholds; XP bars fill the same way on Get Started, Home and the menu. XP reference PDF saved to Files. 421 tests passed; no XP amounts, thresholds or records changed.
+
+- [x] Nightly close reliability — the app now answers the nightly schedule at once and finishes saving closes afterwards; before, the schedule hung up after a few seconds and most trading days since 9 Dec were never recorded. n8n runs and the feed were healthy throughout.
+- [ ] Publish the nightly close fix, then confirm the next 5:50pm run records a close. Closes for 11, 14–16, 18 and 21–24 Dec were missed and are not backfilled.

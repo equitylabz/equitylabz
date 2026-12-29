@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { continueAfterResponse } from "@/lib/background.server";
 import { advanceCloseWithPrices } from "@/lib/demo-engine";
 import { parseWorkspace } from "@/lib/classroom-workspace";
 import { FEED_WEBHOOK_BASE } from "@/lib/market-feed-endpoint";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/api/public/close-simulation")({
           return Response.json({ error: "The market feed connection is unavailable." }, { status: 503 });
         }
 
+        const run = async (): Promise<Response> => {
         let rawFeed: unknown;
         try {
           const response = await fetch(`${FEED_WEBHOOK_BASE}portfolio`, {
@@ -180,6 +182,14 @@ export const Route = createFileRoute("/api/public/close-simulation")({
           unreadable,
           noQueuedOrders,
         });
+        };
+        // The scheduler stops waiting after about 5 seconds and the host then cancels an unfinished
+        // run, which left most trading days unrecorded. Answer first, then finish and log the outcome.
+        const background = continueAfterResponse(async () => {
+          const result = await run();
+          console.log(`Nightly close [${result.status}]:`, await result.text());
+        });
+        return background ? Response.json({ accepted: true }, { status: 202 }) : run();
       },
     },
   },
