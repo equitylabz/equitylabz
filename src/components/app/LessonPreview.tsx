@@ -1,4 +1,4 @@
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock, ThumbsUp } from "lucide-react";
 import { MODULES, COURSE_PHASES, type Module } from "@/lib/modules";
 import { demoXp } from "@/lib/demo-engine";
 import { useDemo } from "./DemoProvider";
@@ -92,7 +92,7 @@ export function CertificateBanner() {
   );
 }
 export function ModuleList({ initialOpen }: { initialOpen?: number }) {
-  const { guest } = useDemo();
+  const { guest, state } = useDemo();
   return (
     <div className="space-y-7">
       <p className="text-xs text-muted-foreground">
@@ -121,6 +121,10 @@ export function ModuleList({ initialOpen }: { initialOpen?: number }) {
                         {showcaseLocked(guest, "module", m.n) ? (
                           <span className="absolute -bottom-1 -left-1 grid size-5 place-items-center rounded-full bg-home-violet text-primary-foreground ring-2 ring-card">
                             <Lock className="size-3" aria-label={`Module ${m.position} locked — sign in`} />
+                          </span>
+                        ) : moduleCompleted(state, m.n) ? (
+                          <span className="absolute -bottom-1 -left-1 grid size-5 place-items-center rounded-full bg-tone-emerald text-primary-foreground ring-2 ring-card">
+                            <ThumbsUp className="size-3" aria-label={`Module ${m.position} completed`} />
                           </span>
                         ) : null}
                       </span>
