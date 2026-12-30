@@ -152,14 +152,14 @@ export function HomeHub() {
                 </div>
                 <Progress value={floor.progress * 100} aria-label="XP progress to the next floor" className="mt-2 h-3" />
                 <p className="mt-4 text-base font-semibold" data-testid="home-floor-line">{floor.line}</p>
-                <ol className="mt-5 grid flex-1 grid-cols-7 content-center gap-1.5 rounded-2xl bg-secondary p-3 sm:gap-2" aria-label="The seven floors of the Equity Tower">
+                <ol className="mt-5 grid min-h-64 grid-cols-7 grid-rows-7 rounded-2xl bg-secondary px-3 py-7 sm:min-h-72 sm:px-4 sm:py-8" aria-label="The seven floors of the Equity Tower">
                   {FLOORS.map((item) => {
                     const here = item.id === tower.status.floor.id;
                     const reached = item.id < tower.status.floor.id;
                     return (
-                      <li key={item.id} aria-label={`Floor ${item.id}, ${item.name}: ${here ? "your floor" : reached ? "completed" : "ahead"}`} aria-current={here ? "step" : undefined} className="flex flex-col items-center gap-1">
-                        <img src={FLOOR_ICONS[item.id]} alt="" width={56} height={56} loading="lazy" className={`aspect-square w-full max-w-14 rounded-xl object-contain p-0.5 ${here ? "bg-card shadow-card ring-3 ring-primary" : reached ? "bg-card" : "opacity-40 grayscale"}`} />
-                        <span aria-hidden className={`font-mono text-[11px] font-bold ${here ? "text-primary" : "text-muted-foreground"}`}>F{item.id}</span>
+                      <li key={item.id} aria-label={`Floor ${item.id}, ${item.name}: ${here ? "your floor" : reached ? "completed" : "ahead"}`} aria-current={here ? "step" : undefined} style={{ gridColumn: item.id, gridRow: 8 - item.id }} className="flex flex-col items-center justify-center gap-1">
+                        <img src={FLOOR_ICONS[item.id]} alt="" width={56} height={56} loading="lazy" className={`size-9 shrink-0 object-contain p-0.5 sm:size-12 ${here ? "rounded-full bg-card ring-3 ring-tone-emerald shadow-[0_0_18px_4px_var(--tone-emerald-soft),0_0_8px_var(--tone-emerald)]" : reached ? "rounded-xl bg-card" : "rounded-xl opacity-40 grayscale"}`} />
+                        <span aria-hidden className={`font-mono text-[11px] font-bold ${here ? "text-tone-emerald" : "text-muted-foreground"}`}>F{item.id}</span>
                       </li>
                     );
                   })}
