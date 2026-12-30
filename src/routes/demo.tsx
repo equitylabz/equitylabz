@@ -73,6 +73,7 @@ function GuestWorkspace() {
   return (
     <div className="min-h-screen">
       <ComplianceBar
+        isDemo
         view={role}
         onViewChange={(view) => navigate({ to: "/demo", search: { panel: view } })}
       />
