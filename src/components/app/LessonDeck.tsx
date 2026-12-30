@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, CheckCircle2, ArrowRight, Sparkles, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,6 @@ import {
 import { moduleCompleted, moduleTasks } from "@/lib/module-progress";
 import { toast } from "sonner";
 import { useDemo } from "./DemoProvider";
-import { DemoLink } from "./DemoLink";
 import { DeckVisual } from "./DeckVisual";
 import { Textarea } from "@/components/ui/textarea";
 import { GuestLock } from "./GuestLock";
@@ -423,25 +423,17 @@ export function LessonDeck({ n }: { n: number }) {
               <p className="text-[10px] text-muted-foreground">
                 Self-check only · not verified completion or extra XP.
               </p>
-              {n === 8 ? (
-                <a href="#super-simulator" className="text-sm font-semibold text-primary">
-                  Open the super simulator below ↓
-                </a>
-              ) : (
-                <Button asChild>
-                  <DemoLink to={current.mission?.to ?? "/portfolio"}>
-                    <ArrowRight />
-                    Open{" "}
-                    {current.mission?.to === "/radar"
-                      ? "ASX Radar"
-                      : current.mission?.to === "/competition"
-                        ? "Competition"
-                        : current.mission?.to === "/watchlist"
-                          ? "Watchlist"
-                          : "Portfolio"}
-                  </DemoLink>
-                </Button>
-              )}
+              <Button asChild>
+                {guest ? (
+                  <Link to="/demo" search={{ panel: "tower" }}>
+                    <ArrowRight aria-hidden /> Equity Tower
+                  </Link>
+                ) : (
+                  <Link to="/dashboard" search={{}}>
+                    <ArrowRight aria-hidden /> Equity Tower
+                  </Link>
+                )}
+              </Button>
             </div>
           ) : null}
           {(current.kind === "reflect" && !current.thesis) || current.kind === "mission" ? (
