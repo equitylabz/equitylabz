@@ -9,8 +9,8 @@ vi.mock("@/components/app/DemoProvider", () => ({
   useDemo: () => ({ ...mode, state: initialDemo(), setState: vi.fn(), ready: true, setActiveModule: vi.fn() }),
 }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, search, children, ...props }: { to: string; search?: { panel?: string }; children: ReactNode }) =>
-    <a {...props} href={to + (search?.panel ? `?panel=${search.panel}` : "")}>{children}</a>,
+  Link: ({ to, search, hash, hashScrollIntoView: _scroll, children, ...props }: { to: string; search?: { panel?: string }; hash?: string; hashScrollIntoView?: boolean; children: ReactNode }) =>
+    <a {...props} href={to + (search?.panel ? `?panel=${search.panel}` : "") + (hash ? `#${hash}` : "")}>{children}</a>,
 }));
 vi.mock("@/components/app/DeckVisual", () => ({ DeckVisual: () => null }));
 vi.mock("framer-motion", () => ({
@@ -29,12 +29,12 @@ describe("card 15 return to the Tower", () => {
     mode.guest = false;
     render(<LessonDeck n={n} />);
     fireEvent.click(screen.getByRole("button", { name: "Go to slide 15" }));
-    expect(screen.getByRole("link", { name: "Equity Tower" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Equity Tower" })).toHaveAttribute("href", "/dashboard#tower-next-task");
   });
   it("keeps Module 1 guests in their own session Tower", () => {
     mode.guest = true;
     render(<LessonDeck n={1} />);
     fireEvent.click(screen.getByRole("button", { name: "Go to slide 15" }));
-    expect(screen.getByRole("link", { name: "Equity Tower" })).toHaveAttribute("href", "/demo?panel=tower");
+    expect(screen.getByRole("link", { name: "Equity Tower" })).toHaveAttribute("href", "/demo?panel=tower#tower-next-task");
   });
 });

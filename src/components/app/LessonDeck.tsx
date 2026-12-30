@@ -425,11 +425,11 @@ export function LessonDeck({ n }: { n: number }) {
               </p>
               <Button asChild>
                 {guest ? (
-                  <Link to="/demo" search={{ panel: "tower" }}>
+                  <Link to="/demo" search={{ panel: "tower" }} hash="tower-next-task" hashScrollIntoView={false}>
                     <ArrowRight aria-hidden /> Equity Tower
                   </Link>
                 ) : (
-                  <Link to="/dashboard" search={{}}>
+                  <Link to="/dashboard" search={{}} hash="tower-next-task" hashScrollIntoView={false}>
                     <ArrowRight aria-hidden /> Equity Tower
                   </Link>
                 )}

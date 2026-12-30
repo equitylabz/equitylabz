@@ -1,22 +1,24 @@
 import { gateProgress } from "@/lib/tower-steps";
-import type { ReactNode } from "react";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { useState, type ReactNode } from "react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextFloorChecklist, NextStepCard, TowerGraphic } from "@/components/app/EquityTower";
 import { towerStatus, type FloorId, type TowerEvidence } from "@/lib/equity-tower";
 import { briefingAction, briefingRows, FLOOR_BRIEFINGS, lockedFloorNote } from "@/lib/tower-journey";
 import { gateRows, nextStep } from "@/lib/tower-steps";
 
+const location = vi.hoisted(() => ({ hash: "" }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+  Link: ({ to, id, children }: { to: string; id?: string; children: ReactNode }) => <a id={id} href={to}>{children}</a>,
   useNavigate: () => vi.fn(),
+  useLocation: () => location.hash,
 }));
 
 vi.mock("@/components/app/DemoProvider", () => ({
   useDemo: () => ({ setActiveModule: vi.fn() }),
 }));
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); location.hash = ""; vi.unstubAllGlobals(); });
 
 const base = (over: Partial<TowerEvidence> = {}): TowerEvidence => ({
   source: "account",
@@ -132,5 +134,34 @@ describe("Get Started three parts", () => {
     const text = gateProgress("core-40", e);
     expect(text).toContain("21.0% in ETFs · 40% needed");
     expect(text).toContain("Every ETF you hold counts");
+  });
+});
+
+
+describe("slide 15 current-floor handoff", () => {
+  it.each(["account", "sample"] as const)("opens and focuses the %s current-floor action", async (source) => {
+    location.hash = "tower-next-task";
+    const scroll = vi.fn();
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => window.setTimeout(() => cb(0), 0));
+    vi.stubGlobal("cancelAnimationFrame", window.clearTimeout);
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    const evidence = source === "account" ? tellerEvidence : base({ source: "sample" });
+    const status = towerStatus(evidence);
+    function ReturnTower() {
+      const [open, setOpen] = useState<FloorId | null>(null);
+      return <TowerGraphic name="Student" status={status} evidence={evidence} openFloor={open} onOpenFloor={setOpen} />;
+    }
+    try {
+      render(<ReturnTower />);
+      const action = source === "account"
+        ? screen.getByRole("button", { name: "Start: Finish Module 1 and pass its quiz" })
+        : screen.getByRole("link", { name: "Sign in to start this floor" });
+      await waitFor(() => expect(action).toHaveFocus());
+      expect(scroll).toHaveBeenCalledWith({ behavior: "instant", block: "center" });
+      expect(screen.getByRole("region", { name: `Floor ${status.floor.id} · ${status.floor.name}` })).toHaveAttribute("aria-hidden", "false");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 });

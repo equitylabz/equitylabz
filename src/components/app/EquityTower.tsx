@@ -1,6 +1,6 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, Award, CalendarCheck, Check, ChevronDown, Circle, Clock, Eye, GraduationCap, LayoutGrid, Lock, MessageSquareText, Newspaper, PenLine, PieChart, Radar, Scale, ShieldCheck, ShoppingCart, Sparkles, Star, Trophy, type LucideIcon } from "lucide-react";
 import f1 from "@/assets/tower-icons/floor-1.webp.asset.json";
 import f2 from "@/assets/tower-icons/floor-2.webp.asset.json";
@@ -179,7 +179,8 @@ function FloorBriefing({ floor, status, evidence, onTarget }: { floor: (typeof F
     : floor.id === current
       ? <span className="rounded-full bg-home-amber px-3 py-1 text-xs font-bold text-home-navy">You are here</span>
       : null;
-  const buttonClass = "min-h-12 w-full text-base font-bold";
+  const buttonClass = "min-h-12 w-full scroll-mt-6 text-base font-bold";
+  const actionId = floor.id === current ? "tower-next-task" : undefined;
   return (
     <div className="rounded-3xl border-2 border-primary/35 bg-card p-4 shadow-card sm:p-6">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
@@ -244,11 +245,11 @@ function FloorBriefing({ floor, status, evidence, onTarget }: { floor: (typeof F
         </BriefingPart>
 
         {action.kind === "locked" ? null : action.kind === "signin" ? (
-          <Button asChild className={`${buttonClass} bg-primary text-primary-foreground hover:bg-primary/90`}><Link to="/auth">{action.label} <ArrowRight className="size-5" aria-hidden /></Link></Button>
+          <Button asChild className={`${buttonClass} bg-primary text-primary-foreground hover:bg-primary/90`}><Link id={actionId} to="/auth">{action.label} <ArrowRight className="size-5" aria-hidden /></Link></Button>
         ) : action.kind === "revisit" ? (
-          <Button variant="outline" onClick={() => go({ to: action.to, ...(action.module === undefined ? {} : { module: action.module }) })} className={`${buttonClass} border-2 border-primary text-primary`}>{action.label} <ArrowRight className="size-5" aria-hidden /></Button>
+          <Button id={actionId} variant="outline" onClick={() => go({ to: action.to, ...(action.module === undefined ? {} : { module: action.module }) })} className={`${buttonClass} border-2 border-primary text-primary`}>{action.label} <ArrowRight className="size-5" aria-hidden /></Button>
         ) : (
-          <Button onClick={() => go(action.step)} className={`${buttonClass} h-auto whitespace-normal bg-primary py-3 text-primary-foreground hover:bg-primary/90`}>{action.label} <ArrowRight className="size-5 shrink-0" aria-hidden /></Button>
+          <Button id={actionId} onClick={() => go(action.step)} className={`${buttonClass} h-auto whitespace-normal bg-primary py-3 text-primary-foreground hover:bg-primary/90`}>{action.label} <ArrowRight className="size-5 shrink-0" aria-hidden /></Button>
         )}
       </div>
     </div>
@@ -298,6 +299,28 @@ export function TowerGraphic({
   const [buildingOpen, setBuildingOpen] = useState(false);
   const current = status.floor.id;
   const open = openFloor === undefined ? current : openFloor;
+  const hash = useLocation({ select: (location) => location.hash });
+  const returned = useRef(false);
+  useEffect(() => {
+    if (hash !== "tower-next-task") {
+      returned.current = false;
+      return;
+    }
+    if (returned.current) return;
+    if (open !== current) {
+      onOpenFloor(current);
+      return;
+    }
+    // Wait for the current briefing to commit, not for a guessed timer delay.
+    const frame = requestAnimationFrame(() => {
+      const action = document.getElementById("tower-next-task");
+      if (!action) return;
+      action.focus({ preventScroll: true });
+      action.scrollIntoView({ behavior: "instant", block: "center" });
+      returned.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, current, open, onOpenFloor]);
   const banded = open === null;
   const sample = evidence?.source !== "account";
   const pct = Math.round(floorProgress(status.xp, status.floor, status.next) * 100);
