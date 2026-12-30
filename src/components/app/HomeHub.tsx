@@ -152,7 +152,7 @@ export function HomeHub() {
                 </div>
                 <Progress value={floor.progress * 100} aria-label="XP progress to the next floor" className="mt-2 h-3" />
                 <p className="mt-4 text-base font-semibold" data-testid="home-floor-line">{floor.line}</p>
-                <ol className="mt-5 grid min-h-64 grid-cols-7 grid-rows-7 rounded-2xl bg-secondary px-3 py-7 sm:min-h-72 sm:px-4 sm:py-8" aria-label="The seven floors of the Equity Tower">
+                <ol className="mt-5 grid h-52 shrink-0 grid-cols-7 grid-rows-7 rounded-2xl bg-secondary px-3 py-7 sm:h-56 sm:px-4 sm:py-8" aria-label="The seven floors of the Equity Tower">
                   {FLOORS.map((item) => {
                     const here = item.id === tower.status.floor.id;
                     const reached = item.id < tower.status.floor.id;
